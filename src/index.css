@@ -1,0 +1,71 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+header {
+  padding: 1rem;
+  border-bottom: 1px solid #ddd;
+}
+
+nav {
+  padding: 1rem;
+}
+
+nav ul {
+  list-style: none;
+  padding: 0;
+}
+
+nav li {
+  margin-bottom: 0.75rem;
+}
+
+main {
+  padding: 2rem;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button,
+a {
+  cursor: pointer;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+}
+
+input {
+  padding: 0.6rem;
+}
+
+section,
+article {
+  border: 1px solid #ddd;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+input:focus,
+button:focus,
+a:focus {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}

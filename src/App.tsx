@@ -1,0 +1,28 @@
+import { Routes, Route } from "react-router-dom";
+
+import Layout from "./components/Layout";
+
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
+import Files from "./pages/Files";
+import SharedFiles from "./pages/SharedFiles";
+import Settings from "./pages/Settings";
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+
+      <Route element={<Layout />}>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/files" element={<Files />} />
+        <Route path="/shared" element={<SharedFiles />} />
+        <Route path="/settings" element={<Settings />} />
+      </Route>
+    </Routes>
+  );
+}
+
+export default App;

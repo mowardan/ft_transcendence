@@ -1,39 +1,29 @@
-import Button from "../components/Button";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import Card from "../components/Card";
-import FileCard from "../components/FileCard";
-import FileUpload from "../components/FileUpload";
-import Loading from "../components/Loading";
+import Button from "../components/Button";
 
 function Dashboard() {
+  const [userName] = useState(() => localStorage.getItem("user_name") || "User");
+
   return (
     <>
-      <h2>Dashboard</h2>
+      <h1>Dashboard</h1>
 
       <Card>
-        <h3>My Files</h3>
-        <p>You have no files yet.</p>
+        <h2>Welcome, {userName}!</h2>
+        <p>Manage your secure files, shares, and account settings.</p>
       </Card>
 
       <br />
 
-      <FileUpload />
-
-      <br />
-
-      <FileCard
-        name="example.pdf"
-        size="2 MB"
-      />
-
-      <br />
-
-      <Button>
-        Upload File
-      </Button>
-
-      <br />
-
-      <Loading />
+      <Card>
+        <h2>Quick Actions</h2>
+        <p>Upload and inspect real files directly in your workspace.</p>
+        <Link to="/files">
+          <Button type="button">Go to My Files</Button>
+        </Link>
+      </Card>
     </>
   );
 }

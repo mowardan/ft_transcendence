@@ -1,21 +1,63 @@
-import React from "react";
+import { useEffect, useRef } from "react";
 
-interface ModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+type ModalProps = {
+  title: string;
   children: React.ReactNode;
-}
+  onClose: () => void;
+};
 
-function Modal({ isOpen, onClose, children }: ModalProps) {
-  if (!isOpen) return null;
+function Modal({
+  title,
+  children,
+  onClose,
+}: ModalProps) {
+  const closeButtonRef =
+    useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeButtonRef.current?.focus();
+
+    function handleKeyDown(
+      event: KeyboardEvent
+    ) {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    }
+
+    document.addEventListener(
+      "keydown",
+      handleKeyDown
+    );
+
+    return () => {
+      document.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
+    };
+  }, [onClose]);
 
   return (
-    <div role="dialog" aria-modal="true">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
       <div>
-        <button type="button" onClick={onClose} aria-label="Close modal">
-          &times;
-        </button>
+        <h2 id="modal-title">
+          {title}
+        </h2>
+
         {children}
+
+        <button
+          ref={closeButtonRef}
+          type="button"
+          onClick={onClose}
+        >
+          Close
+        </button>
       </div>
     </div>
   );

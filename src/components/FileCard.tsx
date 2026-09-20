@@ -1,25 +1,61 @@
+import { formatFileSize } from "../utils/fileSize";
+
 type FileCardProps = {
-  name: string;
-  size: string;
+  file: File;
   onDelete?: () => void;
+  onDownload?: () => void;
+  onShare?: () => void;
 };
 
 function FileCard({
-  name,
-  size,
+  file,
   onDelete,
+  onDownload,
+  onShare,
 }: FileCardProps) {
   return (
-    <article>
-      <h3>{name}</h3>
+    <article aria-labelledby={`file-${file.name}`}>
+      <h3 id={`file-${file.name}`}>
+        {file.name}
+      </h3>
 
-      <p>{size}</p>
+      <p>
+        File size: {formatFileSize(file.size)}
+      </p>
 
-      {onDelete && (
-        <button type="button" onClick={onDelete}>
-          Delete
-        </button>
-      )}
+      <p>
+        File type:{" "}
+        {file.type || "Unknown file type"}
+      </p>
+
+      <div>
+        {onDownload && (
+          <button
+            type="button"
+            onClick={onDownload}
+          >
+            Download
+          </button>
+        )}
+
+        {onShare && (
+          <button
+            type="button"
+            onClick={onShare}
+          >
+            Share
+          </button>
+        )}
+
+        {onDelete && (
+          <button
+            type="button"
+            onClick={onDelete}
+          >
+            Delete
+          </button>
+        )}
+      </div>
     </article>
   );
 }

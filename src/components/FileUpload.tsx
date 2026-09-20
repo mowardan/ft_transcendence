@@ -1,14 +1,16 @@
 type FileUploadProps = {
-  onFileSelect?: (file: File) => void;
+  onFileSelect: (file: File) => void;
 };
 
-function FileUpload({ onFileSelect }: FileUploadProps) {
+function FileUpload({
+  onFileSelect,
+}: FileUploadProps) {
   function handleChange(
     event: React.ChangeEvent<HTMLInputElement>
   ) {
     const file = event.target.files?.[0];
 
-    if (file && onFileSelect) {
+    if (file) {
       onFileSelect(file);
     }
   }
@@ -23,7 +25,12 @@ function FileUpload({ onFileSelect }: FileUploadProps) {
         id="file-upload"
         type="file"
         onChange={handleChange}
+        aria-describedby="file-help"
       />
+
+      <p id="file-help">
+        Select a file from your device.
+      </p>
     </div>
   );
 }

@@ -1,16 +1,39 @@
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
 import Button from "../components/Button";
 import Input from "../components/Input";
+import ErrorMessage from "../components/ErrorMessage";
 
 function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+
+  function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!email || !password) {
+      setError("Please fill in all fields.");
+      return;
+    }
+    localStorage.setItem("user_email", email);
+    localStorage.setItem("is_authenticated", "true");
+    navigate("/dashboard");
+  }
+
   return (
     <>
-      <h2>Login</h2>
+      <h1>Login</h1>
 
-      <form>
+      {error && <ErrorMessage message={error} />}
+
+      <form onSubmit={handleSubmit}>
         <Input
           id="email"
           label="Email"
           type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           required
         />
 
@@ -18,6 +41,8 @@ function Login() {
           id="password"
           label="Password"
           type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
           required
         />
 
@@ -25,6 +50,10 @@ function Login() {
           Login
         </Button>
       </form>
+
+      <p>
+        Don't have an account? <Link to="/register">Register</Link>
+      </p>
     </>
   );
 }

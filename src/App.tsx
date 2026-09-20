@@ -7,6 +7,7 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Files from "./pages/Files";
 import SharedFiles from "./pages/SharedFiles";
+import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/files" element={<Files />} />
         <Route path="/shared" element={<SharedFiles />} />
+        <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
       </Route>
     </Routes>

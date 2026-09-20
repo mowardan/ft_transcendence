@@ -1,17 +1,70 @@
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import Button from "../components/Button";
+import Input from "../components/Input";
+import ErrorMessage from "../components/ErrorMessage";
+
 function Register() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+
+  function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!name || !email || !password) {
+      setError("Please fill in all fields.");
+      return;
+    }
+    localStorage.setItem("user_name", name);
+    localStorage.setItem("user_email", email);
+    localStorage.setItem("is_authenticated", "true");
+    navigate("/dashboard");
+  }
+
   return (
     <>
-      <h2>Login</h2>
+      <h1>Register</h1>
 
-      <form>
-        <label htmlFor="email">Email</label>
-        <input id="email" type="email" />
+      {error && <ErrorMessage message={error} />}
 
-        <label htmlFor="password">Password</label>
-        <input id="password" type="password" />
+      <form onSubmit={handleSubmit}>
+        <Input
+          id="name"
+          label="Full name"
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
 
-        <button type="submit">Login</button>
+        <Input
+          id="email"
+          label="Email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+
+        <Input
+          id="password"
+          label="Password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+
+        <Button type="submit">
+          Register
+        </Button>
       </form>
+
+      <p>
+        Already have an account? <Link to="/login">Login</Link>
+      </p>
     </>
   );
 }

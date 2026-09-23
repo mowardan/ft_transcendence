@@ -1,11 +1,15 @@
+import { useTranslation } from "react-i18next";
+
 function Loading() {
+  const { t } = useTranslation();
+
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading"
+      aria-label={t("common.loading")}
     >
-      Loading...
+      {t("common.loading")}
     </div>
   );
 }

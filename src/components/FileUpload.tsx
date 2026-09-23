@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 type FileUploadProps = {
   onFileSelect: (file: File) => void;
 };
@@ -5,6 +7,8 @@ type FileUploadProps = {
 function FileUpload({
   onFileSelect,
 }: FileUploadProps) {
+  const { t } = useTranslation();
+
   function handleChange(
     event: React.ChangeEvent<HTMLInputElement>
   ) {
@@ -18,7 +22,7 @@ function FileUpload({
   return (
     <div>
       <label htmlFor="file-upload">
-        Choose a file
+        {t("files.chooseFile")}
       </label>
 
       <input
@@ -29,7 +33,7 @@ function FileUpload({
       />
 
       <p id="file-help">
-        Select a file from your device.
+        {t("files.fileHelp")}
       </p>
     </div>
   );

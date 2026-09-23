@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Button from "../components/Button";
 import Input from "../components/Input";
 import ErrorMessage from "../components/ErrorMessage";
 
 function Login() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -13,7 +15,7 @@ function Login() {
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!email || !password) {
-      setError("Please fill in all fields.");
+      setError(t("auth.fillAllFields"));
       return;
     }
     localStorage.setItem("user_email", email);
@@ -23,14 +25,14 @@ function Login() {
 
   return (
     <>
-      <h1>Login</h1>
+      <h1>{t("auth.loginTitle")}</h1>
 
       {error && <ErrorMessage message={error} />}
 
       <form onSubmit={handleSubmit}>
         <Input
           id="email"
-          label="Email"
+          label={t("auth.email")}
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -39,7 +41,7 @@ function Login() {
 
         <Input
           id="password"
-          label="Password"
+          label={t("auth.password")}
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -47,12 +49,12 @@ function Login() {
         />
 
         <Button type="submit">
-          Login
+          {t("auth.loginButton")}
         </Button>
       </form>
 
       <p>
-        Don't have an account? <Link to="/register">Register</Link>
+        {t("auth.noAccount")} <Link to="/register">{t("auth.registerButton")}</Link>
       </p>
     </>
   );

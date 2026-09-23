@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Button from "../components/Button";
 import Input from "../components/Input";
 import ErrorMessage from "../components/ErrorMessage";
 
 function Register() {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -14,7 +16,7 @@ function Register() {
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!name || !email || !password) {
-      setError("Please fill in all fields.");
+      setError(t("auth.fillAllFields"));
       return;
     }
     localStorage.setItem("user_name", name);
@@ -25,14 +27,14 @@ function Register() {
 
   return (
     <>
-      <h1>Register</h1>
+      <h1>{t("auth.registerTitle")}</h1>
 
       {error && <ErrorMessage message={error} />}
 
       <form onSubmit={handleSubmit}>
         <Input
           id="name"
-          label="Full name"
+          label={t("auth.fullName")}
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -41,7 +43,7 @@ function Register() {
 
         <Input
           id="email"
-          label="Email"
+          label={t("auth.email")}
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -50,7 +52,7 @@ function Register() {
 
         <Input
           id="password"
-          label="Password"
+          label={t("auth.password")}
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -58,12 +60,12 @@ function Register() {
         />
 
         <Button type="submit">
-          Register
+          {t("auth.registerButton")}
         </Button>
       </form>
 
       <p>
-        Already have an account? <Link to="/login">Login</Link>
+        {t("auth.hasAccount")} <Link to="/login">{t("auth.loginButton")}</Link>
       </p>
     </>
   );

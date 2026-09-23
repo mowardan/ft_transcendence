@@ -134,3 +134,19 @@ textarea:focus-visible {
     animation-iteration-count: 1 !important;
   }
 }
+
+[dir="rtl"] {
+  text-align: right;
+}
+
+[dir="rtl"] .app-layout nav {
+  border-right: none;
+  border-left: 1px solid #ddd;
+}
+
+@media (max-width: 768px) {
+  [dir="rtl"] .app-layout nav {
+    border-left: none;
+    border-bottom: 1px solid #ddd;
+  }
+}

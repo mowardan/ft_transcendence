@@ -1,36 +1,39 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 function Sidebar() {
+  const { t } = useTranslation();
+
   return (
-    <nav aria-label="Main navigation">
+    <nav aria-label={t("navigation.main")}>
       <ul>
         <li>
           <Link to="/dashboard">
-            Dashboard
+            {t("navigation.dashboard")}
           </Link>
         </li>
 
         <li>
           <Link to="/files">
-            My Files
+            {t("navigation.files")}
           </Link>
         </li>
 
         <li>
           <Link to="/shared">
-            Shared With Me
+            {t("navigation.shared")}
           </Link>
         </li>
 
         <li>
           <Link to="/profile">
-            Profile
+            {t("navigation.profile")}
           </Link>
         </li>
 
         <li>
           <Link to="/settings">
-            Settings
+            {t("navigation.settings")}
           </Link>
         </li>
       </ul>

@@ -1,7 +1,8 @@
 const { Router } = require("express");
 const { body } = require('express-validator');
-const { register } = require("../controllers/auth");
+const { register, dashboard } = require("../controllers/auth");
 const { login } = require('../controllers/auth');
+const authenticateJWT = require("../authenticateJWT");
 const router = Router();
 
 const validateRegister = [
@@ -17,5 +18,6 @@ const validateLogin = [
 
 router.post('/register', validateRegister, register);
 router.post('/login', validateLogin, login);
+router.get('/dashboard', authenticateJWT, dashboard);
 
 module.exports = router;

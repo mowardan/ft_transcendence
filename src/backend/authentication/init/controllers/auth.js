@@ -2,6 +2,7 @@ const { validationResult } = require("express-validator");
 const db = require('../models');
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
+const { where } = require("sequelize");
 
 
 require("dotenv").config();
@@ -63,6 +64,59 @@ exports.register = async (req, res) => {
             status: 'error',
             msg: 'Internal server error.',
             errors: error.message,
+        });
+    }
+}
+
+exports.login = async (req, res) => {
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+        return res.status(400).json({
+            status: 'error',
+            msg: 'Validation error',
+            errors: errors.array()
+        });
+    }
+
+    try
+    {
+        const { email, password } = req.body;
+        const user = await User.findOne({ where: { email } });
+
+        if (!user || !(await bcrypt.compare(password, user.password)))
+        {
+            return res.status(401).json({
+                status: 'error',
+                msg: 'Invalid credentials',
+                errors: [{ msg: "Invalid credentials" }]
+            });
+        }
+
+        const token = jwt.sign(
+            { id: user.id },
+            process.env.JWT_SECRET_KEY,
+            {
+                expiresIn: process.env.JWT_EXPIRATION_TIME
+            }
+        );
+
+        return res.status(200).json({
+            status: 'Success',
+            msg: 'Logged in successfully',
+            user: {
+                name: user.name,
+                email: user.email,
+                token
+            }
+        });
+    }
+    catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            status: 'error',
+            error: error.message,
+            msg: 'Internal server error'
         });
     }
 }

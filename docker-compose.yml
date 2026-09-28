@@ -1,0 +1,43 @@
+services:
+  postgres:
+   image: postgres:latest
+   container_name: pg
+   environment:
+    POSTGRES_USER: admin
+    POSTGRES_PASSWORD: "1234"
+    POSTGRES_DB: secure_file_sharing_platform
+   networks:
+    - secure_network
+   ports:
+    - "5432:5432"
+   restart: unless-stopped
+  backend:
+    build: ./src
+    container_name: backend
+    image: backend
+    networks:
+      - secure_network
+    ports:
+      - "8081:8081"
+    restart: unless-stopped
+  frontend:
+    build: .
+    container_name: frontend
+    image: frontend
+    networks:
+      - secure_network
+    ports:
+    - "5173:5173"
+    restart: unless-stopped
+  nginx:
+   build: ./nginx
+   container_name: nginx
+   networks:
+     - secure_network
+   ports:
+    - "8080:80"
+   restart: unless-stopped
+
+networks:
+  secure_network:
+    driver: bridge

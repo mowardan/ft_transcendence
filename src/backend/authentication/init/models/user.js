@@ -3,12 +3,7 @@
 const { Model } = require('sequelize');
 
 module.exports = (sequelize, DataTypes) => {
-    class User extends Model {
-        // This method is used to define model relations
-        // static associate(models){
-        //
-        // }
-    }
+    class User extends Model {}
 
     User.init({
         name: {
@@ -30,6 +25,7 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.STRING,
             allowNull: false,
         }
+        
     }, {
         sequelize,
         modelName: 'User',

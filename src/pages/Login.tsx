@@ -4,13 +4,14 @@ import Button from "../components/Button";
 import Input from "../components/Input";
 import ErrorMessage from "../components/ErrorMessage";
 
+
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!email || !password) {
       setError("Please fill in all fields.");
@@ -19,8 +20,19 @@ function Login() {
     localStorage.setItem("user_email", email);
     localStorage.setItem("is_authenticated", "true");
     navigate("/dashboard");
+	const response = await fetch("http://backend:8081/api/auth/login", {
+		  method: 'POST',
+		  headers: {
+			  'Content-Type': 'application/json'
+		  },
+		  body: JSON.stringify({
+			  email: email,
+			  password: password
+		  })
+		});
+    const data = await response.json();
+    console.log(data);
   }
-
   return (
     <>
       <h1>Login</h1>

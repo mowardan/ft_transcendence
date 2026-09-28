@@ -11,12 +11,25 @@ function Register() {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!name || !email || !password) {
       setError("Please fill in all fields.");
       return;
     }
+    const response = await fetch("http://backend:8081/api/auth/register", {
+      method: "POST",
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        name,
+        email,
+        password
+      })
+    })
+    const data = response.json();
+    console.log(data);
     localStorage.setItem("user_name", name);
     localStorage.setItem("user_email", email);
     localStorage.setItem("is_authenticated", "true");

@@ -1,23 +1,42 @@
 const express = require('express');
 const bodyParser = require('body-parser');
-const { body } = require('express-validator');
-const port = process.env.port || 5001;
+const port = process.env.port || 8081;
 const authRoutes = require('./routes/auth');
 const passport = require('passport');
+const cors = require('cors');
+const { sequelize } = require('./models');
 
 require('dotenv').config();
 require('./config/passport');
-
 const app = express();
 
+app.use(cors({
+  origin: "http://frontend:5173"
+}));
+
+
+app.use(express.json());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
-
 app.use(passport.initialize());
 
 app.use('/api/auth', authRoutes);
 app.use('/', (req, res) => {
-  return res.json({ 'message': "this is the homepage." });
+  return res.json({ 'message': "this is the homepage" });
 });
 
-app.listen(port, () => console.log(`Listening on port ${port}...`));
+async function startServer() {
+	try
+	{
+		await sequelize.authenticate();
+		await sequelize.sync();
+
+		app.listen(port, () => console.log(`Listening on port ${port}...`));
+	}
+	catch (error)
+	{
+		console.log(error);
+	}
+}
+
+startServer();

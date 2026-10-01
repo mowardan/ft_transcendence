@@ -19,9 +19,6 @@ module.exports = {
                 allowNull: false,
                 unique: true,
             },
-            email_verified_at: {
-                type: Sequelize.DATE,
-            },
             password: {
                 type: Sequelize.STRING,
                 allowNull: false,
@@ -35,39 +32,9 @@ module.exports = {
                 type: Sequelize.DATE,
             },
         });
-        await queryInterface.createTable('Files', {
-            id: {
-                allowNull: false,
-                autoIncrement: false,
-                primaryKey: true,
-                type: Sequelize.INTEGER,
-            },
-            owner_id: {
-                allowNull: false,
-                type: Sequelize.STRING,
-            },
-            filename: {
-                allowNull: false,
-                type: Sequelize.STRING,
-                unique: true,
-            },
-            storage: {
-                allowNull: false,
-                type: Sequelize.STRING,
-            },
-            size: {
-                allowNull: false,
-                type: Sequelize.INTEGER,
-            },
-            createdAT: {
-                allowNull: false,
-                type: Sequelize.DATE,
-            },
-        });
     },
 
     async down(queryInterface, Sequelize) {
         await queryInterface.dropTable('Users');
-        await queryInterface.dropTable('Files');
     }
 };

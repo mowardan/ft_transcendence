@@ -19,8 +19,7 @@ function Login() {
     }
     localStorage.setItem("user_email", email);
     localStorage.setItem("is_authenticated", "true");
-    navigate("/dashboard");
-	const response = await fetch("http://backend:8081/api/auth/login", {
+	const response = await fetch("/api/auth/login", {
 		  method: 'POST',
 		  headers: {
 			  'Content-Type': 'application/json'
@@ -30,8 +29,12 @@ function Login() {
 			  password: password
 		  })
 		});
-    const data = await response.json();
-    console.log(data);
+    if (response.status == 401)
+    {
+      setError("Invalid credentials");
+      return ;
+    }
+    navigate("/dashboard");
   }
   return (
     <>

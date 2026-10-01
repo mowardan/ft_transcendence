@@ -28,7 +28,9 @@ app.use('/', (req, res) => {
 async function startServer() {
 	try
 	{
-		await sequelize.authenticate();
+		await sequelize.authenticate()
+			.then(() => console.log("database connected"))
+			.catch(err => console.log("err"));
 		await sequelize.sync();
 
 		app.listen(port, () => console.log(`Listening on port ${port}...`));

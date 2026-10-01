@@ -1,11 +1,17 @@
 'use strict';
 
-const { Model } = require('sequelize');
+const { Model, DATE } = require('sequelize');
 
 module.exports = (sequelize, DataTypes) => {
     class User extends Model {}
 
     User.init({
+        id: {
+            primaryKey: true,
+            type: DataTypes.DATE,
+            allowNull: false,
+        },
+
         name: {
             type: DataTypes.STRING,
             allowNull: false,
@@ -17,9 +23,6 @@ module.exports = (sequelize, DataTypes) => {
             validate: {
                 isEmail: true,
             }
-        },
-        email_verified_at: {
-            type: DataTypes.DATE,
         },
         password: {
             type: DataTypes.STRING,

@@ -17,6 +17,8 @@ services:
     image: backend
     networks:
       - secure_network
+    depends_on:
+      - postgres
     ports:
       - "8081:8081"
     restart: unless-stopped
@@ -32,6 +34,7 @@ services:
   nginx:
    build: ./nginx
    container_name: nginx
+   image: nginx
    networks:
      - secure_network
    ports:

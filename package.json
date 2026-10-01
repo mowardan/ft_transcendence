@@ -18,6 +18,7 @@
     "react-dom": "^19.2.8",
     "react-i18next": "^17.0.13",
     "react-router-dom": "^7.18.3",
+    "sequelize": "^6.37.8",
     "serve-static": "^2.2.1"
   },
   "devDependencies": {

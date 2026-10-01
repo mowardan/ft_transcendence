@@ -17,7 +17,7 @@ function Register() {
       setError("Please fill in all fields.");
       return;
     }
-    const response = await fetch("http://backend:8081/api/auth/register", {
+    const response = await fetch("/api/auth/register", {
       method: "POST",
       headers: {
         'Content-Type': 'application/json'
@@ -33,7 +33,7 @@ function Register() {
     localStorage.setItem("user_name", name);
     localStorage.setItem("user_email", email);
     localStorage.setItem("is_authenticated", "true");
-    navigate("/dashboard");
+    navigate("/login");
   }
 
   return (

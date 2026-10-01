@@ -8,8 +8,8 @@ COPY . /frontend
 
 WORKDIR /frontend
 
-RUN npm install
+RUN npm update && npm install
 
-EXPOSE 5173	
+EXPOSE 5173
 
 ENTRYPOINT ["npm", "run", "dev"]

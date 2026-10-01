@@ -1,4 +1,5 @@
 const express = require('express');
+const migrate = require('umzug');
 const bodyParser = require('body-parser');
 const port = process.env.port || 8081;
 const authRoutes = require('./routes/auth');
@@ -30,13 +31,11 @@ async function startServer() {
 	{
 		await sequelize.authenticate()
 			.then(() => console.log("database connected"))
-			.catch(err => console.log("err"));
-		await sequelize.sync();
-
+			.catch(err => console.log("error database connection"));
+		await migrate;
 		app.listen(port, () => console.log(`Listening on port ${port}...`));
 	}
-	catch (error)
-	{
+	catch (error) {
 		console.log(error);
 	}
 }

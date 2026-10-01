@@ -29,6 +29,7 @@
     "pg-promise": "^12.7.1",
     "postgres": "^3.4.9",
     "sequelize": "^6.37.8",
+    "umzug": "^3.8.3",
     "uuid": "^14.0.2"
   },
   "devDependencies": {

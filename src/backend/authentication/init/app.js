@@ -1,14 +1,18 @@
+require('dotenv').config();
+
 const express = require('express');
-const migrate = require('umzug');
+
 const bodyParser = require('body-parser');
+
+const migrate = require('./utils/umzug');
 const port = process.env.port || 8081;
 const authRoutes = require('./routes/auth');
 const passport = require('passport');
 const cors = require('cors');
-const { sequelize } = require('./models');
 
-require('dotenv').config();
+
 require('./config/passport');
+
 const app = express();
 
 app.use(cors({
@@ -29,10 +33,8 @@ app.use('/', (req, res) => {
 async function startServer() {
 	try
 	{
-		await sequelize.authenticate()
-			.then(() => console.log("database connected"))
-			.catch(err => console.log("error database connection"));
-		await migrate;
+		migrate.ConnectToDB();
+		migrate.runMigrations();	
 		app.listen(port, () => console.log(`Listening on port ${port}...`));
 	}
 	catch (error) {

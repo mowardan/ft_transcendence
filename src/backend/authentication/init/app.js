@@ -1,5 +1,7 @@
 require('dotenv').config();
 
+
+const fs = require('fs');
 const express = require('express');
 
 const bodyParser = require('body-parser');
@@ -34,7 +36,7 @@ async function startServer() {
 	try
 	{
 		migrate.ConnectToDB();
-		migrate.runMigrations();	
+		migrate.runMigrations();
 		app.listen(port, () => console.log(`Listening on port ${port}...`));
 	}
 	catch (error) {

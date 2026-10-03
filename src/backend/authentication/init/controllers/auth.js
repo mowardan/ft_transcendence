@@ -24,7 +24,6 @@ exports.register = async (req, res) => {
 	try {
 		const { name, email, password } = req.body;
 
-
         const existingUser = await User.findOne({ where: { email } });
         if (existingUser)
 		{
@@ -33,14 +32,17 @@ exports.register = async (req, res) => {
                 msg: 'User with this email already exists',
             });
         }
-
         const hashedPassword = await bcrypt.hash(password, 12);
+        console.log(`user: ${User}`);
         const user = await User.create({
             name,
             email,
             password: hashedPassword,
-        });
-
+        }, {
+            fields: ['name', 'email', 'password']
+        }
+        );
+        
         const token = jwt.sign(
             { id: user.id },
             process.env.JWT_SECRET_KEY,
@@ -94,7 +96,6 @@ exports.login = async (req, res) => {
                 errors: [{ msg: "Invalid credentials" }]
             });
         }
-
         const token = jwt.sign(
             { id: user.id },
             process.env.JWT_SECRET_KEY,
@@ -102,7 +103,6 @@ exports.login = async (req, res) => {
                 expiresIn: process.env.JWT_EXPIRATION_TIME,
             }
         );
-        console.log(token);
         return res.status(200).json({
             status: 'Success',
             msg: 'Logged in successfully',
@@ -123,7 +123,7 @@ exports.login = async (req, res) => {
 }
 
 exports.dashboard = async (req, res) => {
-    console.log(req.body);
+    console.log("heeeeere");
     return res.status(200).json({
         msg: "this is the Dashboard Page."
     });

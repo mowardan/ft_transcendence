@@ -7,9 +7,11 @@ module.exports = (sequelize, DataTypes) => {
 
     User.init({
         id: {
+            type: DataTypes.INTEGER,
             primaryKey: true,
-            type: DataTypes.DATE,
+            autoIncrement: false,
             allowNull: false,
+            unique: true,
         },
 
         name: {

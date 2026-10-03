@@ -1,4 +1,13 @@
 services:
+  nginx:
+   build: ./nginx
+   container_name: nginx
+   image: nginx
+   networks:
+     - secure_network
+   ports:
+    - "8080:80"
+   restart: unless-stopped
   postgres:
    image: postgres:latest
    container_name: pg
@@ -31,15 +40,6 @@ services:
     ports:
     - "5173:5173"
     restart: unless-stopped
-  nginx:
-   build: ./nginx
-   container_name: nginx
-   image: nginx
-   networks:
-     - secure_network
-   ports:
-    - "8080:80"
-   restart: unless-stopped
 
 networks:
   secure_network:

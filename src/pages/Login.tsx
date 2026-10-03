@@ -29,7 +29,7 @@ function Login() {
 			  password: password
 		  })
 		});
-    if (response.status == 401)
+    if (!response.ok)
     {
       setError("Invalid credentials");
       return ;

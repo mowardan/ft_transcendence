@@ -1,8 +1,10 @@
 'use strict';
 
+const { DataTypes } = require('sequelize');
+
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up (queryInterface, Sequelize) {
+  async up ({ context: queryInterface }) {
     /**
      * Add altering commands here.
      *
@@ -13,32 +15,32 @@ module.exports = {
 		id: {
 			primaryKey: true,
 			autoIncrement: true,
-			type: Sequelize.INTEGER,
+			type: DataTypes.INTEGER,
 		},
 		owner_id: {
 			allowNull: false,
-			type: Sequelize.INTEGER,
+			type: DataTypes.INTEGER,
 		},
 		filename: {
 			allowNull: false,
-			type: Sequelize.STRING,
+			type: DataTypes.STRING,
 		},
 		storage: {
 			allowNull: false,
-			type: Sequelize.STRING,
+			type: DataTypes.STRING,
 		},
 		size: {
 			allowNull: false,
-			type: Sequelize.INTEGER,
+			type: DataTypes.INTEGER,
 		},
 		createdAT: {
 			allowNull: false,
-			type: Sequelize.DATE,
+			type: DataTypes.DATE,
 		},
     })
   },
 
-  async down (queryInterface, Sequelize) {
+  async down ({ context: queryInterface }) {
     /**
      * Add reverting commands here.
      *

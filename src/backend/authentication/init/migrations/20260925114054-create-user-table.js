@@ -1,40 +1,43 @@
 'use strict';
 
+const { DataTypes } = require('sequelize');
+
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-    async up(queryInterface, Sequelize) {
-        await queryInterface.createTable('Users', {
+    async up({ context: queryInterface }) {
+        await queryInterface.createTable("Users", {
             id: {
-                allowNull: false,
-                autoIncrement: true,
+                type: DataTypes.INTEGER,
                 primaryKey: true,
-                type: Sequelize.INTEGER,
+                autoIncrement: true,
+                allowNull: false,
+                unique: true
             },
             name: {
-                type: Sequelize.STRING,
+                type: DataTypes.STRING,
                 allowNull: false,
             },
             email: {
-                type: Sequelize.STRING,
+                type: DataTypes.STRING,
                 allowNull: false,
                 unique: true,
             },
             password: {
-                type: Sequelize.STRING,
+                type: DataTypes.STRING,
                 allowNull: false,
             },
             createdAt: {
                 allowNull: false,
-                type: Sequelize.DATE,
+                type: DataTypes.DATE,
             },
             updatedAt: {
                 allowNull: false,
-                type: Sequelize.DATE,
+                type: DataTypes.DATE,
             },
         });
     },
 
-    async down(queryInterface, Sequelize) {
-        await queryInterface.dropTable('Users');
+    async down({ context: queryInterface }) {
+        await queryInterface.dropTable("Users");
     }
 };

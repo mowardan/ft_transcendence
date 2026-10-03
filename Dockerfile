@@ -8,7 +8,7 @@ COPY . /frontend
 
 WORKDIR /frontend
 
-RUN npm update && npm install
+RUN npm install
 
 EXPOSE 5173
 

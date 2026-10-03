@@ -12,14 +12,15 @@ require('dotenv').config({
 const { Umzug, SequelizeStorage } = require("umzug");
 
 const sequelize = new Sequelize(
+    process.env.DB_DATABASE,
     process.env.DB_USERNAME,
     process.env.DB_PASSWORD,
-    process.env.DB_DATABASE,
     {
         host: process.env.DB_HOST,
         dialect: process.env.DB_DIALECT
     }
 );
+
 
 const ConnectToDB = async () => {
     try {
@@ -34,29 +35,31 @@ const ConnectToDB = async () => {
 
 const migratorConfig = new Umzug({
     migrations: {
-        glob: "migrations/*.js"
+        glob: `${__dirname}/../migrations/*.js`
     },
-    storage: new SequelizeStorage({
-        sequelize
-    }),
     context: sequelize.getQueryInterface(),
-    logger: console
+    storage: new SequelizeStorage({ sequelize }),
+    logger: console,
 });
+
 
 const runMigrations = async () => {
     await sequelize.authenticate();
-    const migrator = new Umzug(migratorConfig);
 
-    const migrations = await migrator.up();
-    console.log("Migrations up to date");
+    const migrations = await migratorConfig.up();
+
+    console.log("Migrations up to date", {
+        file: migrations.map((mig) => mig.name),
+    });
 }
 
 const undoMigrations = async () => {
     await sequelize.authenticate();
-    const migrator = new Umzug(migratorConfig);
 
-    const migrations = await migrator.down();
-    console.log("Migrations reverted");
+    const migrations = await migratorConfig.down();
+    console.log("Migrations reverted", {
+        file: migrations.map((mig) => mig.name),
+    });
 }
 
 module.exports = { runMigrations, undoMigrations, ConnectToDB };

@@ -3,9 +3,17 @@ import { Link } from "react-router-dom";
 import Card from "../components/Card";
 import Button from "../components/Button";
 
+const getResponse = async () => {
+  const res = await fetch("/api/auth/dashboard", {
+	method: 'GET',
+	headers: {
+		'Content-Type': 'application/json'
+	},
+  })
+}
+
 function Dashboard() {
   const [userName] = useState(() => localStorage.getItem("user_name") || "User");
-
   return (
     <>
       <h1>Dashboard</h1>

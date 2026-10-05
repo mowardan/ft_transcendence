@@ -18,7 +18,7 @@ function Register() {
       return;
     }
     const response = await fetch("/api/auth/register", {
-      method: "POST",
+      method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
@@ -28,11 +28,13 @@ function Register() {
         password
       })
     })
-    const data = response.json();
-    console.log(data);
+    if (!response.ok)
+    {
+      setError("Registration unsuccessfull");
+      return ;
+    }
     localStorage.setItem("user_name", name);
     localStorage.setItem("user_email", email);
-    localStorage.setItem("is_authenticated", "true");
     navigate("/login");
   }
 

@@ -1,8 +1,8 @@
 const { validationResult } = require("express-validator");
-const db = require('../models');
 const jwt = require("jsonwebtoken");
+const db = require('../models');
 const bcrypt = require("bcryptjs");
-const { where } = require("sequelize");
+const { token } = require("morgan");
 
 
 require("dotenv").config();
@@ -43,13 +43,6 @@ exports.register = async (req, res) => {
         }
         );
         
-        const token = jwt.sign(
-            { id: user.id },
-            process.env.JWT_SECRET_KEY,
-            {
-                expiresIn: process.env.JWT_EXPIRATION_TIME,
-            }
-        );
         return res.status(201).json({
             status: 'Success',
             msg: 'User created successfully.',
@@ -57,11 +50,9 @@ exports.register = async (req, res) => {
                 id: user.id,
                 name: user.name,
                 email: user.email,
-                token,
             },
         });
     } catch (error) {
-        console.log(error);
         return res.status(500).json({
             status: 'error',
             msg: 'Internal server error.',
@@ -106,11 +97,7 @@ exports.login = async (req, res) => {
         return res.status(200).json({
             status: 'Success',
             msg: 'Logged in successfully',
-            user: {
-                name: user.name,
-                email: user.email,
-                token
-            }
+            token
         });
     }
     catch (error) {
@@ -123,7 +110,7 @@ exports.login = async (req, res) => {
 }
 
 exports.dashboard = async (req, res) => {
-    console.log("heeeeere");
+    console.log("heeeee");
     return res.status(200).json({
         msg: "this is the Dashboard Page."
     });

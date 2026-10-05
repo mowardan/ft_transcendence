@@ -28,10 +28,12 @@ const validateLogin = [
 ]
 
 router.post('/register', validateRegister, validateResult, register);
+
 router.post('/login',
     validateLogin,
 	validateResult,
     login);
+
 router.get('/dashboard', authenticateJWT, dashboard);
 
 module.exports = router;

@@ -3,38 +3,49 @@ import { useNavigate, Link } from "react-router-dom";
 import Button from "../components/Button";
 import Input from "../components/Input";
 import ErrorMessage from "../components/ErrorMessage";
+import { jwtDecode } from "jwt-decode";
+import { Temporal } from '@js-temporal/polyfill';
 
+interface JwtPayload {
+  id: number,
+  iat: number,
+  exp: number
+}
 
 function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const navigate = useNavigate();
+	const [email, setEmail] = useState("");
+	const [password, setPassword] = useState("");
+	const [error, setError] = useState("");
+	const navigate = useNavigate();
+	
+	async function handleSubmit(event: React.FormEvent) {
+		event.preventDefault();
+		if (!email || !password) {
+			setError("Please fill in all fields.");
+			return;
+		}
+		localStorage.setItem("user_email", email);
+		localStorage.setItem("is_authenticated", "true");
+		const response = await fetch("/api/auth/login", {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json'
 
-  async function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    if (!email || !password) {
-      setError("Please fill in all fields.");
-      return;
-    }
-    localStorage.setItem("user_email", email);
-    localStorage.setItem("is_authenticated", "true");
-	const response = await fetch("/api/auth/login", {
-		  method: 'POST',
-		  headers: {
-			  'Content-Type': 'application/json'
-		  },
-		  body: JSON.stringify({
-			  email: email,
-			  password: password
-		  })
+			},
+			body: JSON.stringify({
+				email: email,
+				password: password
+			})
 		});
-    if (!response.ok)
-    {
-      setError("Invalid credentials");
-      return ;
-    }
-    navigate("/dashboard");
+		if (!response.ok)
+		{
+			setError("Invalid credentials");
+			return ;
+		}
+		const data = await response.json();
+		localStorage.setItem("token", data.token);
+		localStorage.setItem("is_authenticated", "true");
+		navigate("/dashboard");
   }
   return (
     <>

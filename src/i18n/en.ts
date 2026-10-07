@@ -70,6 +70,7 @@ const en = {
       deleteTitle: "Delete file",
       deleteMessage: "Are you sure you want to remove {{name}}?",
       deleteMessageGeneric: "Are you sure you want to remove this file?",
+      uploadProgress: "Upload progress: {{progress}}%",
     },
 
     shared: {
@@ -86,6 +87,17 @@ const en = {
       title: "Profile",
       saveChanges: "Save changes",
       savedMessage: "Profile updated successfully!",
+      updateSuccess: "Profile updated successfully!",
+      updateError: "Failed to update profile. Please try again.",
+      changePassword: "Change password",
+      currentPassword: "Current password",
+      newPassword: "New password",
+      confirmPassword: "Confirm password",
+      passwordMismatch: "New passwords do not match.",
+      passwordTooShort: "Password must be at least 8 characters long.",
+      passwordChanged: "Password changed successfully!",
+      passwordChangeError: "Failed to change password. Please try again.",
+      changePasswordButton: "Change password",
     },
 
     settings: {

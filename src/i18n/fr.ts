@@ -70,6 +70,7 @@ const fr = {
       deleteTitle: "Supprimer le fichier",
       deleteMessage: "Voulez-vous vraiment supprimer {{name}} ?",
       deleteMessageGeneric: "Voulez-vous vraiment supprimer ce fichier ?",
+      uploadProgress: "Progression du téléversement : {{progress}} %",
     },
 
     shared: {
@@ -86,6 +87,17 @@ const fr = {
       title: "Profil",
       saveChanges: "Enregistrer les modifications",
       savedMessage: "Profil mis à jour avec succès !",
+      updateSuccess: "Profil mis à jour avec succès !",
+      updateError: "Échec de la mise à jour du profil. Veuillez réessayer.",
+      changePassword: "Changer le mot de passe",
+      currentPassword: "Mot de passe actuel",
+      newPassword: "Nouveau mot de passe",
+      confirmPassword: "Confirmer le mot de passe",
+      passwordMismatch: "Les nouveaux mots de passe ne correspondent pas.",
+      passwordTooShort: "Le mot de passe doit comporter au moins 8 caractères.",
+      passwordChanged: "Mot de passe modifié avec succès !",
+      passwordChangeError: "Échec du changement de mot de passe. Veuillez réessayer.",
+      changePasswordButton: "Changer le mot de passe",
     },
 
     settings: {

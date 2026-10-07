@@ -70,6 +70,7 @@ const ar = {
       deleteTitle: "حذف الملف",
       deleteMessage: "هل أنت متأكد من أنك تريد حذف {{name}}؟",
       deleteMessageGeneric: "هل أنت متأكد من أنك تريد حذف هذا الملف؟",
+      uploadProgress: "تقدم الرفع: {{progress}}٪",
     },
 
     shared: {
@@ -86,6 +87,17 @@ const ar = {
       title: "الملف الشخصي",
       saveChanges: "حفظ التغييرات",
       savedMessage: "تم تحديث الملف الشخصي بنجاح!",
+      updateSuccess: "تم تحديث الملف الشخصي بنجاح!",
+      updateError: "فشل تحديث الملف الشخصي. يرجى المحاولة مرة أخرى.",
+      changePassword: "تغيير كلمة المرور",
+      currentPassword: "كلمة المرور الحالية",
+      newPassword: "كلمة المرور الجديدة",
+      confirmPassword: "تأكيد كلمة المرور",
+      passwordMismatch: "كلمتا المرور الجديدتان غير متطابقتين.",
+      passwordTooShort: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+      passwordChanged: "تم تغيير كلمة المرور بنجاح!",
+      passwordChangeError: "فشل تغيير كلمة المرور. يرجى المحاولة مرة أخرى.",
+      changePasswordButton: "تغيير كلمة المرور",
     },
 
     settings: {

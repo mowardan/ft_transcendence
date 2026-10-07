@@ -1,21 +1,55 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import Card from "../components/Card";
 import Input from "../components/Input";
 import Button from "../components/Button";
+import ErrorMessage from "../components/ErrorMessage";
+import ChangePasswordForm from "../components/ChangePasswordForm";
+
+import { updateProfile } from "../services/userService";
 
 function Profile() {
   const { t } = useTranslation();
-  const [name, setName] = useState(() => localStorage.getItem("user_name") || "user name");
-  const [email, setEmail] = useState(() => localStorage.getItem("user_email") || "user@example.com");
-  const [savedMessage, setSavedMessage] = useState("");
 
-  function handleSubmit(event: React.FormEvent) {
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const [isSaving, setIsSaving] = useState(false);
+
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
-    localStorage.setItem("user_name", name);
-    localStorage.setItem("user_email", email);
-    setSavedMessage(t("profile.savedMessage"));
-    setTimeout(() => setSavedMessage(""), 3000);
+
+    setError("");
+    setSuccess("");
+    setIsSaving(true);
+
+    try {
+      // Replace this with your actual auth/session mechanism.
+      const token = "";
+
+      await updateProfile(token, {
+        fullName,
+        email,
+      });
+
+      setSuccess(
+        t("profile.updateSuccess")
+      );
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : t("profile.updateError")
+      );
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -27,9 +61,10 @@ function Profile() {
           <Input
             id="name"
             label={t("auth.fullName")}
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            value={fullName}
+            onChange={(event) =>
+              setFullName(event.target.value)
+            }
             required
           />
 
@@ -38,17 +73,34 @@ function Profile() {
             label={t("auth.email")}
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(event) =>
+              setEmail(event.target.value)
+            }
             required
           />
 
-          {savedMessage && <p role="status">{savedMessage}</p>}
+          {error && (
+            <ErrorMessage message={error} />
+          )}
 
-          <Button type="submit">
-            {t("profile.saveChanges")}
+          {success && (
+            <div role="status">
+              {success}
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            disabled={isSaving}
+          >
+            {isSaving
+              ? t("common.loading")
+              : t("common.save")}
           </Button>
         </form>
       </Card>
+
+      <ChangePasswordForm />
     </>
   );
 }

@@ -1,19 +1,36 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import Card from "../components/Card";
 import Button from "../components/Button";
 
-const res = await fetch("/api/auth/dashboard", {
-	method: 'GET',
-	headers: {
-		'Content-Type': 'application/json',
-		'Authorization': `Bearer ${localStorage.getItem("token")}`,
-	},
-});
 
 function Dashboard() {
 	const [userName] = useState(() => localStorage.getItem("user_name") || "User");
-	console.log(localStorage.getItem("token"));
+	const token = localStorage.getItem("token");
+	const navigate = useNavigate();
+	useEffect(() => {
+		const getResponse = async () => {
+			try {
+				const res = await fetch("/api/auth/dashboard", {
+					method: 'GET',
+					headers: {
+						'Content-Type': 'application/json',
+						'Authorization': `Bearer ${token}`,
+					},
+				});
+				if (res.status === 401)
+				{
+					localStorage.removeItem("token");
+					localStorage.setItem("is_authenticated", "false");
+					navigate("/login");
+				}
+			}
+			catch (error) {
+				console.log(`error: ${error}`);
+			}
+		};
+		getResponse()
+	}, []);
 	return (
 		<>
 			<h1>Dashboard</h1>

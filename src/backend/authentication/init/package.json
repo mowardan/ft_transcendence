@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "nodemon app.js",
-    "dev": "node app.js"
+    "dev": "node server.js"
   },
   "type": "commonjs",
   "dependencies": {

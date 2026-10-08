@@ -34,6 +34,8 @@ router.post('/login',
 	validateResult,
     login);
 
-router.get('/dashboard', authenticateJWT, dashboard);
+router.get('/dashboard',
+  authenticateJWT,
+  dashboard);
 
 module.exports = router;

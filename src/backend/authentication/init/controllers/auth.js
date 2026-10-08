@@ -110,7 +110,6 @@ exports.login = async (req, res) => {
 }
 
 exports.dashboard = async (req, res) => {
-    console.log("heeeee");
     return res.status(200).json({
         msg: "this is the Dashboard Page."
     });

@@ -27,7 +27,7 @@ services:
     networks:
       - secure_network
     depends_on:
-      - postgres
+      - pg
     ports:
       - "8081:8081"
     restart: unless-stopped

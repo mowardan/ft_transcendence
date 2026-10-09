@@ -8,7 +8,7 @@ services:
    ports:
     - "5400:80"
    restart: unless-stopped
-  postgres:
+  pg:
    image: postgres:latest
    container_name: pg
    environment:

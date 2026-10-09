@@ -91,7 +91,8 @@ jobs:
           DB_PASSWORD: postgres
         run: |
           npm install --save-dev jest supertest
-          npm test
+          cd src/backend/authentication/init
+          npm run test
 
       - name: Stop containers
         if: always()

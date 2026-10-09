@@ -90,7 +90,7 @@ jobs:
           DB_USER: postgres
           DB_PASSWORD: postgres
         run: |
-          npm ci
+          npm install --save-dev jest supertest
           npm test
 
       - name: Stop containers

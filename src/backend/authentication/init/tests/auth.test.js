@@ -4,7 +4,7 @@ const app = require("../app");
 
 const loginPath = "/api/auth/login";
 const protectedPath = "/api/auth/dashboard";
-const secret = process.env.JWT_SECRET;
+const secret = process.env.JWT_SECRET_KEY;
 
 let validToken;
 let userId;

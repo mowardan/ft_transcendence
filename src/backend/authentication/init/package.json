@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "start": "nodemon app.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "db:migrate": "node scripts/migrate.js",
+    "test": "jest --runInBand"
   },
   "type": "commonjs",
   "dependencies": {

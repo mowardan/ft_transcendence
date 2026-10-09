@@ -62,4 +62,4 @@ const undoMigrations = async () => {
     });
 }
 
-module.exports = { runMigrations, undoMigrations, ConnectToDB };
+module.exports = { runMigrations, undoMigrations, ConnectToDB, sequelize };

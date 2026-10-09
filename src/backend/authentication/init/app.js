@@ -32,7 +32,7 @@ app.use('/', (req, res) => {
 async function startServer() {
 	try
 	{
-		migrate.ConnectToDB();
+		await migrate.ConnectToDB();
 		migrate.runMigrations();
 	}
 	catch (error) {

@@ -9,7 +9,7 @@ services:
     - "5400:80"
    restart: unless-stopped
   pg:
-   image: postgres:latest
+   image: postgres:16
    container_name: pg
    environment:
     POSTGRES_USER: admin

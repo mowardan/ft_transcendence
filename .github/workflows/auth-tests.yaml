@@ -89,7 +89,9 @@ jobs:
           DB_NAME: secure_file_sharing_platform_test
           DB_USER: postgres
           DB_PASSWORD: postgres
-        run: npm test
+        run: |
+          npm ci
+          npm test
 
       - name: Stop containers
         if: always()

@@ -1,6 +1,6 @@
 const request = require("supertest");
 const jwt = require("jsonwebtoken");
-const app = require("../src/app");
+const app = require("../app");
 
 const loginPath = "/api/auth/login";
 const protectedPath = "/api/auth/dashboard";

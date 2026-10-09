@@ -96,7 +96,6 @@ jobs:
         run: |
           npm ci
           npm install --save-dev jest supertest
-          cd src/backend/authentication/init
           npm run test
 
       - name: Stop containers

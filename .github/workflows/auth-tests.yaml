@@ -47,6 +47,13 @@ jobs:
 
       - name: Ensure test database exists
         shell: bash
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_DIALECT: postgres
+          DB_NAME: secure_file_sharing_platform_test
+          DB_USER: postgres
+          DB_PASSWORD: postgres
         run: |
           if docker compose exec -T pg psql \
             -U admin \

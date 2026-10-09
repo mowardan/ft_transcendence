@@ -49,14 +49,14 @@ jobs:
         shell: bash
         run: |
           if docker compose exec -T pg psql \
-            -U postgres \
-            -d postgres \
+            -U admin \
+            -d secure_file_sharing_platform_test \
             -tAc "SELECT 1 FROM pg_database WHERE datname = 'secure_file_sharing_platform_test'" \
             | grep -q 1; then
             echo "Test database already exists"
           else
             docker compose exec -T pg createdb \
-              -U postgres \
+              -U admin \
               secure_file_sharing_platform_test
           fi
 

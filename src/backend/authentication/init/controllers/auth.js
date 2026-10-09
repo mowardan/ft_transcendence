@@ -4,7 +4,9 @@ const db = require('../models');
 const bcrypt = require("bcryptjs");
 
 
-require("dotenv").config();
+require("dotenv").config({
+    quiet: true,
+});
 
 const User = db.User; 
 

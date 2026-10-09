@@ -1,10 +1,13 @@
 const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const app = require("../app");
+const db = require('../models');
+
 
 const loginPath = "/api/auth/login";
 const protectedPath = "/api/auth/dashboard";
 const secret = process.env.JWT_SECRET;
+
 
 let validToken;
 let userId;
@@ -14,17 +17,32 @@ beforeAll(async () => {
         throw new Error("JWT_SECRET must be configured for tests");
     }
 
+    const username = process.env.TEST_USERNAME;
+    const email = process.env.TEST_EMAIL;
+    const password = process.env.TEST_PASSWORD;
+
+    if (!username || !password) {
+        throw new Error(
+            "TEST_USERNAME and TEST_PASSWORD must be configured locally"
+        );
+    }
+
     const response = await request(app)
         .post(loginPath)
-        .send({
-            username: process.env.TEST_USERNAME,
-            password: process.env.TEST_PASSWORD
-        });
+        .send({ email, password });
 
-    expect(response.statusCode).toBe(200);
-    expect(response.body.token).toEqual(expect.any(String));
+    if (response.statusCode !== 200) {
+        throw new Error(
+            `Login setup failed: HTTP ${response.statusCode}; ` +
+            `response=${JSON.stringify(response.body)}`
+        );
+    }
 
     validToken = response.body.token;
+
+    if (typeof validToken !== "string") {
+        throw new Error("Login response did not contain a JWT in body.token");
+    }
 
     const payload = jwt.decode(validToken);
 
@@ -88,10 +106,14 @@ describe("JWT authentication", () => {
         const response = await request(app)
             .post(loginPath)
             .send({
-                username: process.env.TEST_USERNAME,
-                password: "DefinitelyWrongPassword!"
+                email: process.env.TEST_EMAIL,
+                password: process.env.TEST_PASSWORD,
             });
 
         expect(response.statusCode).toBe(401);
     });
 });
+
+afterAll(async () => {
+    await db.sequelize.close();
+})

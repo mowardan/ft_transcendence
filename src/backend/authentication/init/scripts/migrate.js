@@ -1,10 +1,10 @@
-const { runMigrations, sequelize } = require('../utils/umzug');
+const { runMigrations, ConnectToDB, sequelize } = require('../utils/umzug');
 
 
 async function main() {
     try {
-        await 
-        await runMigrations();
+        ConnectToDB();
+        runMigrations();
         console.log('Database migrations completed successfully');
     } catch (error) {
         console.error('Database migrations failed:', error);

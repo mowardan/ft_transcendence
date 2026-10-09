@@ -33,7 +33,7 @@ async function startServer() {
 	try
 	{
 		await migrate.ConnectToDB();
-		migrate.runMigrations();
+		await migrate.runMigrations();
 	}
 	catch (error) {
 		console.log(error);

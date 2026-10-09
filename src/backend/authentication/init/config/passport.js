@@ -2,7 +2,9 @@ const passport = require('passport');
 const { ExtractJwt, Strategy: JwtStrategy } = require('passport-jwt');
 const { User } = require('../models');
 
-require('dotenv').config();
+require('dotenv').config({
+	quiet: true
+});
 
 let options = {
 	jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),

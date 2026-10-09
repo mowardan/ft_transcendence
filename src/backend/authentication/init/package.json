@@ -6,7 +6,7 @@
     "start": "nodemon app.js",
     "dev": "node server.js",
     "db:migrate": "node scripts/migrate.js",
-    "test": "jest --runInBand"
+    "test": "jest --runInBand --detectOpenHandles"
   },
   "type": "commonjs",
   "dependencies": {

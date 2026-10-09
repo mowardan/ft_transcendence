@@ -27,7 +27,7 @@ jobs:
         run: npm ci
 
       - name: Start PostgreSQL using Docker Compose
-        run: docker compose up -d pg
+        run: docker compose up -d --build
 
       - name: Wait for PostgreSQL
         shell: bash

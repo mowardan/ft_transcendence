@@ -36,8 +36,8 @@ jobs:
           DB_PORT: 5432
           DB_DIALECT: postgres
           DB_NAME: secure_file_sharing_platform_test
-          DB_USER: postgres
-          DB_PASSWORD: postgres
+          DB_USER: admin
+          DB_PASSWORD: 1234
         run: |
           for attempt in $(seq 1 30); do
             if docker compose exec -T pg pg_isready -U postgres; then
@@ -68,6 +68,7 @@ jobs:
           fi
 
       - name: Run database migrations
+        working-directory: src/backend/authentication/init
         env:
           NODE_ENV: test
           JWT_SECRET_KEY: "THIS IS THE JWT SECRET KEY THIS IS VERY VERY IMPORTANT KEY FOR THIS APPLICATION PLEASE KEEP IT SECRET AND DO NOT SHARE IT WITH ANYONE"
@@ -77,9 +78,12 @@ jobs:
           DB_NAME: secure_file_sharing_platform_test
           DB_USERNAME: admin
           DB_PASSWORD: 1234
-        run: cd src/backend/authentication/init && npm ci && npm run db:migrate
+        run: |
+            npm ci
+            npm run db:migrate
 
       - name: Run authentication tests
+        working-directory: src/backend/authentication/init
         env:
           NODE_ENV: test
           JWT_SECRET: test-secret-used-only-in-ci
@@ -87,9 +91,10 @@ jobs:
           DB_PORT: 5432
           DB_DIALECT: postgres
           DB_NAME: secure_file_sharing_platform_test
-          DB_USER: postgres
-          DB_PASSWORD: postgres
+          DB_USER: admin
+          DB_PASSWORD: 1234
         run: |
+          npm ci
           npm install --save-dev jest supertest
           cd src/backend/authentication/init
           npm run test

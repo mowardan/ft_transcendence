@@ -77,7 +77,7 @@ jobs:
           DB_NAME: secure_file_sharing_platform_test
           DB_USERNAME: admin
           DB_PASSWORD: 1234
-        run: npm run db:migrate
+        run: cd src/backend/authentication/init && npm ci && npm run db:migrate
 
       - name: Run authentication tests
         env:

@@ -70,7 +70,7 @@ jobs:
           DB_NAME: secure_file_sharing_platform_test
           DB_USER: postgres
           DB_PASSWORD: postgres
-        run: npm run db:migrate
+        run: cd src/backend/authentication/init && npm run db:migrate
 
       - name: Run authentication tests
         env:

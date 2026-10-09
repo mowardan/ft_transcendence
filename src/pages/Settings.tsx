@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Card from "../components/Card";
 import Button from "../components/Button";
 
@@ -22,7 +23,25 @@ function Settings() {
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
   }
-
+  const token = localStorage.getItem("token");
+	const navigate = useNavigate();
+	useEffect(() => {
+		const getResponse = async () => {
+			const res = await fetch("/api/auth/dashboard", {
+				method: 'GET',
+				headers: {
+					'Content-Type': 'application/json',
+					'Authorization': `Bearer ${token}`,
+				},
+			});
+			if (res.status === 401)
+			{
+				localStorage.setItem("is_authenticated", "false");
+				navigate("/login");
+			}
+		}
+		getResponse();
+	}, []);
   return (
     <>
       <h1>Settings</h1>

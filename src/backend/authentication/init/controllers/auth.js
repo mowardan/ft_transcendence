@@ -2,7 +2,6 @@ const { validationResult } = require("express-validator");
 const jwt = require("jsonwebtoken");
 const db = require('../models');
 const bcrypt = require("bcryptjs");
-const { token } = require("morgan");
 
 
 require("dotenv").config();
@@ -33,7 +32,6 @@ exports.register = async (req, res) => {
             });
         }
         const hashedPassword = await bcrypt.hash(password, 12);
-        console.log(`user: ${User}`);
         const user = await User.create({
             name,
             email,

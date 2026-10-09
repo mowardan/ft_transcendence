@@ -11,7 +11,6 @@ module.exports = {
                 primaryKey: true,
                 autoIncrement: true,
                 allowNull: false,
-                unique: true
             },
             name: {
                 type: DataTypes.STRING,

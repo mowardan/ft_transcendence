@@ -1,19 +1,17 @@
+
 name: Authentication Tests
 
 on:
   push:
     branches:
-      - main
-      - develop
+      - feature/authentication
 
-  pull_request:
+permissions:
+  contents: read
 
 jobs:
   authentication:
     runs-on: ubuntu-latest
-
-    permissions:
-      contents: read
 
     steps:
       - name: Checkout repository
@@ -28,14 +26,64 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Start PostgreSQL using Docker Compose
+        run: docker compose up -d pg
+
+      - name: Wait for PostgreSQL
+        shell: bash
+        run: |
+          for attempt in $(seq 1 30); do
+            if docker compose exec -T pg pg_isready -U postgres; then
+              echo "PostgreSQL is ready"
+              exit 0
+            fi
+
+            sleep 2
+          done
+
+          docker compose logs pg
+          echo "PostgreSQL failed to become ready"
+          exit 1
+
+      - name: Ensure test database exists
+        shell: bash
+        run: |
+          if docker compose exec -T pg psql \
+            -U postgres \
+            -d postgres \
+            -tAc "SELECT 1 FROM pg_database WHERE datname = 'secure_file_sharing_platform_test'" \
+            | grep -q 1; then
+            echo "Test database already exists"
+          else
+            docker compose exec -T pg createdb \
+              -U postgres \
+              secure_file_sharing_platform_test
+          fi
+
+      - name: Run database migrations
+        env:
+          NODE_ENV: test
+          JWT_SECRET: test-secret-used-only-in-ci
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_DIALECT: postgres
+          DB_NAME: secure_file_sharing_platform_test
+          DB_USER: postgres
+          DB_PASSWORD: postgres
+        run: npm run db:migrate
+
       - name: Run authentication tests
         env:
           NODE_ENV: test
           JWT_SECRET: test-secret-used-only-in-ci
           DB_HOST: localhost
           DB_PORT: 5432
+          DB_DIALECT: postgres
           DB_NAME: secure_file_sharing_platform_test
           DB_USER: postgres
           DB_PASSWORD: postgres
         run: npm test
 
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v 

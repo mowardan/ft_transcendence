@@ -1,7 +1,6 @@
 const { Router } = require("express");
 const { body, validationResult } = require('express-validator');
-const { register, dashboard } = require("../controllers/auth");
-const { login } = require('../controllers/auth');
+const { login, register, dashboard } = require("../controllers/auth");
 const authenticateJWT = require("../authenticateJWT");
 const router = Router();
 

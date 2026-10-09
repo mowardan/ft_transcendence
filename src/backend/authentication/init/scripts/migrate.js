@@ -9,8 +9,6 @@ async function main() {
     } catch (error) {
         console.error('Database migrations failed:', error);
         process.exitCode = 1;
-    } finally {
-        sequelize.close();
     }
 }
 

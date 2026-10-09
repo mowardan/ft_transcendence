@@ -32,8 +32,8 @@ app.use('/', (req, res) => {
 async function startServer() {
 	try
 	{
-		migrate.ConnectToDB();
-		migrate.runMigrations();
+		await migrate.ConnectToDB();
+		await migrate.runMigrations();
 	}
 	catch (error) {
 		console.log(error);

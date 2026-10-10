@@ -4,7 +4,6 @@ const app = require("../app");
 const { User } = require("../models");
 const db = require('../models');
 const { runMigrations } = require('../utils/umzug');
-const { devNull } = require("node:os");
 
 
 const loginPath = "/api/auth/login";

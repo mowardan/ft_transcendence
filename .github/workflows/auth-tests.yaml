@@ -91,7 +91,7 @@ jobs:
           DB_PORT: 5432
           DB_DIALECT: postgres
           DB_DATABASE: secure_file_sharing_platform
-          DB_USER: admin
+          DB_USERNAME: admin
           DB_PASSWORD: 1234
           TEST_USERNAME: hounejja
           TEST_EMAIL: houssamounejar@gmail.com

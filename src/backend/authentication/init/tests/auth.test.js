@@ -127,6 +127,6 @@ describe("JWT authentication", () => {
     });
 });
 
-// afterAll(async () => {
-//     await db.sequelize.close();
-// })
+afterAll(async () => {
+    await db.sequelize.close();
+})

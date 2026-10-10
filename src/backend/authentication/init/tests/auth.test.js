@@ -17,19 +17,32 @@ beforeAll(async () => {
         throw new Error("JWT_SECRET must be configured for tests");
     }
 
-    const username = process.env.TEST_USERNAME;
+    const name = process.env.TEST_USERNAME;
     const email = process.env.TEST_EMAIL;
     const password = process.env.TEST_PASSWORD;
-
-    if (!username || !password) {
+    
+    if (!name || !password) {
         throw new Error(
-            "TEST_USERNAME and TEST_PASSWORD must be configured locally"
+            "TEST_NAME and TEST_PASSWORD must be configured locally"
         );
     }
 
+    // const registerResponse = await request(app)
+    //     .post("/api/auth/register")
+    //     .send({
+    //         name,
+    //         email,
+    //         password
+    //     });
+    // console.log(registerResponse);
+    // expect(registerResponse.statusCode).toBe(201);
+
     const response = await request(app)
         .post(loginPath)
-        .send({ email, password });
+        .send({
+            email: email,
+            password: password
+        });
 
     if (response.statusCode !== 200) {
         throw new Error(
@@ -107,7 +120,7 @@ describe("JWT authentication", () => {
             .post(loginPath)
             .send({
                 email: process.env.TEST_EMAIL,
-                password: process.env.TEST_PASSWORD,
+                password: "hellw1234",
             });
 
         expect(response.statusCode).toBe(401);

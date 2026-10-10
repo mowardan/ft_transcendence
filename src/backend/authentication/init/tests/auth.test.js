@@ -1,7 +1,10 @@
 const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const app = require("../app");
+const { User } = require("../models");
 const db = require('../models');
+const { runMigrations } = require('../utils/umzug');
+const { devNull } = require("node:os");
 
 
 const loginPath = "/api/auth/login";
@@ -16,10 +19,10 @@ beforeAll(async () => {
     if (!secret) {
         throw new Error("JWT_SECRET must be configured for tests");
     }
-
     const name = process.env.TEST_USERNAME;
     const email = process.env.TEST_EMAIL;
     const password = process.env.TEST_PASSWORD;
+    runMigrations();
     
     if (!name || !password) {
         throw new Error(
@@ -34,7 +37,6 @@ beforeAll(async () => {
             email,
             password
         });
-    console.log(registerResponse);
     expect(registerResponse.statusCode).toBe(201);
 
     const response = await request(app)
@@ -128,5 +130,9 @@ describe("JWT authentication", () => {
 });
 
 afterAll(async () => {
+    const email = process.env.TEST_EMAIL;
+    await User.destroy({
+        where: { email }
+    });
     await db.sequelize.close();
 })

@@ -27,15 +27,15 @@ beforeAll(async () => {
         );
     }
 
-    // const registerResponse = await request(app)
-    //     .post("/api/auth/register")
-    //     .send({
-    //         name,
-    //         email,
-    //         password
-    //     });
-    // console.log(registerResponse);
-    // expect(registerResponse.statusCode).toBe(201);
+    const registerResponse = await request(app)
+        .post("/api/auth/register")
+        .send({
+            name,
+            email,
+            password
+        });
+    console.log(registerResponse);
+    expect(registerResponse.statusCode).toBe(201);
 
     const response = await request(app)
         .post(loginPath)

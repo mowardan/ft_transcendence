@@ -86,13 +86,16 @@ jobs:
         working-directory: src/backend/authentication/init
         env:
           NODE_ENV: test
-          JWT_SECRET: test-secret-used-only-in-ci
+          JWT_SECRET: test-secret-used-only-for-testing
           DB_HOST: localhost
           DB_PORT: 5432
           DB_DIALECT: postgres
-          DB_NAME: secure_file_sharing_platform_test
+          DB_DATABASE: secure_file_sharing_platform
           DB_USER: admin
           DB_PASSWORD: 1234
+          TEST_USERNAME: hounejja
+          TEST_EMAIL: houssamounejar@gmail.com
+          TEST_PASSWORD: hello1234
         run: |
           npm ci
           npm install --save-dev jest supertest

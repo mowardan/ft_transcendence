@@ -1,11 +1,11 @@
-const axios = require('axios');
-const { OAuth2Client } = require("google-auth-library");
+// const axios = require('axios');
+// const { OAuth2Client } = require("google-auth-library");
 const { Router } = require("express");
 const { body, validationResult } = require('express-validator');
 const { login, register, dashboard } = require("../controllers/auth");
 const authenticateJWT = require("../authenticateJWT");
 const router = Router();
-const oauth2Client = new OAuth2Client();
+// const oauth2Client = new OAuth2Client();
 
 const validateResult = (req, res, next) => {
   const errors = validationResult(req);

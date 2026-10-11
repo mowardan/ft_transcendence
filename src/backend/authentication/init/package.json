@@ -22,6 +22,7 @@
     "http-errors": "~1.6.3",
     "jade": "^0.29.0",
     "jsonwebtoken": "^9.0.3",
+    "jwt-decode": "^4.0.0",
     "morgan": "^1.12.1",
     "nodemon": "^1.14.10",
     "passport": "^0.7.0",

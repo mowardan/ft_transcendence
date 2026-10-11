@@ -3,7 +3,6 @@ const jwt = require("jsonwebtoken");
 const db = require('../models');
 const bcrypt = require("bcryptjs");
 
-
 require("dotenv").config({
     quiet: true,
 });
@@ -110,6 +109,6 @@ exports.login = async (req, res) => {
 
 exports.dashboard = async (req, res) => {
     return res.status(200).json({
-        msg: "this is the Dashboard Page."
+        msg: "this is the Dashboard Page.",
     });
 }

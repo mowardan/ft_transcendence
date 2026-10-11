@@ -18,14 +18,14 @@ function Dashboard() {
 				},
 			});
 			if (res.status === 401)
-			{
-				localStorage.removeItem("token");
-				localStorage.setItem("is_authenticated", "false");
-				navigate("/login");
-			}
-		};
-		getResponse()
-	}, []);
+				{
+					localStorage.removeItem("token");
+					localStorage.setItem("is_authenticated", "false");
+					navigate("/login");
+				}
+			};
+			getResponse();
+		}, []);
 	return (
 		<>
 			<h1>Dashboard</h1>

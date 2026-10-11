@@ -66,22 +66,6 @@ jobs:
               -U admin \
               secure_file_sharing_platform_test
           fi
-
-      - name: Run database migrations
-        working-directory: src/backend/authentication/init
-        env:
-          NODE_ENV: test
-          JWT_SECRET_KEY: "THIS IS THE JWT SECRET KEY THIS IS VERY VERY IMPORTANT KEY FOR THIS APPLICATION PLEASE KEEP IT SECRET AND DO NOT SHARE IT WITH ANYONE"
-          DB_HOST: localhost
-          DB_PORT: 5432
-          DB_DIALECT: postgres
-          DB_NAME: secure_file_sharing_platform_test
-          DB_USERNAME: admin
-          DB_PASSWORD: 1234
-        run: |
-            npm ci
-            npm run db:migrate
-
       - name: Run authentication tests
         working-directory: src/backend/authentication/init
         env:

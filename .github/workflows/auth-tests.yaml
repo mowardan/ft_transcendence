@@ -86,7 +86,6 @@ jobs:
         run: |
           npm ci
           npm install --save-dev jest supertest
-          npm run db:migrate
           npm run test
 
       - name: Stop containers

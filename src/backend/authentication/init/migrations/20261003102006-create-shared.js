@@ -48,12 +48,6 @@ module.exports = {
   },
 
   async down ({context: queryInterface }) {
-    /**
-     * Add reverting commands here.
-     *
-     * Example:
-     * await queryInterface.dropTable('users');
-     */
 	await queryInterface.dropTable('Shared');
   }
 };

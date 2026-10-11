@@ -21,7 +21,7 @@ beforeAll(async () => {
     const name = process.env.TEST_USERNAME;
     const email = process.env.TEST_EMAIL;
     const password = process.env.TEST_PASSWORD;
-    runMigrations();
+    await runMigrations();
     
     if (!name || !password) {
         throw new Error(

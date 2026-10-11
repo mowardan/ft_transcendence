@@ -54,11 +54,13 @@ jobs:
 
       - name: Ensure test database exists
         shell: bash
+        env:
+          DB_DATABASE: secure_file_sharing_platform
         run: |
           if docker compose exec -T pg psql \
             -U admin \
             -d postgres \
-            -tAc "SELECT 1 FROM pg_database WHERE datname = 'secure_file_sharing_platform_test'" \
+            -tAc "SELECT 1 FROM pg_database WHERE datname = 'secure_file_sharing_platform'" \
             | grep -q 1; then
             echo "Test database already exists"
           else
@@ -66,11 +68,12 @@ jobs:
               -U admin \
               secure_file_sharing_platform_test
           fi
+
       - name: Run authentication tests
         working-directory: src/backend/authentication/init
         env:
           NODE_ENV: test
-          JWT_SECRET: test-secret-used-only-for-testing
+          JWT_SECRET_KEY: "THIS IS THE JWT SECRET KEY THIS IS VERY VERY IMPORTANT KEY FOR THIS APPLICATION PLEASE KEEP IT SECRET AND DO NOT SHARE IT WITH ANYONE"
           DB_HOST: localhost
           DB_PORT: 5432
           DB_DIALECT: postgres

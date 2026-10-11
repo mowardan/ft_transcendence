@@ -3,12 +3,11 @@ const jwt = require("jsonwebtoken");
 const app = require("../app");
 const { User } = require("../models");
 const db = require('../models');
-const { runMigrations } = require('../utils/umzug');
 
 
 const loginPath = "/api/auth/login";
 const protectedPath = "/api/auth/dashboard";
-const secret = process.env.JWT_SECRET;
+const secret = process.env.JWT_SECRET_KEY;
 
 
 let validToken;
@@ -16,7 +15,7 @@ let userId;
 
 beforeAll(async () => {
     if (!secret) {
-        throw new Error("JWT_SECRET must be configured for tests");
+        throw new Error("JWT_SECRET_KEY must be configured for tests");
     }
     const name = process.env.TEST_USERNAME;
     const email = process.env.TEST_EMAIL;

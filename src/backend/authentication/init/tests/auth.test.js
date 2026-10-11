@@ -2,7 +2,7 @@ const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const app = require("../app");
 const { User } = require("../models");
-const db = require('../models');
+const { sequelize } = require('../utils/umzug');
 
 
 const loginPath = "/api/auth/login";
@@ -131,5 +131,5 @@ afterAll(async () => {
     await User.destroy({
         where: { email }
     });
-    await db.sequelize.close();
+    sequelize.close();
 })

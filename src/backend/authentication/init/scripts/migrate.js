@@ -1,4 +1,4 @@
-const { runMigrations, ConnectToDB } = require('../utils/umzug');
+const { runMigrations, ConnectToDB, sequelize } = require('../utils/umzug');
 
 
 async function main() {
@@ -6,6 +6,7 @@ async function main() {
         await ConnectToDB();
         await runMigrations();
         console.log('Database migrations completed successfully');
+        sequelize.close();
     } catch (error) {
         console.error('Database migrations failed:', error);
         process.exitCode = 1;

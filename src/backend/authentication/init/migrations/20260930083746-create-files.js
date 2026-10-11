@@ -18,11 +18,11 @@ module.exports = {
 			type: DataTypes.INTEGER,
 		},
 		owner_id: {
+			type: DataTypes.INTEGER,
 			references: {
-				model: 'User',
+				model: 'Users',
 				key: 'id',
 			},
-			type: DataTypes.INTEGER,
 		},
 		filename: {
 			allowNull: false,

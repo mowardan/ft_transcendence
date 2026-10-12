@@ -74,24 +74,31 @@ function SharedFiles() {
           title={t("shared.removeTitle")}
           onClose={() => setShowDeleteModal(false)}
         >
-          <p>
+          <p className="modal-message">
             {sharedFile
               ? t("shared.removeMessage", { name: sharedFile.name })
               : t("shared.removeMessageGeneric")}
           </p>
 
-          <button type="button" onClick={handleDelete}>
-            {t("common.remove")}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowDeleteModal(false)}
-          >
-            {t("common.cancel")}
-          </button>
+          <div className="modal-actions">
+            <button
+              type="button"
+              className="modal-btn-cancel"
+              onClick={() => setShowDeleteModal(false)}
+            >
+              {t("common.cancel")}
+            </button>
+            <button
+              type="button"
+              className="modal-btn-danger"
+              onClick={handleDelete}
+            >
+              {t("common.remove")}
+            </button>
+          </div>
         </Modal>
       )}
+
     </>
   );
 }

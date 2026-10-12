@@ -1,73 +1,108 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+
 import Card from "../components/Card";
 import Input from "../components/Input";
 import Button from "../components/Button";
-import { useNavigate } from "react-router-dom";
+import ErrorMessage from "../components/ErrorMessage";
+import ChangePasswordForm from "../components/ChangePasswordForm";
+
+import { updateProfile } from "../services/userService";
 
 function Profile() {
-	const [name, setName] = useState(() => localStorage.getItem("user_name") || "John Doe");
-	const [email, setEmail] = useState(() => localStorage.getItem("user_email") || "john.doe@example.com");
-	const [savedMessage, setSavedMessage] = useState("");
+  const { t } = useTranslation();
 
-	function handleSubmit(event: React.FormEvent) {
-		event.preventDefault();
-		localStorage.setItem("user_name", name);
-		localStorage.setItem("user_email", email);
-		setSavedMessage("Profile updated successfully!");
-		setTimeout(() => setSavedMessage(""), 3000);
-	}
-	const token = localStorage.getItem("token");
-	const navigate = useNavigate();
-	useEffect(() => {
-		const getResponse = async () => {
-			const res = await fetch("/api/auth/dashboard", {
-				method: 'GET',
-				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${token}`,
-				},
-			});
-			if (res.status === 401)
-			{
-				localStorage.setItem("is_authenticated", "false");
-				navigate("/login");
-			}
-		}
-		getResponse();
-	}, []);
-	return (
-	<>
-		<h1>Profile</h1>
-		
-		<Card>
-			<form onSubmit={handleSubmit}>
-				<Input
-				id="name"
-				label="Full name"
-				type="text"
-				value={name}
-				onChange={(e) => setName(e.target.value)}
-				required
-				/>
-				
-				<Input
-				id="email"
-				label="Email"
-				type="email"
-				value={email}
-				onChange={(e) => setEmail(e.target.value)}
-				required
-				/>
-				
-				{savedMessage && <p role="status">{savedMessage}</p>}
-				
-				<Button type="submit">
-					Save changes
-				</Button>
-				</form>
-				</Card>
-		</>
-	);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const [isSaving, setIsSaving] = useState(false);
+
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
+
+    setError("");
+    setSuccess("");
+    setIsSaving(true);
+
+    try {
+      // Replace this with your actual auth/session mechanism.
+      const token = "";
+
+      await updateProfile(token, {
+        fullName,
+        email,
+      });
+
+      setSuccess(
+        t("profile.updateSuccess")
+      );
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : t("profile.updateError")
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  return (
+    <>
+      <h1>{t("profile.title")}</h1>
+
+      <Card>
+        <form onSubmit={handleSubmit}>
+          <Input
+            id="name"
+            label={t("auth.fullName")}
+            value={fullName}
+            onChange={(event) =>
+              setFullName(event.target.value)
+            }
+            required
+          />
+
+          <Input
+            id="email"
+            label={t("auth.email")}
+            type="email"
+            value={email}
+            onChange={(event) =>
+              setEmail(event.target.value)
+            }
+            required
+          />
+
+          {error && (
+            <ErrorMessage message={error} />
+          )}
+
+          {success && (
+            <div role="status">
+              {success}
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            disabled={isSaving}
+          >
+            {isSaving
+              ? t("common.loading")
+              : t("common.save")}
+          </Button>
+        </form>
+      </Card>
+
+      <ChangePasswordForm />
+    </>
+  );
 }
 
 export default Profile;

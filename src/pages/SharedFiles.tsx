@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import Card from "../components/Card";
 import FileUpload from "../components/FileUpload";
 import FileCard from "../components/FileCard";
 import Modal from "../components/Modal";
 import { formatFileSize } from "../utils/fileSize";
-import { useNavigate } from "react-router-dom";
 
 function SharedFiles() {
+  const { t } = useTranslation();
   const [sharedFile, setSharedFile] = useState<File | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
@@ -42,39 +43,20 @@ function SharedFiles() {
         .catch(() => {});
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(`Shared File: ${sharedFile.name}`);
-      alert(`Copied details for "${sharedFile.name}" to clipboard!`);
     }
   }
-  const token = localStorage.getItem("token");
-	const navigate = useNavigate();
-	useEffect(() => {
-		const getResponse = async () => {
-			const res = await fetch("/api/auth/dashboard", {
-				method: 'GET',
-				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${token}`,
-				},
-			});
-			if (res.status === 401)
-			{
-				localStorage.setItem("is_authenticated", "false");
-				navigate("/login");
-			}
-		}
-		getResponse();
-	}, []);
+
   return (
     <>
-      <h1>Shared With Me</h1>
+      <h1>{t("shared.title")}</h1>
 
       <Card>
-        <h2>Share a new file</h2>
+        <h2>{t("shared.shareNew")}</h2>
         <FileUpload onFileSelect={handleFileSelect} />
       </Card>
 
       <section aria-labelledby="shared-heading">
-        <h2 id="shared-heading">Active Shared File</h2>
+        <h2 id="shared-heading">{t("shared.activeShared")}</h2>
         {sharedFile ? (
           <FileCard
             file={sharedFile}
@@ -83,29 +65,30 @@ function SharedFiles() {
             onDelete={() => setShowDeleteModal(true)}
           />
         ) : (
-          <p>No shared files yet. Upload a file to test sharing.</p>
+          <p>{t("shared.noFiles")}</p>
         )}
       </section>
 
       {showDeleteModal && (
         <Modal
-          title="Remove shared file"
+          title={t("shared.removeTitle")}
           onClose={() => setShowDeleteModal(false)}
         >
           <p>
-            Are you sure you want to remove{" "}
-            {sharedFile ? <strong>{sharedFile.name}</strong> : "this file"} from shared files?
+            {sharedFile
+              ? t("shared.removeMessage", { name: sharedFile.name })
+              : t("shared.removeMessageGeneric")}
           </p>
 
           <button type="button" onClick={handleDelete}>
-            Remove
+            {t("common.remove")}
           </button>
 
           <button
             type="button"
             onClick={() => setShowDeleteModal(false)}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
         </Modal>
       )}

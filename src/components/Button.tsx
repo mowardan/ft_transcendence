@@ -3,6 +3,7 @@ type ButtonProps = {
   type?: "button" | "submit" | "reset";
   onClick?: () => void;
   disabled?: boolean;
+  className?: string;
 };
 
 function Button({
@@ -10,10 +11,16 @@ function Button({
   type = "button",
   onClick,
   disabled = false,
+  className = "button-primary",
 }: ButtonProps) {
+  const combinedClassName = className.includes("button-primary")
+    ? className
+    : `button-primary ${className}`.trim();
+
   return (
     <button
       type={type}
+      className={combinedClassName}
       onClick={onClick}
       disabled={disabled}
     >

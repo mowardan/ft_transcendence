@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef } from "react";
 
 type ModalProps = {
@@ -11,30 +12,22 @@ function Modal({
   children,
   onClose,
 }: ModalProps) {
-  const closeButtonRef =
-    useRef<HTMLButtonElement>(null);
+  const { t } = useTranslation();
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     closeButtonRef.current?.focus();
 
-    function handleKeyDown(
-      event: KeyboardEvent
-    ) {
+    function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         onClose();
       }
     }
 
-    document.addEventListener(
-      "keydown",
-      handleKeyDown
-    );
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [onClose]);
 
@@ -45,9 +38,7 @@ function Modal({
       aria-labelledby="modal-title"
     >
       <div>
-        <h2 id="modal-title">
-          {title}
-        </h2>
+        <h2 id="modal-title">{title}</h2>
 
         {children}
 
@@ -56,7 +47,7 @@ function Modal({
           type="button"
           onClick={onClose}
         >
-          Close
+          {t("common.close")}
         </button>
       </div>
     </div>

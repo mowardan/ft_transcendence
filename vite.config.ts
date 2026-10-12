@@ -9,4 +9,10 @@ export default defineConfig({
     allowedHosts: ['frontend']
   },
   plugins: [react()],
+  resolve: {
+    alias: {
+      '@': `${import.meta.dirname}/src`,
+    },
+  },
 })
+

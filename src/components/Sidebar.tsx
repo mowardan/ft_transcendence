@@ -1,37 +1,65 @@
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 function Sidebar() {
+  const { t } = useTranslation();
+
   return (
-    <nav aria-label="Main navigation">
-      <ul>
+    <nav className="app-sidebar" aria-label={t("navigation.main")}>
+      <ul className="app-sidebar-nav">
         <li>
-          <Link to="/dashboard">
-            Dashboard
-          </Link>
+          <NavLink
+            to="/dashboard"
+            className={({ isActive }) =>
+              `app-sidebar-link ${isActive ? "active" : ""}`
+            }
+          >
+            {t("navigation.dashboard")}
+          </NavLink>
         </li>
 
         <li>
-          <Link to="/files">
-            My Files
-          </Link>
+          <NavLink
+            to="/files"
+            className={({ isActive }) =>
+              `app-sidebar-link ${isActive ? "active" : ""}`
+            }
+          >
+            {t("navigation.files")}
+          </NavLink>
         </li>
 
         <li>
-          <Link to="/shared">
-            Shared With Me
-          </Link>
+          <NavLink
+            to="/shared"
+            className={({ isActive }) =>
+              `app-sidebar-link ${isActive ? "active" : ""}`
+            }
+          >
+            {t("navigation.shared")}
+          </NavLink>
         </li>
 
         <li>
-          <Link to="/profile">
-            Profile
-          </Link>
+          <NavLink
+            to="/profile"
+            className={({ isActive }) =>
+              `app-sidebar-link ${isActive ? "active" : ""}`
+            }
+          >
+            {t("navigation.profile")}
+          </NavLink>
         </li>
 
         <li>
-          <Link to="/settings">
-            Settings
-          </Link>
+          <NavLink
+            to="/settings"
+            className={({ isActive }) =>
+              `app-sidebar-link ${isActive ? "active" : ""}`
+            }
+          >
+            {t("navigation.settings")}
+          </NavLink>
         </li>
       </ul>
     </nav>

@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import Card from "../components/Card";
 import Button from "../components/Button";
 
 function Settings() {
+  const { t } = useTranslation();
+
   const [notifications, setNotifications] = useState(() => {
     const saved = localStorage.getItem("settings_notifications");
     return saved !== null ? saved === "true" : true;
@@ -23,28 +25,10 @@ function Settings() {
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
   }
-  const token = localStorage.getItem("token");
-	const navigate = useNavigate();
-	useEffect(() => {
-		const getResponse = async () => {
-			const res = await fetch("/api/auth/dashboard", {
-				method: 'GET',
-				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${token}`,
-				},
-			});
-			if (res.status === 401)
-			{
-				localStorage.setItem("is_authenticated", "false");
-				navigate("/login");
-			}
-		}
-		getResponse();
-	}, []);
+
   return (
     <>
-      <h1>Settings</h1>
+      <h1>{t("settings.title")}</h1>
 
       <Card>
         <form onSubmit={handleSave}>
@@ -55,7 +39,7 @@ function Settings() {
                 checked={notifications}
                 onChange={(e) => setNotifications(e.target.checked)}
               />
-              {" "}Enable Email Notifications
+              {" "}{t("settings.notifications")}
             </label>
           </div>
 
@@ -68,15 +52,15 @@ function Settings() {
                 checked={twoFactor}
                 onChange={(e) => setTwoFactor(e.target.checked)}
               />
-              {" "}Enable Two-Factor Authentication
+              {" "}{t("settings.twoFactor")}
             </label>
           </div>
 
           <br />
 
-          {saved && <p role="status">Settings saved successfully!</p>}
+          {saved && <p role="status">{t("settings.savedMessage")}</p>}
 
-          <Button type="submit">Save Settings</Button>
+          <Button type="submit">{t("settings.saveSettings")}</Button>
         </form>
       </Card>
     </>

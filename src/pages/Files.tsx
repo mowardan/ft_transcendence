@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import Card from "../components/Card";
 import FileCard from "../components/FileCard";
@@ -6,6 +7,7 @@ import FileUpload from "../components/FileUpload";
 import Modal from "../components/Modal";
 
 function Files() {
+  const { t } = useTranslation();
   const [file, setFile] = useState<File | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
@@ -41,21 +43,20 @@ function Files() {
         .catch(() => {});
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(`File: ${file.name}`);
-      alert(`Copied "${file.name}" to clipboard!`);
     }
   }
 
   return (
     <>
-      <h1>My Files</h1>
+      <h1>{t("files.title")}</h1>
 
       <Card>
-        <h2>Upload a file</h2>
+        <h2>{t("files.uploadTitle")}</h2>
         <FileUpload onFileSelect={handleFileSelect} />
       </Card>
 
       <section aria-labelledby="files-heading">
-        <h2 id="files-heading">Selected file</h2>
+        <h2 id="files-heading">{t("files.selectedFile")}</h2>
 
         {file ? (
           <FileCard
@@ -65,29 +66,30 @@ function Files() {
             onDelete={() => setShowDeleteModal(true)}
           />
         ) : (
-          <p>No file selected.</p>
+          <p>{t("files.noFile")}</p>
         )}
       </section>
 
       {showDeleteModal && (
         <Modal
-          title="Delete file"
+          title={t("files.deleteTitle")}
           onClose={() => setShowDeleteModal(false)}
         >
           <p>
-            Are you sure you want to remove{" "}
-            {file ? <strong>{file.name}</strong> : "this file"}?
+            {file
+              ? t("files.deleteMessage", { name: file.name })
+              : t("files.deleteMessageGeneric")}
           </p>
 
           <button type="button" onClick={handleDelete}>
-            Delete
+            {t("common.delete")}
           </button>
 
           <button
             type="button"
             onClick={() => setShowDeleteModal(false)}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
         </Modal>
       )}

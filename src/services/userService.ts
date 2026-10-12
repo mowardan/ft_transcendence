@@ -1,0 +1,38 @@
+import { apiRequest } from "./api";
+import type {
+  ChangePasswordRequest,
+  UpdateProfileRequest,
+  UserProfile,
+} from "../types/user";
+
+export function getProfile(token: string) {
+  return apiRequest<UserProfile>("/api/users/me", {
+    method: "GET",
+    token,
+  });
+}
+
+export function updateProfile(
+  token: string,
+  data: UpdateProfileRequest
+) {
+  return apiRequest<UserProfile>("/api/users/me", {
+    method: "PATCH",
+    token,
+    body: JSON.stringify(data),
+  });
+}
+
+export function changePassword(
+  token: string,
+  data: ChangePasswordRequest
+) {
+  return apiRequest<{ message: string }>(
+    "/api/users/me/password",
+    {
+      method: "PATCH",
+      token,
+      body: JSON.stringify(data),
+    }
+  );
+}

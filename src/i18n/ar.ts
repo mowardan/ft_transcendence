@@ -14,7 +14,9 @@ const ar = {
       settings: "الإعدادات",
       login: "تسجيل الدخول",
       register: "إنشاء حساب",
+      logout: "تسجيل الخروج",
     },
+
 
     common: {
       save: "حفظ التغييرات",
@@ -28,11 +30,15 @@ const ar = {
       unknown: "غير معروف",
       required: "مطلوب",
       remove: "إزالة",
+      actions: "الإجراءات",
     },
+
 
     auth: {
       loginTitle: "تسجيل الدخول",
       registerTitle: "إنشاء حساب",
+      welcomeBack: "مرحبًا بعودتك",
+      loginDescription: "سجّل الدخول للوصول إلى ملفاتك الآمنة ومشاركاتك.",
       email: "البريد الإلكتروني",
       password: "كلمة المرور",
       fullName: "الاسم الكامل",
@@ -41,7 +47,29 @@ const ar = {
       noAccount: "ليس لديك حساب؟",
       hasAccount: "لديك حساب بالفعل؟",
       fillAllFields: "يرجى ملء جميع الحقول.",
+      requiredFields: "يرجى ملء جميع الحقول المطلوبة.",
+      loginNotConnected: "خدمة المصادقة غير متصلة بعد.",
+      registerNotConnected: "خدمة التسجيل غير متصلة بعد.",
+      googleNotConnected: "تسجيل الدخول عبر Google غير متصل بعد.",
+      forgotPassword: "هل نسيت كلمة المرور؟",
+      showPassword: "إظهار كلمة المرور",
+      hidePassword: "إخفاء كلمة المرور",
+      signingIn: "جارٍ تسجيل الدخول...",
+      signIn: "تسجيل الدخول",
+      or: "أو",
+      continueWithGoogle: "المتابعة باستخدام Google",
+      signUp: "إنشاء حساب",
+      createAccount: "إنشاء حساب",
+      registerDescription: "ابدأ بمشاركة الملفات الآمنة في ثوانٍ معدودة.",
+      passwordHint: "يجب ألا يقل عن 8 أحرف.",
+      confirmPassword: "تأكيد كلمة المرور",
+      passwordTooShort: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+      passwordMismatch: "كلمتا المرور غير متطابقتين.",
+      registerWithGoogle: "التسجيل باستخدام Google",
+      haveAccount: "لديك حساب بالفعل؟",
     },
+
+
 
     dashboard: {
       title: "لوحة التحكم",

@@ -25,9 +25,6 @@ app.use(bodyParser.json());
 app.use(passport.initialize());
 
 app.use('/api/auth', authRoutes);
-app.use('/', (req, res) => {
-  return res.json({ 'message': "this is the homepage" });
-});
 
 async function startServer() {
 	try

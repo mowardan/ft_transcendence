@@ -32,6 +32,7 @@ const validateLogin = [
 router.post('/', async (req, res) => {
 	try {
 		const code = req.headers.authorization;
+		console.log(`code: ${code}`);
 	
 		const response = await axios.post(
 			'https://oauth2.googleapis.com/token',

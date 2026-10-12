@@ -4,6 +4,8 @@ const app = require("../app");
 const { User } = require("../models");
 const db = require('../models');
 
+const { runMigrations } = require('../utils/umzug');
+const { access } = require("fs");
 
 const loginPath = "/api/auth/login";
 const protectedPath = "/api/auth/dashboard";
@@ -26,7 +28,7 @@ beforeAll(async () => {
             "TEST_NAME and TEST_PASSWORD must be configured locally"
         );
     }
-
+    runMigrations();
     const registerResponse = await request(app)
         .post("/api/auth/register")
         .send({
@@ -124,6 +126,17 @@ describe("JWT authentication", () => {
 
         expect(response.statusCode).toBe(401);
     });
+    const token = request.body.authorization;
+    test("google oauth2 feature", async () => {
+        const response = await request(app)
+            .post("/api/auth/")
+            .send({
+                email: process.env.TEST_EMAIL,
+                password: process.env.TEST_PASSWORD,
+                token
+            });
+        // console.log(response);
+    })
 });
 
 afterAll(async () => {

@@ -16,8 +16,8 @@ function LanguageSwitcher() {
   }
 
   return (
-    <div>
-      <label htmlFor="language-select">
+    <div className="language-switcher">
+      <label htmlFor="language-select" className="visually-hidden">
         {t("settings.language")}
       </label>
 
@@ -25,6 +25,8 @@ function LanguageSwitcher() {
         id="language-select"
         value={i18n.language}
         onChange={(event) => changeLanguage(event.target.value)}
+        className="language-select"
+        aria-label={t("settings.language")}
       >
         <option value="en">
           {t("settings.languageEnglish")}

@@ -18,7 +18,7 @@ function Layout() {
       <div className="app-layout">
         <Sidebar />
 
-        <main id="main-content" tabIndex={-1}>
+        <main id="main-content" className="app-main" tabIndex={-1}>
           <Outlet />
         </main>
       </div>

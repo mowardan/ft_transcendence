@@ -4,7 +4,7 @@ type CardProps = {
 
 function Card({ children }: CardProps) {
   return (
-    <section>
+    <section className="card">
       {children}
     </section>
   );

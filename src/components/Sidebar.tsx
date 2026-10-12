@@ -1,40 +1,65 @@
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 function Sidebar() {
   const { t } = useTranslation();
 
   return (
-    <nav aria-label={t("navigation.main")}>
-      <ul>
+    <nav className="app-sidebar" aria-label={t("navigation.main")}>
+      <ul className="app-sidebar-nav">
         <li>
-          <Link to="/dashboard">
+          <NavLink
+            to="/dashboard"
+            className={({ isActive }) =>
+              `app-sidebar-link ${isActive ? "active" : ""}`
+            }
+          >
             {t("navigation.dashboard")}
-          </Link>
+          </NavLink>
         </li>
 
         <li>
-          <Link to="/files">
+          <NavLink
+            to="/files"
+            className={({ isActive }) =>
+              `app-sidebar-link ${isActive ? "active" : ""}`
+            }
+          >
             {t("navigation.files")}
-          </Link>
+          </NavLink>
         </li>
 
         <li>
-          <Link to="/shared">
+          <NavLink
+            to="/shared"
+            className={({ isActive }) =>
+              `app-sidebar-link ${isActive ? "active" : ""}`
+            }
+          >
             {t("navigation.shared")}
-          </Link>
+          </NavLink>
         </li>
 
         <li>
-          <Link to="/profile">
+          <NavLink
+            to="/profile"
+            className={({ isActive }) =>
+              `app-sidebar-link ${isActive ? "active" : ""}`
+            }
+          >
             {t("navigation.profile")}
-          </Link>
+          </NavLink>
         </li>
 
         <li>
-          <Link to="/settings">
+          <NavLink
+            to="/settings"
+            className={({ isActive }) =>
+              `app-sidebar-link ${isActive ? "active" : ""}`
+            }
+          >
             {t("navigation.settings")}
-          </Link>
+          </NavLink>
         </li>
       </ul>
     </nav>

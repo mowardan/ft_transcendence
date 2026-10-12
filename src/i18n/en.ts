@@ -106,6 +106,8 @@ const en = {
       languageEnglish: "English",
       languageFrench: "French",
       languageArabic: "Arabic",
+      themeLight: "Light mode",
+      themeDark: "Dark mode",
       notifications: "Enable Email Notifications",
       twoFactor: "Enable Two-Factor Authentication",
       saveSettings: "Save Settings",

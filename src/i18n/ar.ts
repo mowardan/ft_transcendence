@@ -106,6 +106,8 @@ const ar = {
       languageEnglish: "الإنجليزية",
       languageFrench: "الفرنسية",
       languageArabic: "العربية",
+      themeLight: "الوضع الفاتح",
+      themeDark: "الوضع الداكن",
       notifications: "تفعيل إشعارات البريد الإلكتروني",
       twoFactor: "تفعيل المصادقة الثنائية",
       saveSettings: "حفظ الإعدادات",

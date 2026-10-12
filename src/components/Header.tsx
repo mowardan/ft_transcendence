@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./LanguageSwitcher";
+import { logout } from "../services/authService";
 
 function Header() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   const [theme, setTheme] = useState(() => {
     return (
@@ -23,6 +25,22 @@ function Header() {
 
   function toggleTheme() {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  }
+
+  async function handleLogout() {
+    const token = localStorage.getItem("auth_token");
+    if (token) {
+      try {
+        await logout(token);
+      } catch {
+        // Continue clearing client session even if API is offline
+      }
+    }
+    localStorage.removeItem("auth_token");
+    localStorage.removeItem("user_name");
+    localStorage.removeItem("user_email");
+    localStorage.removeItem("is_authenticated");
+    navigate("/login");
   }
 
   return (
@@ -51,9 +69,13 @@ function Header() {
             : t("settings.themeDark")}
         </button>
 
-        <Link to="/profile" className="app-header-user">
-          User
-        </Link>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="app-header-user app-header-logout"
+        >
+          {t("navigation.logout")}
+        </button>
       </div>
     </header>
   );

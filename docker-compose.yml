@@ -1,12 +1,13 @@
 services:
   frontend:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: .
+    container_name: frontend
+    image: frontend
+    networks:
+      - secure_network
     ports:
-      - "5173:5173"
-    environment:
-      VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
-    volumes:
-      - .:/app
-      - /app/node_modules
+    - "5173:5173"
+    restart: unless-stopped
+networks:
+  secure_network:
+    driver: bridge

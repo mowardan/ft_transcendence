@@ -1,13 +1,15 @@
-FROM node:20-alpine
+FROM node:latest
 
-WORKDIR /app
+RUN apt-get update && apt install -y npm \
+	iproute2 && \
+	rm -rf /var/lib/apt/lists/*
 
-COPY package.json package-lock.json ./
+COPY . /frontend
 
-RUN npm ci
+WORKDIR /frontend
 
-COPY . .
+RUN npm install
 
 EXPOSE 5173
 
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
+ENTRYPOINT ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]

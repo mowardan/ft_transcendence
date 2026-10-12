@@ -75,24 +75,31 @@ function Files() {
           title={t("files.deleteTitle")}
           onClose={() => setShowDeleteModal(false)}
         >
-          <p>
+          <p className="modal-message">
             {file
               ? t("files.deleteMessage", { name: file.name })
               : t("files.deleteMessageGeneric")}
           </p>
 
-          <button type="button" onClick={handleDelete}>
-            {t("common.delete")}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowDeleteModal(false)}
-          >
-            {t("common.cancel")}
-          </button>
+          <div className="modal-actions">
+            <button
+              type="button"
+              className="modal-btn-cancel"
+              onClick={() => setShowDeleteModal(false)}
+            >
+              {t("common.cancel")}
+            </button>
+            <button
+              type="button"
+              className="modal-btn-danger"
+              onClick={handleDelete}
+            >
+              {t("common.delete")}
+            </button>
+          </div>
         </Modal>
       )}
+
     </>
   );
 }

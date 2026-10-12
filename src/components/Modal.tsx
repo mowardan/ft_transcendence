@@ -33,22 +33,35 @@ function Modal({
 
   return (
     <div
+      className="modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
     >
-      <div>
-        <h2 id="modal-title">{title}</h2>
+      <div className="modal-card">
+        <header className="modal-header">
+          <h2 id="modal-title" className="modal-title">
+            {title}
+          </h2>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            className="modal-close-button"
+            onClick={onClose}
+            aria-label={t("common.close")}
+          >
+            ✕
+          </button>
+        </header>
 
-        {children}
-
-        <button
-          ref={closeButtonRef}
-          type="button"
-          onClick={onClose}
-        >
-          {t("common.close")}
-        </button>
+        <div className="modal-body">
+          {children}
+        </div>
       </div>
     </div>
   );

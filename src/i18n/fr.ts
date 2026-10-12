@@ -14,7 +14,9 @@ const fr = {
       settings: "Paramètres",
       login: "Connexion",
       register: "Inscription",
+      logout: "Déconnexion",
     },
+
 
     common: {
       save: "Enregistrer les modifications",
@@ -28,11 +30,15 @@ const fr = {
       unknown: "Inconnu",
       required: "Obligatoire",
       remove: "Retirer",
+      actions: "Actions",
     },
+
 
     auth: {
       loginTitle: "Connexion",
       registerTitle: "Inscription",
+      welcomeBack: "Bon retour",
+      loginDescription: "Connectez-vous pour accéder à vos fichiers sécurisés et partages.",
       email: "E-mail",
       password: "Mot de passe",
       fullName: "Nom complet",
@@ -41,7 +47,29 @@ const fr = {
       noAccount: "Vous n'avez pas de compte ?",
       hasAccount: "Vous avez déjà un compte ?",
       fillAllFields: "Veuillez remplir tous les champs.",
+      requiredFields: "Veuillez remplir tous les champs obligatoires.",
+      loginNotConnected: "Le service d'authentification n'est pas encore connecté.",
+      registerNotConnected: "Le service d'inscription n'est pas encore connecté.",
+      googleNotConnected: "La connexion Google n'est pas encore connectée.",
+      forgotPassword: "Mot de passe oublié ?",
+      showPassword: "Afficher le mot de passe",
+      hidePassword: "Masquer le mot de passe",
+      signingIn: "Connexion en cours...",
+      signIn: "Se connecter",
+      or: "OU",
+      continueWithGoogle: "Continuer avec Google",
+      signUp: "S'inscrire",
+      createAccount: "Créer un compte",
+      registerDescription: "Commencez à partager des fichiers en toute sécurité.",
+      passwordHint: "Doit contenir au moins 8 caractères.",
+      confirmPassword: "Confirmer le mot de passe",
+      passwordTooShort: "Le mot de passe doit comporter au moins 8 caractères.",
+      passwordMismatch: "Les mots de passe ne correspondent pas.",
+      registerWithGoogle: "S'inscrire avec Google",
+      haveAccount: "Vous avez déjà un compte ?",
     },
+
+
 
     dashboard: {
       title: "Tableau de bord",

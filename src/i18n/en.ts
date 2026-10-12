@@ -14,7 +14,9 @@ const en = {
       settings: "Settings",
       login: "Login",
       register: "Register",
+      logout: "Logout",
     },
+
 
     common: {
       save: "Save changes",
@@ -28,11 +30,15 @@ const en = {
       unknown: "Unknown",
       required: "Required",
       remove: "Remove",
+      actions: "Actions",
     },
+
 
     auth: {
       loginTitle: "Login",
       registerTitle: "Register",
+      welcomeBack: "Welcome back",
+      loginDescription: "Sign in to access your secure files and shares.",
       email: "Email",
       password: "Password",
       fullName: "Full name",
@@ -41,7 +47,29 @@ const en = {
       noAccount: "Don't have an account?",
       hasAccount: "Already have an account?",
       fillAllFields: "Please fill in all fields.",
+      requiredFields: "Please fill in all required fields.",
+      loginNotConnected: "Authentication service is not connected yet.",
+      registerNotConnected: "Registration service is not connected yet.",
+      googleNotConnected: "Google sign-in is not connected yet.",
+      forgotPassword: "Forgot password?",
+      showPassword: "Show password",
+      hidePassword: "Hide password",
+      signingIn: "Signing in...",
+      signIn: "Sign In",
+      or: "OR",
+      continueWithGoogle: "Continue with Google",
+      signUp: "Sign Up",
+      createAccount: "Create account",
+      registerDescription: "Get started with secure file sharing in seconds.",
+      passwordHint: "Must be at least 8 characters long.",
+      confirmPassword: "Confirm password",
+      passwordTooShort: "Password must be at least 8 characters long.",
+      passwordMismatch: "Passwords do not match.",
+      registerWithGoogle: "Register with Google",
+      haveAccount: "Already have an account?",
     },
+
+
 
     dashboard: {
       title: "Dashboard",

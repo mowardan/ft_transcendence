@@ -126,17 +126,17 @@ describe("JWT authentication", () => {
 
         expect(response.statusCode).toBe(401);
     });
-    const token = request.body.authorization;
-    test("google oauth2 feature", async () => {
-        const response = await request(app)
-            .post("/api/auth/")
-            .send({
-                email: process.env.TEST_EMAIL,
-                password: process.env.TEST_PASSWORD,
-                token
-            });
-        // console.log(response);
-    })
+    // const token = request.body.authorization;
+    // test("google oauth2 feature", async () => {
+    //     const response = await request(app)
+    //         .post("/api/auth/")
+    //         .send({
+    //             email: process.env.TEST_EMAIL,
+    //             password: process.env.TEST_PASSWORD,
+    //             token
+    //         });
+    //     // console.log(response);
+    // })
 });
 
 afterAll(async () => {

@@ -22,7 +22,7 @@ exports.register = async (req, res) => {
     }
 	
 	try {
-		const { name, email, password } = req.body;
+		const { fullName, email, password } = req.body;
 
         const existingUser = await User.findOne({ where: { email } });
         if (existingUser)
@@ -34,7 +34,7 @@ exports.register = async (req, res) => {
         }
         const hashedPassword = await bcrypt.hash(password, 12);
         const user = await User.create({
-            name,
+            name: fullName,
             email,
             password: hashedPassword,
         }, {
@@ -45,11 +45,6 @@ exports.register = async (req, res) => {
         return res.status(201).json({
             status: 'Success',
             msg: 'User created successfully.',
-            user: {
-                id: user.id,
-                name: user.name,
-                email: user.email,
-            },
         });
     } catch (error) {
         return res.status(500).json({

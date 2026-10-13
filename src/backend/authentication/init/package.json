@@ -10,6 +10,7 @@
   },
   "type": "commonjs",
   "dependencies": {
+    "axios": "^1.20.0",
     "babel": "^6.23.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "~1.4.4",
@@ -19,6 +20,7 @@
     "ejs": "^6.0.1",
     "express": "^4.22.3",
     "express-validator": "^7.3.2",
+    "google-auth-library": "^11.2.0",
     "http-errors": "~1.6.3",
     "jade": "^0.29.0",
     "jsonwebtoken": "^9.0.3",

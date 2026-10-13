@@ -1,7 +1,6 @@
 FROM node:latest
 
-RUN apt-get update && apt install -y npm \
-	iproute2 && \
+RUN apt-get update && apt install -y npm && \
 	rm -rf /var/lib/apt/lists/*
 
 COPY . /frontend

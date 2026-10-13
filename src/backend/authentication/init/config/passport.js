@@ -27,6 +27,3 @@ passport.use(new JwtStrategy(options, async (jwt_payload, done) => {
 		return done(error, false);
 	}
 }));
-
-
-module.exports = passport;

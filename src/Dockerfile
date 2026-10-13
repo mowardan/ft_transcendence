@@ -2,8 +2,6 @@ FROM node:latest
 
 RUN apt-get update && \
 	apt install -y \
-	iputils-ping \
-	iproute2 \
 	npm && \
 	rm -rf /var/lib/apt/lists/*
 

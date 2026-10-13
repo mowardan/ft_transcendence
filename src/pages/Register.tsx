@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -29,14 +29,43 @@ function Register() {
       return;
     }
 
+    const getResponse = async () => {
+      const response = await fetch("/api/auth/register", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          fullName,
+          email,
+          password
+        })
+      });
+      if (response.status === 409)
+      {
+        setError("auth.userAlreadyExists");
+        return ;
+      }
+    };
+    getResponse();
+
     // Connect to the agreed authentication service here.
     // Do not simulate a successful registration.
-    setError(t("auth.registerNotConnected"));
+    // setError(t("auth.registerNotConnected"));
   }
 
   function handleGoogleRegister() {
     // Connect to the agreed Google OAuth flow when available.
-    setError(t("auth.googleNotConnected"));
+    const googleSignIn = async () => {
+      const res = fetch("/api/auth/oauth", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+      });
+    };
+    googleSignIn();
+    // setError(t("auth.googleNotConnected"));
   }
 
   return (

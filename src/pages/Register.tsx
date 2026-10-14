@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -57,7 +57,7 @@ function Register() {
   function handleGoogleRegister() {
     // Connect to the agreed Google OAuth flow when available.
     const googleSignIn = async () => {
-      const res = fetch("/api/auth/oauth", {
+      fetch("/api/auth/oauth", {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

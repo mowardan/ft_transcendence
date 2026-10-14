@@ -1,47 +1,75 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { User as UserIcon, LogIn } from "lucide-react";
 import LanguageSwitcher from "./LanguageSwitcher";
-import { logout } from "../services/authService";
+import ThemeSwitcher from "./ThemeSwitcher";
+import { useTheme } from "../lib/useTheme";
+import { getProfile } from "../services/userService";
 
-function Header() {
+export interface HeaderUser {
+  username: string;
+  avatarUrl?: string;
+}
+
+export interface HeaderProps {
+  user?: HeaderUser | null;
+}
+
+function Header({ user: propUser }: HeaderProps = {}) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
 
-  const [theme, setTheme] = useState(() => {
-    return (
-      localStorage.getItem("theme") ||
-      (typeof window !== "undefined" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light")
-    );
+  // Keep theme applied at the top level
+  useTheme();
+
+  const [user, setUser] = useState<HeaderUser | null>(() => {
+    if (propUser !== undefined) return propUser;
+    const token = localStorage.getItem("auth_token");
+    const isAuth = localStorage.getItem("is_authenticated") === "true";
+    const storedUsername = localStorage.getItem("user_name");
+    const storedAvatar = localStorage.getItem("user_avatar");
+
+    if (token || isAuth || storedUsername) {
+      return {
+        username: storedUsername || "User",
+        avatarUrl: storedAvatar || undefined,
+      };
+    }
+    return null;
   });
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("theme", theme);
-  }, [theme]);
-
-  function toggleTheme() {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  }
-
-  async function handleLogout() {
-    const token = localStorage.getItem("auth_token");
-    if (token) {
-      try {
-        await logout(token);
-      } catch {
-        // Continue clearing client session even if API is offline
-      }
+    if (propUser !== undefined) {
+      setUser(propUser);
+      return;
     }
-    localStorage.removeItem("auth_token");
-    localStorage.removeItem("user_name");
-    localStorage.removeItem("user_email");
-    localStorage.removeItem("is_authenticated");
-    navigate("/login");
-  }
+
+    const token = localStorage.getItem("auth_token");
+    const isAuth = localStorage.getItem("is_authenticated") === "true";
+    const storedUsername = localStorage.getItem("user_name");
+
+    if (!token && !isAuth && !storedUsername) {
+      setUser(null);
+      return;
+    }
+
+    if (token) {
+      getProfile(token)
+        .then((profile) => {
+          if (profile && (profile.fullName || profile.email)) {
+            const name = profile.fullName || profile.email;
+            localStorage.setItem("user_name", name);
+            setUser((prev) => ({
+              username: name,
+              avatarUrl: prev?.avatarUrl,
+            }));
+          }
+        })
+        .catch(() => {
+          // Keep local fallback
+        });
+    }
+  }, [propUser]);
 
   return (
     <header className="app-header">
@@ -54,28 +82,33 @@ function Header() {
       <div className="app-header-actions">
         <LanguageSwitcher />
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="header-theme-toggle"
-          aria-label={
-            theme === "dark"
-              ? t("settings.themeLight")
-              : t("settings.themeDark")
-          }
-        >
-          {theme === "dark"
-            ? t("settings.themeLight")
-            : t("settings.themeDark")}
-        </button>
+        <ThemeSwitcher />
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="app-header-user app-header-logout"
-        >
-          {t("navigation.logout")}
-        </button>
+        {user ? (
+          <Link
+            to="/profile"
+            className="header-user-profile"
+            title={t("navigation.profile")}
+          >
+            {user.avatarUrl ? (
+              <img src={user.avatarUrl} alt={user.username} className="header-avatar-img" />
+            ) : (
+              <div className="header-avatar-placeholder">
+                <UserIcon size={18} />
+              </div>
+            )}
+            <span className="header-username">{user.username}</span>
+          </Link>
+        ) : (
+          <Link
+            to="/login"
+            className="app-header-login-btn"
+            title={t("navigation.login")}
+          >
+            <LogIn size={16} />
+            <span>{t("navigation.login")}</span>
+          </Link>
+        )}
       </div>
     </header>
   );

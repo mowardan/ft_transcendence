@@ -1,47 +1,73 @@
-import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
+import React, { useState, useRef, useEffect } from 'react';
+import { Globe, ChevronDown, Check } from 'lucide-react';
+import { useI18n, type Language } from '../i18n';
 
-function LanguageSwitcher() {
-  const { i18n, t } = useTranslation();
+const LANGUAGES: { code: Language; label: string }[] = [
+  { code: 'en', label: 'English' },
+  { code: 'fr', label: 'Français' },
+  { code: 'ar', label: 'العربية' },
+];
+
+const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
+  const { language, setLanguage } = useI18n();
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const currentLang =
+    LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
 
   useEffect(() => {
-    const isArabic = i18n.language === "ar";
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
-    document.documentElement.dir = isArabic ? "rtl" : "ltr";
-    document.documentElement.lang = i18n.language;
-  }, [i18n.language]);
-
-  function changeLanguage(language: string) {
-    i18n.changeLanguage(language);
+  function changeLanguage(code: Language) {
+    setLanguage(code);
+    setIsOpen(false);
   }
 
   return (
-    <div className="language-switcher">
-      <label htmlFor="language-select" className="visually-hidden">
-        {t("settings.language")}
-      </label>
-
-      <select
-        id="language-select"
-        value={i18n.language}
-        onChange={(event) => changeLanguage(event.target.value)}
-        className="language-select"
-        aria-label={t("settings.language")}
+    <div className="language-switcher" ref={dropdownRef}>
+      <button
+        type="button"
+        className={`lang-trigger ${compact ? 'compact' : ''}`}
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-label="Change language"
+        aria-expanded={isOpen}
       >
-        <option value="en">
-          {t("settings.languageEnglish")}
-        </option>
+        <Globe size={15} />
+        <span className="lang-label">{currentLang.label}</span>
+        <ChevronDown
+          size={13}
+          style={{
+            transition: 'transform 200ms ease',
+            transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+          }}
+        />
+      </button>
 
-        <option value="fr">
-          {t("settings.languageFrench")}
-        </option>
-
-        <option value="ar">
-          {t("settings.languageArabic")}
-        </option>
-      </select>
+      {isOpen && (
+        <div className="lang-dropdown">
+          {LANGUAGES.map((lang) => (
+            <button
+              key={lang.code}
+              type="button"
+              className={`lang-option ${lang.code === language ? 'active' : ''}`}
+              onClick={() => changeLanguage(lang.code)}
+            >
+              <span className="lang-option-label">{lang.label}</span>
+              {lang.code === language && <Check size={14} />}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
-}
+};
 
 export default LanguageSwitcher;

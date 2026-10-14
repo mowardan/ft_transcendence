@@ -18,11 +18,11 @@ const validateResult = (req, res, next) => {
   next();
 };
 
-// const validateRegister = [
-//   body('fullName').isLength({ min: 4 }).notEmpty().withMessage('oops: Name is required.').trim().escape(),
-//   body('email').isEmail().notEmpty().withMessage('oops: Email is required.').trim().escape(),
-//   body('password').isLength({ min: 8 }).withMessage('oops: Passowrd must be at least 8 characters long.').trim().escape(),
-// ];
+const validateRegister = [
+  body('fullName').isLength({ min: 4 }).notEmpty().withMessage('oops: Name is required.').trim().escape(),
+  body('email').isEmail().notEmpty().withMessage('oops: Email is required.').trim().escape(),
+  body('password').isLength({ min: 8 }).withMessage('oops: Passowrd must be at least 8 characters long.').trim().escape(),
+];
 
 const validateLogin = [
   body('email').isEmail().notEmpty().withMessage('Oops: Email is required.').trim().escape(),
@@ -34,8 +34,6 @@ router.post('/oauth',
 	validateResult,
 	async (req, res) => {
 		try {
-			const code = req.headers.authorization;
-			console.log(`code: ${code}`);
 			
 			const response = await axios.post(
 				'https://oauth2.googleapis.com/token',
@@ -64,7 +62,7 @@ router.post('/oauth',
 			}
 });
 
-router.post('/register', validateResult, register);
+router.post('/register', validateRegister, validateResult, register);
 
 router.post('/login',
     validateLogin,

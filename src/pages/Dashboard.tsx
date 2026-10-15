@@ -1,32 +1,151 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { FolderOpen, HardDrive, Users } from "lucide-react";
+
 import Card from "../components/Card";
 import Button from "../components/Button";
+import FileUpload from "../components/FileUpload";
+import { formatFileSize } from "../utils/fileSize";
+
+// 5 GB quota (demo)
+const STORAGE_QUOTA = 5 * 1024 * 1024 * 1024;
 
 function Dashboard() {
   const { t } = useTranslation();
   const [userName] = useState(() => localStorage.getItem("user_name") || "User");
+  const [allFiles, setAllFiles] = useState<File[]>([]);
+
+  const storageUsed = allFiles.reduce((acc, file) => acc + file.size, 0);
+  const usedPercentage = Math.min(
+    Math.round((storageUsed / STORAGE_QUOTA) * 100),
+    100,
+  );
+
+  async function handleUpload(file: File) {
+    setAllFiles((prev) => [file, ...prev]);
+    return { success: true };
+  }
+
+  const stats = [
+    {
+      title: t("dashboard.myFiles") || "Total Files",
+      value: allFiles.length,
+      icon: <FolderOpen size={24} />,
+      bg: "bg-blue-light",
+    },
+    {
+      title: t("dashboard.storage") || "Storage Used",
+      value: formatFileSize(storageUsed),
+      icon: <HardDrive size={24} />,
+      bg: "bg-purple-light",
+    },
+    {
+      title: t("dashboard.sharedWithMe") || "Shared Items",
+      value: 0,
+      icon: <Users size={24} />,
+      bg: "bg-emerald-light",
+    },
+  ];
 
   return (
-    <>
-      <h1>{t("dashboard.title")}</h1>
+    <div className="dashboard-page">
+      <header className="dashboard-header">
+        <h1>{t("dashboard.welcome", { name: userName })}</h1>
+        <p className="dashboard-subtitle">{t("dashboard.description")}</p>
+      </header>
 
-      <Card>
-        <h2>{t("dashboard.welcome", { name: userName })}</h2>
-        <p>{t("dashboard.description")}</p>
-      </Card>
+      {/* Overview Stat Cards */}
+      <div className="stats-grid">
+        {stats.map((stat, i) => (
+          <div key={i} className="stat-card">
+            <div className={`stat-icon-wrapper ${stat.bg}`}>{stat.icon}</div>
+            <div className="stat-content">
+              <span className="stat-title">{stat.title}</span>
+              <h3 className="stat-value">{stat.value}</h3>
+            </div>
+          </div>
+        ))}
+      </div>
 
-      <br />
+      {/* Main Grid: Upload & Right Col */}
+      <div className="dashboard-main-grid">
+        {/* Left Col: Upload */}
+        <div className="dashboard-left-col">
+          <Card>
+            <h2>{t("files.uploadTitle")}</h2>
+            <FileUpload onUpload={handleUpload} />
+          </Card>
+        </div>
 
-      <Card>
-        <h2>{t("dashboard.quickActions")}</h2>
-        <p>{t("dashboard.quickActionsDescription")}</p>
-        <Link to="/files">
-          <Button type="button">{t("dashboard.goToFiles")}</Button>
-        </Link>
-      </Card>
-    </>
+        {/* Right Col: Quick Actions + Storage Overview */}
+        <div className="dashboard-right-col">
+          {/* Quick Actions */}
+          <Card>
+            <h2>{t("dashboard.quickActions")}</h2>
+            <p>{t("dashboard.quickActionsDescription")}</p>
+            <Link to="/files">
+              <Button type="button">{t("dashboard.goToFiles")}</Button>
+            </Link>
+          </Card>
+
+          {/* Storage Overview */}
+          <div className="storage-overview-card">
+            <h3 className="storage-overview-title">
+              {t("dashboard.storageOverview")}
+            </h3>
+
+            {/* Ring */}
+            <div className="storage-ring-wrapper">
+              <svg className="storage-ring-svg" viewBox="0 0 120 120">
+                {/* Background track */}
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="46"
+                  fill="none"
+                  stroke="var(--border)"
+                  strokeWidth="9"
+                />
+                {/* Used arc */}
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="46"
+                  fill="none"
+                  stroke="url(#storageGrad)"
+                  strokeWidth="9"
+                  strokeLinecap="round"
+                  strokeDasharray={`${2 * Math.PI * 46}`}
+                  strokeDashoffset={`${2 * Math.PI * 46 * (1 - usedPercentage / 100)}`}
+                  transform="rotate(-90 60 60)"
+                  className="storage-ring-arc"
+                />
+                <defs>
+                  <linearGradient id="storageGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#6366f1" />
+                    <stop offset="100%" stopColor="#a855f7" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div className="storage-ring-center">
+                <span className="storage-big-num">{usedPercentage}%</span>
+                <span className="storage-sub-text">Used</span>
+              </div>
+            </div>
+
+            <p className="storage-details-text">
+              {formatFileSize(storageUsed)}{" "}
+              <span className="storage-details-muted">
+                / {formatFileSize(STORAGE_QUOTA)}
+              </span>
+            </p>
+
+
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 

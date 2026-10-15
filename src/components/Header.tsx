@@ -22,8 +22,7 @@ function Header({ user: propUser }: HeaderProps = {}) {
   // Keep theme applied at the top level
   useTheme();
 
-  const [user, setUser] = useState<HeaderUser | null>(() => {
-    if (propUser !== undefined) return propUser;
+  const [localUser, setLocalUser] = useState<HeaderUser | null>(() => {
     const token = localStorage.getItem("auth_token");
     const isAuth = localStorage.getItem("is_authenticated") === "true";
     const storedUsername = localStorage.getItem("user_name");
@@ -38,37 +37,34 @@ function Header({ user: propUser }: HeaderProps = {}) {
     return null;
   });
 
+  // propUser from parent always wins; fall back to local/fetched user
+  const user = propUser !== undefined ? propUser : localUser;
+
   useEffect(() => {
-    if (propUser !== undefined) {
-      setUser(propUser);
-      return;
-    }
+    // propUser is controlled by the parent — no local fetch needed
+    if (propUser !== undefined) return;
 
     const token = localStorage.getItem("auth_token");
-    const isAuth = localStorage.getItem("is_authenticated") === "true";
-    const storedUsername = localStorage.getItem("user_name");
 
-    if (!token && !isAuth && !storedUsername) {
-      setUser(null);
-      return;
-    }
+    // No token: nothing async to do — initial state already returned null
+    if (!token) return;
 
-    if (token) {
-      getProfile(token)
-        .then((profile) => {
-          if (profile && (profile.fullName || profile.email)) {
-            const name = profile.fullName || profile.email;
-            localStorage.setItem("user_name", name);
-            setUser((prev) => ({
-              username: name,
-              avatarUrl: prev?.avatarUrl,
-            }));
-          }
-        })
-        .catch(() => {
-          // Keep local fallback
-        });
-    }
+    // Fetch fresh profile data asynchronously
+    getProfile(token)
+      .then((profile) => {
+        if (profile && (profile.fullName || profile.email)) {
+          const name = profile.fullName || profile.email;
+          localStorage.setItem("user_name", name);
+          // setState is inside an async callback — allowed by the lint rule
+          setLocalUser((prev) => ({
+            username: name,
+            avatarUrl: prev?.avatarUrl,
+          }));
+        }
+      })
+      .catch(() => {
+        // Keep local fallback — no setState needed
+      });
   }, [propUser]);
 
   return (

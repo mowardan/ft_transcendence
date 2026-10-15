@@ -3,10 +3,10 @@ name: CI
 on:
   push:
     branches:
-      - frontend
+      - feature/authentication
   pull_request:
     branches:
-      - frontend
+      - feature/authentication
   workflow_dispatch:
 
 concurrency:

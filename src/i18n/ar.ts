@@ -83,6 +83,13 @@ const ar = {
       storage: "التخزين",
       filesCount: "{{count}} ملفات",
       storageUsed: "{{size}} مستخدمة",
+      quickUpload: "رفع سريع",
+      dragDrop: "اسحب وأفلت ملفك هنا، أو انقر للاستعراض",
+      storageOverview: "نظرة عامة على التخزين",
+      storageDocuments: "المستندات",
+      storageImages: "الصور",
+      storageVideos: "الفيديوهات",
+      storageOther: "أخرى",
     },
 
     files: {

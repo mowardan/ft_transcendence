@@ -83,6 +83,13 @@ const fr = {
       storage: "Stockage",
       filesCount: "{{count}} fichiers",
       storageUsed: "{{size}} utilisés",
+      quickUpload: "Téléversement rapide",
+      dragDrop: "Glissez-déposez votre fichier ici, ou cliquez pour parcourir",
+      storageOverview: "Aperçu du stockage",
+      storageDocuments: "Documents",
+      storageImages: "Images",
+      storageVideos: "Vidéos",
+      storageOther: "Autre",
     },
 
     files: {

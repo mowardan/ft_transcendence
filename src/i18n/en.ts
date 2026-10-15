@@ -74,7 +74,7 @@ const en = {
     dashboard: {
       title: "Dashboard",
       welcome: "Welcome, {{name}}!",
-      description: "Manage your secure files, shares, and account settings.",
+      description: "Manage, protect, and share your workspace files seamlessly.",
       quickActions: "Quick Actions",
       quickActionsDescription: "Upload and inspect real files directly in your workspace.",
       goToFiles: "Go to My Files",
@@ -83,6 +83,13 @@ const en = {
       storage: "Storage",
       filesCount: "{{count}} files",
       storageUsed: "{{size}} used",
+      quickUpload: "Quick Upload",
+      dragDrop: "Drag & drop your file here, or click to browse",
+      storageOverview: "Storage Overview",
+      storageDocuments: "Documents",
+      storageImages: "Images",
+      storageVideos: "Videos",
+      storageOther: "Other",
     },
 
     files: {

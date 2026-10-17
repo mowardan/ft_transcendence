@@ -69,6 +69,12 @@ const ar = {
       passwordMismatch: "كلمتا المرور غير متطابقتين.",
       registerWithGoogle: "التسجيل باستخدام Google",
       haveAccount: "لديك حساب بالفعل؟",
+      forgotPasswordTitle: "إعادة تعيين كلمة المرور",
+      forgotPasswordDescription: "أدخل البريد الإلكتروني المرتبط بحسابك وسنرسل لك تعليمات لإعادة تعيين كلمة المرور.",
+      sendResetLink: "إرسال رابط إعادة التعيين",
+      sendingResetLink: "جارٍ الإرسال...",
+      resetEmailSent: "إذا كان هناك حساب مسجل بهذا البريد، فقد تم إرسال تعليمات إعادة تعيين كلمة المرور.",
+      backToLogin: "العودة إلى تسجيل الدخول",
     },
 
 

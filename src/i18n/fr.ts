@@ -69,6 +69,12 @@ const fr = {
       passwordMismatch: "Les mots de passe ne correspondent pas.",
       registerWithGoogle: "S'inscrire avec Google",
       haveAccount: "Vous avez déjà un compte ?",
+      forgotPasswordTitle: "Réinitialiser votre mot de passe",
+      forgotPasswordDescription: "Entrez l'adresse e-mail associée à votre compte pour recevoir les instructions de réinitialisation.",
+      sendResetLink: "Envoyer les instructions",
+      sendingResetLink: "Envoi en cours...",
+      resetEmailSent: "Si un compte existe avec cet e-mail, les instructions de réinitialisation ont été envoyées.",
+      backToLogin: "Retour à la connexion",
     },
 
 

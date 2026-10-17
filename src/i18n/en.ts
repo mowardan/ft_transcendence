@@ -69,6 +69,12 @@ const en = {
       passwordMismatch: "Passwords do not match.",
       registerWithGoogle: "Register with Google",
       haveAccount: "Already have an account?",
+      forgotPasswordTitle: "Reset your password",
+      forgotPasswordDescription: "Enter the email associated with your account and we'll send you instructions to reset your password.",
+      sendResetLink: "Send Reset Link",
+      sendingResetLink: "Sending...",
+      resetEmailSent: "If an account exists with this email, password reset instructions have been sent.",
+      backToLogin: "Back to login",
     },
 
 

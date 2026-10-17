@@ -51,6 +51,8 @@ const ar = {
       loginNotConnected: "خدمة المصادقة غير متصلة بعد.",
       registerNotConnected: "خدمة التسجيل غير متصلة بعد.",
       googleNotConnected: "تسجيل الدخول عبر Google غير متصل بعد.",
+      invalidCredentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      serverError: "خطأ في الخادم. حاول مرة أخرى لاحقاً.",
       forgotPassword: "هل نسيت كلمة المرور؟",
       showPassword: "إظهار كلمة المرور",
       hidePassword: "إخفاء كلمة المرور",

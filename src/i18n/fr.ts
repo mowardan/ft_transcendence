@@ -51,6 +51,8 @@ const fr = {
       loginNotConnected: "Le service d'authentification n'est pas encore connecté.",
       registerNotConnected: "Le service d'inscription n'est pas encore connecté.",
       googleNotConnected: "La connexion Google n'est pas encore connectée.",
+      invalidCredentials: "Email ou mot de passe invalide.",
+      serverError: "Erreur serveur. Veuillez réessayer plus tard.",
       forgotPassword: "Mot de passe oublié ?",
       showPassword: "Afficher le mot de passe",
       hidePassword: "Masquer le mot de passe",

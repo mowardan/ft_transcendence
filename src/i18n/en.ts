@@ -51,6 +51,8 @@ const en = {
       loginNotConnected: "Authentication service is not connected yet.",
       registerNotConnected: "Registration service is not connected yet.",
       googleNotConnected: "Google sign-in is not connected yet.",
+      invalidCredentials: "Invalid email or password.",
+      serverError: "Server error. Please try again later.",
       forgotPassword: "Forgot password?",
       showPassword: "Show password",
       hidePassword: "Hide password",

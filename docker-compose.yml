@@ -1,25 +1,25 @@
 services:
   nginx:
-   build: ./nginx
-   container_name: nginx
-   image: nginx
-   networks:
-     - secure_network
-   ports:
-    - "5400:80"
-   restart: unless-stopped
+    build: ./nginx
+    container_name: nginx
+    image: nginx
+    networks:
+      - secure_network
+    ports:
+      - "5400:80"
+    restart: unless-stopped
   pg:
-   image: postgres:latest
-   container_name: pg
-   environment:
-    POSTGRES_USER: admin
-    POSTGRES_PASSWORD: "1234"
-    POSTGRES_DB: secure_file_sharing_platform
-   networks:
-    - secure_network
-   ports:
-    - "5432:5432"
-   restart: unless-stopped
+    image: postgres:latest
+    container_name: pg
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: "1234"
+      POSTGRES_DB: secure_file_sharing_platform
+    networks:
+      - secure_network
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
   backend:
     build: ./src
     container_name: backend
@@ -38,7 +38,7 @@ services:
     networks:
       - secure_network
     ports:
-    - "5173:5173"
+      - "5173:5173"
     restart: unless-stopped
 
 networks:

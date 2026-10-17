@@ -1,41 +1,60 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 function Login() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     if (!email.trim() || !password) {
       setError(t("auth.requiredFields"));
       return;
     }
-
-    const getResponse = async () => {
+    setIsLoading(true);
+    try {
       const res = await fetch("/api/auth/login", {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          email,
-          password
-        })
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
       });
-    };
-    getResponse();
-    setIsLoading(false);
-    // Connect to the agreed authentication service here.
-    // Do not simulate a successful login.
-    setError(t("auth.loginNotConnected"));
-
+      const data = await res.json();
+      if (res.status === 200) {
+        // Success
+        navigate("/dashboard");
+        return;
+      }
+      if (res.status === 400) {
+        // Validation error from backend
+        const firstError = data.errors?.[0]?.msg ?? data.msg ?? t("auth.fillAllFields");
+        setError(firstError);
+        return;
+      }
+      if (res.status === 401) {
+        // Wrong email or password
+        setError(t("auth.invalidCredentials") ?? "Invalid email or password.");
+        return;
+      }
+      if (res.status === 500) {
+        // Server-side error
+        setError(t("auth.serverError") ?? "Server error. Please try again later.");
+        return;
+      }
+      // Unexpected status
+      setError(data.msg ?? t("auth.loginNotConnected"));
+    } catch {
+      // Network failure / backend unreachable
+      setError(t("auth.serverError") ?? "Unable to reach the server. Check your connection.");
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   function handleGoogleLogin() {

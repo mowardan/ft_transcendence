@@ -1,0 +1,94 @@
+
+name: Authentication Tests
+
+on:
+  push:
+    branches:
+      - feature/authentication
+
+permissions:
+  contents: read
+
+jobs:
+  authentication:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start PostgreSQL using Docker Compose
+        run: docker compose up -d pg
+
+      - name: Wait for PostgreSQL
+        shell: bash
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_DIALECT: postgres
+          DB_NAME: secure_file_sharing_platform_test
+          DB_USER: admin
+          DB_PASSWORD: 1234
+        run: |
+          for attempt in $(seq 1 30); do
+            if docker compose exec -T pg pg_isready -U postgres; then
+              echo "PostgreSQL is ready"
+              exit 0
+            fi
+
+            sleep 1
+          done
+
+          docker compose logs pg
+          echo "PostgreSQL failed to become ready"
+          exit 1
+
+      - name: Ensure test database exists
+        shell: bash
+        env:
+          DB_DATABASE: secure_file_sharing_platform
+        run: |
+          if docker compose exec -T pg psql \
+            -U admin \
+            -d postgres \
+            -tAc "SELECT 1 FROM pg_database WHERE datname = 'secure_file_sharing_platform'" \
+            | grep -q 1; then
+            echo "Test database already exists"
+          else
+            docker compose exec -T pg createdb \
+              -U admin \
+              secure_file_sharing_platform_test
+          fi
+
+      - name: Run authentication tests
+        working-directory: src/backend/authentication/init
+        env:
+          NODE_ENV: test
+          JWT_SECRET_KEY: "THIS IS THE JWT SECRET KEY THIS IS VERY VERY IMPORTANT KEY FOR THIS APPLICATION PLEASE KEEP IT SECRET AND DO NOT SHARE IT WITH ANYONE"
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_DIALECT: postgres
+          DB_DATABASE: secure_file_sharing_platform
+          DB_USERNAME: admin
+          DB_PASSWORD: 1234
+          TEST_USERNAME: hounejja
+          TEST_EMAIL: houssamounejar@gmail.com
+          TEST_PASSWORD: hello1234
+        run: |
+          npm ci
+          npm install --save-dev jest supertest
+          npm install umzug
+          npm run test
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v 

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef } from "react";
 
 type ModalProps = {
@@ -11,53 +12,56 @@ function Modal({
   children,
   onClose,
 }: ModalProps) {
-  const closeButtonRef =
-    useRef<HTMLButtonElement>(null);
+  const { t } = useTranslation();
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     closeButtonRef.current?.focus();
 
-    function handleKeyDown(
-      event: KeyboardEvent
-    ) {
+    function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         onClose();
       }
     }
 
-    document.addEventListener(
-      "keydown",
-      handleKeyDown
-    );
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [onClose]);
 
   return (
     <div
+      className="modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
     >
-      <div>
-        <h2 id="modal-title">
-          {title}
-        </h2>
+      <div className="modal-card">
+        <header className="modal-header">
+          <h2 id="modal-title" className="modal-title">
+            {title}
+          </h2>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            className="modal-close-button"
+            onClick={onClose}
+            aria-label={t("common.close")}
+          >
+            ✕
+          </button>
+        </header>
 
-        {children}
-
-        <button
-          ref={closeButtonRef}
-          type="button"
-          onClick={onClose}
-        >
-          Close
-        </button>
+        <div className="modal-body">
+          {children}
+        </div>
       </div>
     </div>
   );

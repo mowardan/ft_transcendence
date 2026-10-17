@@ -1,0 +1,29 @@
+import { apiRequest } from "./api";
+import type {
+  LoginRequest,
+  RegisterRequest,
+  AuthResponse,
+} from "../types/auth";
+
+
+
+export function login(data: LoginRequest) {
+  return apiRequest<AuthResponse>("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function register(data: RegisterRequest) {
+  return apiRequest<AuthResponse>("/api/auth/register", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function logout(token: string) {
+  return apiRequest<void>("/api/auth/logout", {
+    method: "POST",
+    token,
+  });
+}

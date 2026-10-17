@@ -1,25 +1,130 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { User as UserIcon, LogIn } from "lucide-react";
+import LanguageSwitcher from "./LanguageSwitcher";
+import ThemeSwitcher from "./ThemeSwitcher";
+import { useTheme } from "../lib/useTheme";
+import { getProfile } from "../services/userService";
 
-function Header() {
+export interface HeaderUser {
+  username: string;
+  avatarUrl?: string;
+}
+
+export interface HeaderProps {
+  user?: HeaderUser | null;
+}
+
+function Header({ user: propUser }: HeaderProps = {}) {
+  const { t } = useTranslation();
+
+  // Keep theme applied at the top level
+  useTheme();
+
+  const [localUser, setLocalUser] = useState<HeaderUser | null>(() => {
+    const token = localStorage.getItem("auth_token");
+    const isAuth = localStorage.getItem("is_authenticated") === "true";
+    const storedUsername = localStorage.getItem("user_name");
+    const storedAvatar = localStorage.getItem("user_avatar");
+
+    if (token || isAuth || storedUsername) {
+      return {
+        username: storedUsername || "User",
+        avatarUrl: storedAvatar || undefined,
+      };
+    }
+    return null;
+  });
+
+  // propUser from parent always wins; fall back to local/fetched user
+  const user = propUser !== undefined ? propUser : localUser;
+
+  useEffect(() => {
+    // propUser is controlled by the parent — no local fetch needed
+    if (propUser !== undefined) return;
+
+    const token = localStorage.getItem("auth_token");
+
+    // No token: nothing async to do — initial state already returned null
+    if (!token) return;
+
+    // Fetch fresh profile data from backend
+    fetch("/api/auth/dashboard", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        const name =
+          (typeof data.user === "string" ? data.user : null) ||
+          data.user?.user ||
+          data.user?.username ||
+          data.username;
+        if (name) {
+          localStorage.setItem("user_name", name);
+          setLocalUser((prev) => ({
+            username: name,
+            avatarUrl: prev?.avatarUrl,
+          }));
+        }
+      })
+      .catch(() => {
+        getProfile(token)
+          .then((profile) => {
+            if (profile && (profile.fullName || profile.email)) {
+              const name = profile.fullName || profile.email;
+              localStorage.setItem("user_name", name);
+              setLocalUser((prev) => ({
+                username: name,
+                avatarUrl: prev?.avatarUrl,
+              }));
+            }
+          })
+          .catch(() => {
+            // Keep local fallback
+          });
+      });
+  }, [propUser]);
+
   return (
-    <header>
-      <div>
+    <header className="app-header">
+      <div className="app-header-brand">
         <Link to="/dashboard">
-          Secure File Sharing
+          {t("app.name")}
         </Link>
       </div>
 
-      <nav aria-label="User navigation">
-        <ul>
-          <li>
-            <Link to="/profile">Profile</Link>
-          </li>
+      <div className="app-header-actions">
+        <LanguageSwitcher />
 
-          <li>
-            <Link to="/settings">Settings</Link>
-          </li>
-        </ul>
-      </nav>
+        <ThemeSwitcher />
+
+        {user ? (
+          <Link
+            to="/profile"
+            className="header-user-profile"
+            title={t("navigation.profile")}
+          >
+            {user.avatarUrl ? (
+              <img src={user.avatarUrl} alt={user.username} className="header-avatar-img" />
+            ) : (
+              <div className="header-avatar-placeholder">
+                <UserIcon size={18} />
+              </div>
+            )}
+            <span className="header-username">{user.username}</span>
+          </Link>
+        ) : (
+          <Link
+            to="/login"
+            className="app-header-login-btn"
+            title={t("navigation.login")}
+          >
+            <LogIn size={16} />
+            <span>{t("navigation.login")}</span>
+          </Link>
+        )}
+      </div>
     </header>
   );
 }

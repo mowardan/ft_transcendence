@@ -1,52 +1,106 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+
 import Card from "../components/Card";
 import Input from "../components/Input";
 import Button from "../components/Button";
+import ErrorMessage from "../components/ErrorMessage";
+import ChangePasswordForm from "../components/ChangePasswordForm";
+
+import { updateProfile } from "../services/userService";
 
 function Profile() {
-  const [name, setName] = useState(() => localStorage.getItem("user_name") || "John Doe");
-  const [email, setEmail] = useState(() => localStorage.getItem("user_email") || "john.doe@example.com");
-  const [savedMessage, setSavedMessage] = useState("");
+  const { t } = useTranslation();
 
-  function handleSubmit(event: React.FormEvent) {
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const [isSaving, setIsSaving] = useState(false);
+
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
-    localStorage.setItem("user_name", name);
-    localStorage.setItem("user_email", email);
-    setSavedMessage("Profile updated successfully!");
-    setTimeout(() => setSavedMessage(""), 3000);
+
+    setError("");
+    setSuccess("");
+    setIsSaving(true);
+
+    try {
+      // Replace this with your actual auth/session mechanism.
+      const token = "";
+
+      await updateProfile(token, {
+        fullName,
+        email,
+      });
+
+      setSuccess(
+        t("profile.updateSuccess")
+      );
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : t("profile.updateError")
+      );
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
     <>
-      <h1>Profile</h1>
+      <h1>{t("profile.title")}</h1>
 
       <Card>
         <form onSubmit={handleSubmit}>
           <Input
             id="name"
-            label="Full name"
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            label={t("auth.fullName")}
+            value={fullName}
+            onChange={(event) =>
+              setFullName(event.target.value)
+            }
             required
           />
 
           <Input
             id="email"
-            label="Email"
+            label={t("auth.email")}
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(event) =>
+              setEmail(event.target.value)
+            }
             required
           />
 
-          {savedMessage && <p role="status">{savedMessage}</p>}
+          {error && (
+            <ErrorMessage message={error} />
+          )}
 
-          <Button type="submit">
-            Save changes
+          {success && (
+            <div role="status">
+              {success}
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            disabled={isSaving}
+          >
+            {isSaving
+              ? t("common.loading")
+              : t("common.save")}
           </Button>
         </form>
       </Card>
+
+      <ChangePasswordForm />
     </>
   );
 }

@@ -11,11 +11,11 @@ module.exports = {
                 primaryKey: true,
                 autoIncrement: true,
                 allowNull: false,
-                unique: true
             },
-            name: {
+            username: {
                 type: DataTypes.STRING,
                 allowNull: false,
+                unique: true,
             },
             email: {
                 type: DataTypes.STRING,

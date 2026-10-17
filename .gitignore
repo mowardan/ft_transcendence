@@ -22,3 +22,5 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+/home/hounejja/ft_transcendence/src/backend/authentication/init/.env

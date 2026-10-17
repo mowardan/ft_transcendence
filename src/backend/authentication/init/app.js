@@ -1,21 +1,18 @@
-require('dotenv').config();
 
 
-const fs = require('fs');
 const express = require('express');
 
 const bodyParser = require('body-parser');
 
 const migrate = require('./utils/umzug');
-const port = process.env.port || 8081;
 const authRoutes = require('./routes/auth');
 const passport = require('passport');
 const cors = require('cors');
 
+const app = express();
 
 require('./config/passport');
 
-const app = express();
 
 app.use(cors({
   origin: "http://frontend:5173"
@@ -28,16 +25,12 @@ app.use(bodyParser.json());
 app.use(passport.initialize());
 
 app.use('/api/auth', authRoutes);
-app.use('/', (req, res) => {
-  return res.json({ 'message': "this is the homepage" });
-});
 
 async function startServer() {
 	try
 	{
-		migrate.ConnectToDB();
-		migrate.runMigrations();
-		app.listen(port, () => console.log(`Listening on port ${port}...`));
+		await migrate.ConnectToDB();
+		await migrate.runMigrations();
 	}
 	catch (error) {
 		console.log(error);
@@ -45,3 +38,5 @@ async function startServer() {
 }
 
 startServer();
+
+module.exports = app;

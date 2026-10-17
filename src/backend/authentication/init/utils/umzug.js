@@ -4,7 +4,8 @@ const Sequelize = require('sequelize');
 
 
 require('dotenv').config({
-    path: path.resolve(__dirname, '../.env')
+    path: path.resolve(__dirname, '../.env'),
+    quiet: true
 });
 
 
@@ -39,7 +40,6 @@ const migratorConfig = new Umzug({
     },
     context: sequelize.getQueryInterface(),
     storage: new SequelizeStorage({ sequelize }),
-    logger: console,
 });
 
 
@@ -62,4 +62,4 @@ const undoMigrations = async () => {
     });
 }
 
-module.exports = { runMigrations, undoMigrations, ConnectToDB };
+module.exports = { runMigrations, undoMigrations, ConnectToDB, sequelize };

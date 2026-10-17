@@ -2,10 +2,11 @@ const { validationResult } = require("express-validator");
 const jwt = require("jsonwebtoken");
 const db = require('../models');
 const bcrypt = require("bcryptjs");
-const { token } = require("morgan");
+const { isErrored } = require("node:stream");
 
-
-require("dotenv").config();
+require("dotenv").config({
+    quiet: true,
+});
 
 const User = db.User; 
 
@@ -22,35 +23,37 @@ exports.register = async (req, res) => {
     }
 	
 	try {
-		const { name, email, password } = req.body;
+		const { fullName, email, password } = req.body;
 
-        const existingUser = await User.findOne({ where: { email } });
-        if (existingUser)
-		{
+        const existingEmail = await User.findOne({ where: { email } });
+        if (existingEmail)
+            {
 			return res.status(409).json({
                 status: 'error',
                 msg: 'User with this email already exists',
             });
         }
+        const existingUsername = await User.findOne({ where: { username: fullName } });
+        if (existingUsername)
+        {
+            return res.status(409).json({
+                status: 'error',
+                msg: 'this username has already been used.'
+            });
+        }
         const hashedPassword = await bcrypt.hash(password, 12);
-        console.log(`user: ${User}`);
         const user = await User.create({
-            name,
+            username: fullName,
             email,
             password: hashedPassword,
         }, {
-            fields: ['name', 'email', 'password']
+            fields: ['username', 'email', 'password']
         }
         );
         
         return res.status(201).json({
             status: 'Success',
             msg: 'User created successfully.',
-            user: {
-                id: user.id,
-                name: user.name,
-                email: user.email,
-            },
         });
     } catch (error) {
         return res.status(500).json({
@@ -65,7 +68,6 @@ exports.login = async (req, res) => {
     const errors = validationResult(req);
     
     if (!errors.isEmpty()) {
-        console.log(errors);
         return res.status(400).json({
             status: 'error',
             msg: 'Validation error',
@@ -76,16 +78,16 @@ exports.login = async (req, res) => {
     try
     {
         const { email, password } = req.body;
-
+        
+        
         const user = await User.findOne({ where: { email } });
-
         if (!user || !(await bcrypt.compare(password, user.password)))
         {
-            return res.status(401).json({
-                status: 'error',
-                msg: 'Invalid credentials',
-                errors: [{ msg: "Invalid credentials" }]
-            });
+                return res.status(401).json({
+                    status: 'error',
+                    msg: 'Invalid credentials',
+                    errors: [{ msg: "Invalid credentials" }]
+                });
         }
         const token = jwt.sign(
             { id: user.id },
@@ -97,7 +99,11 @@ exports.login = async (req, res) => {
         return res.status(200).json({
             status: 'Success',
             msg: 'Logged in successfully',
-            token
+            user: {
+                id: user.id,
+                user: user.username,
+                email
+            }
         });
     }
     catch (error) {
@@ -110,9 +116,8 @@ exports.login = async (req, res) => {
 }
 
 exports.dashboard = async (req, res) => {
-    console.log("heeeee");
     return res.status(200).json({
-        msg: "this is the Dashboard Page."
+        msg: "this is the Dashboard Page.",
     });
 }
 

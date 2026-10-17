@@ -1,14 +1,17 @@
-const { ExtractJwt, Strategy: JwtStrategy } = require('passport-jwt');
 const passport = require('passport');
-const db = require('../models');
-const User = db.user;
+const { ExtractJwt, Strategy: JwtStrategy,  } = require('passport-jwt');
+const GoogleStrategy = require('passport-google-oauth2').Strategy;
+const { User } = require('../models');
+
+require('dotenv').config({
+	quiet: true
+});
 
 let options = {
 	jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
 	secretOrKey: process.env.JWT_SECRET_KEY,
 };
 
-require('dotenv').config();
 
 passport.use(new JwtStrategy(options, async (jwt_payload, done) => {
 	try
@@ -25,6 +28,3 @@ passport.use(new JwtStrategy(options, async (jwt_payload, done) => {
 		return done(error, false);
 	}
 }));
-
-
-module.exports = passport;

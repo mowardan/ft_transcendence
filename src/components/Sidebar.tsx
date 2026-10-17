@@ -1,39 +1,72 @@
-import { Link } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import {
+  LayoutDashboard,
+  FolderOpen,
+  Users,
+  User,
+  Settings as SettingsIcon,
+  LogOut,
+} from "lucide-react";
+import { logout } from "../services/authService";
 
 function Sidebar() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+
+  const navItems = [
+    { to: "/dashboard", label: t("navigation.dashboard"), icon: <LayoutDashboard size={20} /> },
+    { to: "/files", label: t("navigation.files"), icon: <FolderOpen size={20} /> },
+    { to: "/shared", label: t("navigation.shared"), icon: <Users size={20} /> },
+    { to: "/profile", label: t("navigation.profile"), icon: <User size={20} /> },
+    { to: "/settings", label: t("navigation.settings"), icon: <SettingsIcon size={20} /> },
+  ];
+
+  async function handleLogout() {
+    const token = localStorage.getItem("auth_token");
+    if (token) {
+      try {
+        await logout(token);
+      } catch {
+        // Continue clearing client session even if API is offline
+      }
+    }
+    localStorage.removeItem("auth_token");
+    localStorage.removeItem("user_name");
+    localStorage.removeItem("user_email");
+    localStorage.removeItem("user_avatar");
+    localStorage.removeItem("is_authenticated");
+    navigate("/login");
+  }
+
   return (
-    <nav aria-label="Main navigation">
-      <ul>
-        <li>
-          <Link to="/dashboard">
-            Dashboard
-          </Link>
-        </li>
-
-        <li>
-          <Link to="/files">
-            My Files
-          </Link>
-        </li>
-
-        <li>
-          <Link to="/shared">
-            Shared With Me
-          </Link>
-        </li>
-
-        <li>
-          <Link to="/profile">
-            Profile
-          </Link>
-        </li>
-
-        <li>
-          <Link to="/settings">
-            Settings
-          </Link>
-        </li>
+    <nav className="app-sidebar" aria-label={t("navigation.main")}>
+      <ul className="app-sidebar-nav">
+        {navItems.map((item) => (
+          <li key={item.to}>
+            <NavLink
+              to={item.to}
+              className={({ isActive }) =>
+                `app-sidebar-link ${isActive ? "active" : ""}`
+              }
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </NavLink>
+          </li>
+        ))}
       </ul>
+
+      <div className="app-sidebar-footer">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="app-sidebar-link app-sidebar-logout"
+        >
+          <LogOut size={20} />
+          <span>{t("navigation.logout")}</span>
+        </button>
+      </div>
     </nav>
   );
 }

@@ -28,8 +28,31 @@ function Login() {
       const data = await res.json();
       if (res.status === 200) {
         // Success
-        localStorage.setItem("auth_token", data.token);
+        if (data.token) {
+          localStorage.setItem("auth_token", data.token);
+        }
         localStorage.setItem("is_authenticated", "true");
+        const name =
+          (typeof data.user === "string" ? data.user : null) ||
+          data.user?.user ||
+          data.user?.username ||
+          data.user?.name ||
+          data.username ||
+          email;
+        if (name) {
+          localStorage.setItem("user_name", name);
+        }
+        const userEmail =
+          (typeof data.email === "string" ? data.email : null) ||
+          data.user?.email ||
+          email;
+        if (userEmail) {
+          localStorage.setItem("user_email", userEmail);
+        }
+        const userId = data.id || data.user?.id;
+        if (userId) {
+          localStorage.setItem("user_id", String(userId));
+        }
         navigate("/dashboard");
         return;
       }

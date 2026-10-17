@@ -49,13 +49,19 @@ function Header({ user: propUser }: HeaderProps = {}) {
     // No token: nothing async to do — initial state already returned null
     if (!token) return;
 
-    // Fetch fresh profile data asynchronously
-    getProfile(token)
-      .then((profile) => {
-        if (profile && (profile.fullName || profile.email)) {
-          const name = profile.fullName || profile.email;
+    // Fetch fresh profile data from backend
+    fetch("/api/auth/dashboard", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        const name =
+          (typeof data.user === "string" ? data.user : null) ||
+          data.user?.user ||
+          data.user?.username ||
+          data.username;
+        if (name) {
           localStorage.setItem("user_name", name);
-          // setState is inside an async callback — allowed by the lint rule
           setLocalUser((prev) => ({
             username: name,
             avatarUrl: prev?.avatarUrl,
@@ -63,7 +69,20 @@ function Header({ user: propUser }: HeaderProps = {}) {
         }
       })
       .catch(() => {
-        // Keep local fallback — no setState needed
+        getProfile(token)
+          .then((profile) => {
+            if (profile && (profile.fullName || profile.email)) {
+              const name = profile.fullName || profile.email;
+              localStorage.setItem("user_name", name);
+              setLocalUser((prev) => ({
+                username: name,
+                avatarUrl: prev?.avatarUrl,
+              }));
+            }
+          })
+          .catch(() => {
+            // Keep local fallback
+          });
       });
   }, [propUser]);
 

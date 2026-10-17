@@ -77,16 +77,17 @@ exports.login = async (req, res) => {
     try
     {
         const { email, password } = req.body;
-
+        
+        
         const user = await User.findOne({ where: { email } });
-
+        console.log("before signing");
         if (!user || !(await bcrypt.compare(password, user.password)))
         {
-            return res.status(401).json({
-                status: 'error',
-                msg: 'Invalid credentials',
-                errors: [{ msg: "Invalid credentials" }]
-            });
+                return res.status(401).json({
+                    status: 'error',
+                    msg: 'Invalid credentials',
+                    errors: [{ msg: "Invalid credentials" }]
+                });
         }
         const token = jwt.sign(
             { id: user.id },
@@ -95,6 +96,7 @@ exports.login = async (req, res) => {
                 expiresIn: process.env.JWT_EXPIRATION_TIME,
             }
         );
+        console.log("after signing");
         return res.status(200).json({
             status: 'Success',
             msg: 'Logged in successfully',

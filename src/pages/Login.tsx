@@ -18,6 +18,19 @@ function Login() {
       return;
     }
 
+    const getResponse = async () => {
+      const res = await fetch("/api/auth/login", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          email,
+          password
+        })
+      });
+    };
+    getResponse();
     setIsLoading(false);
     // Connect to the agreed authentication service here.
     // Do not simulate a successful login.

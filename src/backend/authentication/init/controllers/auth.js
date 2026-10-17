@@ -24,21 +24,29 @@ exports.register = async (req, res) => {
 	try {
 		const { fullName, email, password } = req.body;
 
-        const existingUser = await User.findOne({ where: { email } });
-        if (existingUser)
-		{
+        const existingEmail = await User.findOne({ where: { email } });
+        if (existingEmail)
+            {
 			return res.status(409).json({
                 status: 'error',
                 msg: 'User with this email already exists',
             });
         }
+        const existingUsername = await User.findOne({ where: { username: fullName } });
+        if (existingUsername)
+        {
+            return res.status(409).json({
+                status: 'error',
+                msg: 'this username has already been used.'
+            });
+        }
         const hashedPassword = await bcrypt.hash(password, 12);
         const user = await User.create({
-            name: fullName,
+            username: fullName,
             email,
             password: hashedPassword,
         }, {
-            fields: ['name', 'email', 'password']
+            fields: ['username', 'email', 'password']
         }
         );
         

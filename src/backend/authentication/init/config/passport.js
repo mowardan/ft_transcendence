@@ -1,6 +1,5 @@
 const passport = require('passport');
 const { ExtractJwt, Strategy: JwtStrategy,  } = require('passport-jwt');
-const GoogleStrategy = require('passport-google-oauth2').Strategy;
 const { User } = require('../models');
 
 require('dotenv').config({

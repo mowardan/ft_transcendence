@@ -15,7 +15,7 @@ require('./config/passport');
 
 
 app.use(cors({
-  origin: "http://frontend:5173"
+  origin: "*"
 }));
 
 

@@ -1,11 +1,11 @@
-const { OAuth2Client } = require("google-auth-library");
 const { Router } = require("express");
 const { body, validationResult } = require('express-validator');
 const { login, register, dashboard } = require("../controllers/auth");
 const authenticateJWT = require("../authenticateJWT");
 const { validateRegister, validateLogin } = require('../utils/validations');
-const passport = require('../config/passport');
+const passport = require('passport');
 const router = Router();
+const { account } = require('../strategies/google-auth');
 
 const validateResult = (req, res, next) => {
   const errors = validationResult(req);
@@ -27,7 +27,11 @@ router.post('/login',
 	validateResult,
     login);
 
-// router.get('/login/google-sign-in', passport.authenticate('google'))
+router.get('/google', passport.authenticate('google'));
+
+router.get('/google/redirect', (req, res) => {
+  return res.redirect("http://localhost:5400/dashboard");
+})
 
 router.get('/dashboard',
   authenticateJWT,

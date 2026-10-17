@@ -40,7 +40,6 @@ const migratorConfig = new Umzug({
     },
     context: sequelize.getQueryInterface(),
     storage: new SequelizeStorage({ sequelize }),
-    logger: console,
 });
 
 

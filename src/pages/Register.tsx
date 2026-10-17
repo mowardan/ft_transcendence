@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 function Register() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,10 +42,13 @@ function Register() {
           password
         })
       });
-      if (response.status === 409)
-      {
+      if (response.status == 201) {
+        navigate("/login");
+        return;
+      }
+      if (response.status === 409) {
         setError("auth.userAlreadyExists");
-        return ;
+        return;
       }
     };
     getResponse();

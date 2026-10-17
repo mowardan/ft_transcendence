@@ -28,6 +28,8 @@ function Login() {
       const data = await res.json();
       if (res.status === 200) {
         // Success
+        localStorage.setItem("auth_token", data.token);
+        localStorage.setItem("is_authenticated", "true");
         navigate("/dashboard");
         return;
       }

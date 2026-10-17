@@ -57,8 +57,8 @@ function Register() {
   function handleGoogleRegister() {
     // Connect to the agreed Google OAuth flow when available.
     const googleSignIn = async () => {
-      fetch("/api/auth/oauth", {
-        method: 'POST',
+      fetch("/api/auth/login/google-sign-in", {
+        method: 'GET',
         headers: {
           'Content-Type': 'application/json'
         },

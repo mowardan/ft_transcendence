@@ -2,6 +2,7 @@ const { validationResult } = require("express-validator");
 const jwt = require("jsonwebtoken");
 const db = require('../models');
 const bcrypt = require("bcryptjs");
+const { isErrored } = require("node:stream");
 
 require("dotenv").config({
     quiet: true,
@@ -80,7 +81,6 @@ exports.login = async (req, res) => {
         
         
         const user = await User.findOne({ where: { email } });
-        console.log("before signing");
         if (!user || !(await bcrypt.compare(password, user.password)))
         {
                 return res.status(401).json({
@@ -96,11 +96,14 @@ exports.login = async (req, res) => {
                 expiresIn: process.env.JWT_EXPIRATION_TIME,
             }
         );
-        console.log("after signing");
         return res.status(200).json({
             status: 'Success',
             msg: 'Logged in successfully',
-            token
+            user: {
+                id: user.id,
+                user: user.username,
+                email
+            }
         });
     }
     catch (error) {

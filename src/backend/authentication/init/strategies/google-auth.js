@@ -18,5 +18,5 @@ passport.use(new GoogleStrategy({
     console.log(accessToken);
     // console.log(refreshToken);
     console.log(profile);
-    const findOauthUser = await OauthUser.findOne({ where: { provider, provider_user_id } });
+    // const findOauthUser = await OauthUser.findOne({ where: { provider, provider_user_id } });
 }));

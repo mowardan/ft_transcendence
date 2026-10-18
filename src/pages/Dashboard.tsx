@@ -1,10 +1,15 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { FolderOpen, HardDrive, Users } from "lucide-react";
+import {
+  FolderOpen,
+  HardDrive,
+  Users,
+  Share2,
+  ArrowRight,
+} from "lucide-react";
 
 import Card from "../components/Card";
-import Button from "../components/Button";
 import FileUpload from "../components/FileUpload";
 import { formatFileSize } from "../utils/fileSize";
 
@@ -81,13 +86,48 @@ function Dashboard() {
         {/* Right Col: Quick Actions + Storage Overview */}
         <div className="dashboard-right-col">
           {/* Quick Actions */}
-          <Card>
-            <h2>{t("dashboard.quickActions")}</h2>
-            <p>{t("dashboard.quickActionsDescription")}</p>
-            <Link to="/files">
-              <Button type="button">{t("dashboard.goToFiles")}</Button>
-            </Link>
-          </Card>
+          <div className="quick-actions-card">
+            <div className="quick-actions-header">
+              <h3 className="quick-actions-title">
+                {t("dashboard.quickActions")}
+              </h3>
+              <p className="quick-actions-desc">
+                {t("dashboard.quickActionsDescription")}
+              </p>
+            </div>
+
+            <div className="quick-actions-list">
+              <Link to="/files" className="quick-action-item">
+                <div className="quick-action-icon-wrap bg-blue-light">
+                  <FolderOpen size={18} className="text-blue" />
+                </div>
+                <div className="quick-action-text">
+                  <span className="quick-action-name">
+                    {t("dashboard.myFiles") || "My Files"}
+                  </span>
+                  <span className="quick-action-sub">
+                    {t("dashboard.manageFilesDesc") || "Browse and manage your uploads"}
+                  </span>
+                </div>
+                <ArrowRight size={16} className="quick-action-arrow" />
+              </Link>
+
+              <Link to="/shared" className="quick-action-item">
+                <div className="quick-action-icon-wrap bg-emerald-light">
+                  <Share2 size={18} className="text-emerald" />
+                </div>
+                <div className="quick-action-text">
+                  <span className="quick-action-name">
+                    {t("dashboard.sharedWithMe") || "Shared With Me"}
+                  </span>
+                  <span className="quick-action-sub">
+                    {t("dashboard.sharedDesc") || "Inspect active team shares"}
+                  </span>
+                </div>
+                <ArrowRight size={16} className="quick-action-arrow" />
+              </Link>
+            </div>
+          </div>
 
           {/* Storage Overview */}
           <div className="storage-overview-card">

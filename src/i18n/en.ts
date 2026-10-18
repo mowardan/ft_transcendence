@@ -86,6 +86,8 @@ const en = {
       quickActions: "Quick Actions",
       quickActionsDescription: "Upload and inspect real files directly in your workspace.",
       goToFiles: "Go to My Files",
+      manageFilesDesc: "Browse and manage your uploads",
+      sharedDesc: "Inspect active team shares",
       myFiles: "My Files",
       sharedWithMe: "Shared With Me",
       storage: "Storage",

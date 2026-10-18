@@ -86,6 +86,8 @@ const ar = {
       quickActions: "إجراءات سريعة",
       quickActionsDescription: "ارفع وافحص الملفات مباشرة في مساحة عملك.",
       goToFiles: "الذهاب إلى ملفاتي",
+      manageFilesDesc: "استعرض وأدر ملفاتك المرفوعة",
+      sharedDesc: "اطّلع على الملفات المشاركة مع الفريق",
       myFiles: "ملفاتي",
       sharedWithMe: "المشاركة معي",
       storage: "التخزين",

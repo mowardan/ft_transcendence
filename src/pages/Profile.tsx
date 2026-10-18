@@ -222,22 +222,24 @@ function Profile() {
             {error && <ErrorMessage message={error} />}
 
             <form onSubmit={handleSubmit} className="profile-form">
-              <Input
-                id="name"
-                label={t("auth.fullName")}
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                leftIcon={<UserIcon size={18} className="text-muted" />}
-              />
+              <div className="profile-form-fields">
+                <Input
+                  id="name"
+                  label={t("auth.fullName")}
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  leftIcon={<UserIcon size={18} className="text-muted" />}
+                />
 
-              <Input
-                id="email"
-                label={t("auth.email")}
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                leftIcon={<Mail size={18} className="text-muted" />}
-              />
+                <Input
+                  id="email"
+                  label={t("auth.email")}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  leftIcon={<Mail size={18} className="text-muted" />}
+                />
+              </div>
 
               <div className="form-actions-row">
                 <Button type="submit" variant="primary" disabled={isSaving}>

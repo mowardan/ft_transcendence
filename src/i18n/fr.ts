@@ -86,6 +86,8 @@ const fr = {
       quickActions: "Actions rapides",
       quickActionsDescription: "Téléversez et inspectez des fichiers directement dans votre espace.",
       goToFiles: "Aller à Mes fichiers",
+      manageFilesDesc: "Parcourir et gérer vos téléversements",
+      sharedDesc: "Consulter les partages actifs d'équipe",
       myFiles: "Mes fichiers",
       sharedWithMe: "Partagés avec moi",
       storage: "Stockage",

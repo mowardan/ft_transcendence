@@ -141,6 +141,14 @@ const en = {
       passwordChanged: "Password changed successfully!",
       passwordChangeError: "Failed to change password. Please try again.",
       changePasswordButton: "Change password",
+      accountDetails: "Account Details",
+      totalFiles: "Total Files",
+      sharedFiles: "Shared Files",
+      storage: "Storage",
+      memberSince: "Member Since",
+      chooseAvatar: "Choose Avatar",
+      randomAvatar: "Random Avatar",
+      switchAvatar: "Switch Avatar",
     },
 
     settings: {

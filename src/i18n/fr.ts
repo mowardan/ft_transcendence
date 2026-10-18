@@ -141,6 +141,14 @@ const fr = {
       passwordChanged: "Mot de passe modifié avec succès !",
       passwordChangeError: "Échec du changement de mot de passe. Veuillez réessayer.",
       changePasswordButton: "Changer le mot de passe",
+      accountDetails: "Détails du compte",
+      totalFiles: "Fichiers totaux",
+      sharedFiles: "Fichiers partagés",
+      storage: "Stockage",
+      memberSince: "Membre depuis",
+      chooseAvatar: "Choisir un avatar",
+      randomAvatar: "Avatar aléatoire",
+      switchAvatar: "Changer d'avatar",
     },
 
     settings: {

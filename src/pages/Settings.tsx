@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Card from "../components/Card";
 import Button from "../components/Button";
+import ChangePasswordForm from "../components/ChangePasswordForm";
+
 
 function Settings() {
   const { t } = useTranslation();
@@ -63,6 +65,7 @@ function Settings() {
           <Button type="submit">{t("settings.saveSettings")}</Button>
         </form>
       </Card>
+      <ChangePasswordForm />
     </>
   );
 }

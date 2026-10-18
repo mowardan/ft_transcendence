@@ -1,28 +1,106 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  User as UserIcon,
+  Camera,
+  FolderOpen,
+  ShieldCheck,
+  CheckCircle2,
+  RefreshCw,
+} from "lucide-react";
 
-import Card from "../components/Card";
 import Input from "../components/Input";
 import Button from "../components/Button";
 import ErrorMessage from "../components/ErrorMessage";
-import ChangePasswordForm from "../components/ChangePasswordForm";
+import { updateProfile, getProfile } from "../services/userService";
 
-import { updateProfile } from "../services/userService";
+const AVATAR_OPTIONS = [
+  "https://api.dicebear.com/10.x/croodles/svg?seed=ra2m7n3e",
+  "https://api.dicebear.com/10.x/croodles/svg?seed=bazghoro",
+  "https://api.dicebear.com/10.x/croodles/svg?seed=v5t8e1md",
+  "https://api.dicebear.com/10.x/croodles/svg?seed=hqk5vcz6",
+  "https://api.dicebear.com/10.x/croodles/svg?seed=zqjak2r7",
+];
+
+function getRandomAvatar(excludeUrl?: string): string {
+  const choices = excludeUrl
+    ? AVATAR_OPTIONS.filter((url) => url !== excludeUrl)
+    : AVATAR_OPTIONS;
+  const pool = choices.length > 0 ? choices : AVATAR_OPTIONS;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
 
 function Profile() {
   const { t } = useTranslation();
 
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState(
+    () => localStorage.getItem("user_name") || ""
+  );
+  const [email, setEmail] = useState(
+    () => localStorage.getItem("user_email") || ""
+  );
+
+  // Avatar state: takes a random avatar on every profile visit unless user explicitly changed it
+  const [avatarUrl, setAvatarUrl] = useState<string>(() => {
+    const isCustomized =
+      localStorage.getItem("user_avatar_customized") === "true";
+    const saved = localStorage.getItem("user_avatar");
+    if (isCustomized && saved) {
+      return saved;
+    }
+    const random = getRandomAvatar();
+    localStorage.setItem("user_avatar", random);
+    return random;
+  });
+
+  const [allFiles] = useState<File[]>([]);
+  const sharedCount = 0;
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-
   const [isSaving, setIsSaving] = useState(false);
 
-  async function handleSubmit(
-    event: React.FormEvent<HTMLFormElement>
-  ) {
+  useEffect(() => {
+    const token = localStorage.getItem("auth_token") || "";
+    if (!token) return;
+
+    getProfile(token)
+      .then((profile) => {
+        if (profile) {
+          if (profile.fullName) {
+            setFullName(profile.fullName);
+            localStorage.setItem("user_name", profile.fullName);
+          }
+          if (profile.email) {
+            setEmail(profile.email);
+            localStorage.setItem("user_email", profile.email);
+          }
+        }
+      })
+      .catch(() => {
+        // Fallback to local storage values if getProfile fails
+      });
+  }, []);
+
+  function handleSelectAvatar(url: string) {
+    setAvatarUrl(url);
+    localStorage.setItem("user_avatar", url);
+    localStorage.setItem("user_avatar_customized", "true");
+    window.dispatchEvent(new Event("user_avatar_changed"));
+  }
+
+  function handleRandomAvatar() {
+    const next = getRandomAvatar(avatarUrl);
+    handleSelectAvatar(next);
+  }
+
+  function handleNextAvatar() {
+    const currentIndex = AVATAR_OPTIONS.indexOf(avatarUrl);
+    const nextIndex = (currentIndex + 1) % AVATAR_OPTIONS.length;
+    handleSelectAvatar(AVATAR_OPTIONS[nextIndex]);
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     setError("");
@@ -30,22 +108,21 @@ function Profile() {
     setIsSaving(true);
 
     try {
-      // Replace this with your actual auth/session mechanism.
-      const token = "";
+      const token = localStorage.getItem("auth_token") || "";
 
       await updateProfile(token, {
         fullName,
         email,
       });
 
-      setSuccess(
-        t("profile.updateSuccess")
-      );
-    } catch (error) {
+      localStorage.setItem("user_name", fullName);
+      localStorage.setItem("user_email", email);
+      window.dispatchEvent(new Event("user_avatar_changed"));
+
+      setSuccess(t("profile.updateSuccess"));
+    } catch (err) {
       setError(
-        error instanceof Error
-          ? error.message
-          : t("profile.updateError")
+        err instanceof Error ? err.message : t("profile.updateError")
       );
     } finally {
       setIsSaving(false);
@@ -53,55 +130,139 @@ function Profile() {
   }
 
   return (
-    <>
-      <h1>{t("profile.title")}</h1>
+    <div className="profile-page animate-fade-in">
+      <div className="page-header-row">
+        <div>
+          <h1 className="page-title">{t("profile.title")}</h1>
+          <p className="page-subtitle">
+            Manage your personal information and view account summary.
+          </p>
+        </div>
+      </div>
 
-      <Card>
-        <form onSubmit={handleSubmit}>
-          <Input
-            id="name"
-            label={t("auth.fullName")}
-            value={fullName}
-            onChange={(event) =>
-              setFullName(event.target.value)
-            }
-            required
-          />
-
-          <Input
-            id="email"
-            label={t("auth.email")}
-            type="email"
-            value={email}
-            onChange={(event) =>
-              setEmail(event.target.value)
-            }
-            required
-          />
-
-          {error && (
-            <ErrorMessage message={error} />
-          )}
-
-          {success && (
-            <div role="status">
-              {success}
+      <div className="profile-grid">
+        {/* Left Column: Avatar & Quick Stats */}
+        <div className="profile-card profile-sidebar-card">
+          <div className="profile-avatar-section">
+            <div className="profile-avatar-wrap">
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt={fullName || "User"}
+                  className="profile-avatar-large"
+                />
+              ) : (
+                <div className="profile-avatar-fallback">
+                  <UserIcon size={54} />
+                </div>
+              )}
+              <button
+                type="button"
+                className="avatar-edit-overlay"
+                title={t("profile.switchAvatar") || "Switch avatar"}
+                onClick={handleNextAvatar}
+              >
+                <Camera size={18} />
+              </button>
             </div>
-          )}
 
-          <Button
-            type="submit"
-            disabled={isSaving}
-          >
-            {isSaving
-              ? t("common.loading")
-              : t("common.save")}
-          </Button>
-        </form>
-      </Card>
+            <h2 className="profile-username-main">{fullName || "User"}</h2>
+            <span className="profile-email-main">
+              {email || "user@example.com"}
+            </span>
 
-      <ChangePasswordForm />
-    </>
+            {/* Avatar Switcher Gallery */}
+            <div className="avatar-switcher-box">
+              <span className="avatar-switcher-label">
+                {t("profile.chooseAvatar") || "Choose Avatar"}
+              </span>
+              <div className="avatar-thumbnails-list">
+                {AVATAR_OPTIONS.map((url, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`avatar-thumbnail-btn ${avatarUrl === url ? "active" : ""}`}
+                    onClick={() => handleSelectAvatar(url)}
+                    title={`Avatar ${idx + 1}`}
+                  >
+                    <img src={url} alt={`Avatar ${idx + 1}`} />
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="avatar-random-btn"
+                onClick={handleRandomAvatar}
+              >
+                <RefreshCw size={13} />
+                <span>{t("profile.randomAvatar") || "Random Avatar"}</span>
+              </button>
+            </div>
+
+            <div className="profile-stats-list">
+              <div className="profile-stat-row">
+                <div className="flex items-center gap-2">
+                  <FolderOpen size={18} className="text-blue" />
+                  <span>{t("profile.totalFiles") || "Total Files"}</span>
+                </div>
+                <span className="font-semibold">{allFiles.length}</span>
+              </div>
+
+              <div className="profile-stat-row">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck size={18} className="text-emerald" />
+                  <span>{t("profile.sharedFiles") || "Shared Files"}</span>
+                </div>
+                <span className="font-semibold">{sharedCount}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Edit Account Form */}
+        <div className="profile-details-column">
+          <div className="profile-card profile-details-card">
+            <h3 className="section-title">
+              {t("profile.accountDetails") || "Account Details"}
+            </h3>
+
+            {success && (
+              <div className="feedback-alert success animate-fade-in">
+                <CheckCircle2 size={18} />
+                <span>{success}</span>
+              </div>
+            )}
+
+            {error && <ErrorMessage message={error} />}
+
+            <form onSubmit={handleSubmit} className="profile-form">
+              <Input
+                id="name"
+                label={t("auth.fullName")}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                required
+              />
+
+              <Input
+                id="email"
+                label={t("auth.email")}
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+
+              <div className="form-actions-row">
+                <Button type="submit" variant="primary" disabled={isSaving}>
+                  {isSaving ? t("common.loading") : t("common.save")}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 

@@ -86,6 +86,26 @@ function Header({ user: propUser }: HeaderProps = {}) {
       });
   }, [propUser]);
 
+  useEffect(() => {
+    const handleSync = () => {
+      const storedUsername = localStorage.getItem("user_name");
+      const storedAvatar = localStorage.getItem("user_avatar");
+      if (storedUsername || storedAvatar) {
+        setLocalUser((prev) => ({
+          username: storedUsername || prev?.username || "User",
+          avatarUrl: storedAvatar || prev?.avatarUrl,
+        }));
+      }
+    };
+
+    window.addEventListener("user_avatar_changed", handleSync);
+    window.addEventListener("storage", handleSync);
+    return () => {
+      window.removeEventListener("user_avatar_changed", handleSync);
+      window.removeEventListener("storage", handleSync);
+    };
+  }, []);
+
   return (
     <header className="app-header">
       <div className="app-header-brand">
@@ -109,7 +129,7 @@ function Header({ user: propUser }: HeaderProps = {}) {
               <img src={user.avatarUrl} alt={user.username} className="header-avatar-img" />
             ) : (
               <div className="header-avatar-placeholder">
-                <UserIcon size={18} />
+                <UserIcon size={54} />
               </div>
             )}
             <span className="header-username">{user.username}</span>

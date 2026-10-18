@@ -141,6 +141,14 @@ const ar = {
       passwordChanged: "تم تغيير كلمة المرور بنجاح!",
       passwordChangeError: "فشل تغيير كلمة المرور. يرجى المحاولة مرة أخرى.",
       changePasswordButton: "تغيير كلمة المرور",
+      accountDetails: "تفاصيل الحساب",
+      totalFiles: "إجمالي الملفات",
+      sharedFiles: "الملفات المشاركة",
+      storage: "مساحة التخزين",
+      memberSince: "عضو منذ",
+      chooseAvatar: "اختر صورة شخصية",
+      randomAvatar: "صورة عشوائية",
+      switchAvatar: "تغيير الصورة",
     },
 
     settings: {

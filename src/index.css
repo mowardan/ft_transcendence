@@ -533,6 +533,38 @@ textarea {
   border-radius: var(--radius-sm);
 }
 
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.input-with-icon .input-left-icon {
+  position: absolute;
+  left: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--text-muted);
+}
+
+[dir="rtl"] .input-with-icon .input-left-icon {
+  left: auto;
+  right: 0.75rem;
+}
+
+.input-with-icon input {
+  padding-left: 2.35rem;
+  width: 100%;
+}
+
+[dir="rtl"] .input-with-icon input {
+  padding-left: 0.6rem;
+  padding-right: 2.35rem;
+}
+
 [role="alert"] {
   color: var(--danger);
 }
@@ -582,11 +614,6 @@ textarea {
   text-align: left;
 }
 
-.app-sidebar-logout:hover {
-  color: var(--danger);
-  background: var(--bg);
-}
-
 .app-sidebar-nav li {
   margin: 0;
 }
@@ -613,6 +640,24 @@ textarea {
 .app-sidebar-link:hover {
   background: var(--bg);
   color: var(--text);
+}
+
+.app-sidebar-link.app-sidebar-logout:hover {
+  background: rgba(185, 28, 28, 0.08);
+  color: var(--danger);
+}
+
+.app-sidebar-link.app-sidebar-logout:hover svg {
+  stroke: var(--danger);
+}
+
+[data-theme="dark"] .app-sidebar-link.app-sidebar-logout:hover {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+
+[data-theme="dark"] .app-sidebar-link.app-sidebar-logout:hover svg {
+  stroke: #ef4444;
 }
 
 .app-sidebar-link.active {
@@ -1927,6 +1972,30 @@ textarea {
   background: rgba(16, 185, 129, 0.2);
   color: #34d399;
   border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.feedback-alert.error,
+.app-alert-error {
+  background: rgba(185, 28, 28, 0.08);
+  color: var(--danger);
+  border: 1px solid rgba(185, 28, 28, 0.22);
+}
+
+[data-theme="dark"] .feedback-alert.error,
+[data-theme="dark"] .app-alert-error {
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.input-field-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--danger);
+  font-size: 0.825rem;
+  margin: 0.35rem 0 0;
+  font-weight: 500;
 }
 
 .profile-form {

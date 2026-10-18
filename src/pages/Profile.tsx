@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
   User as UserIcon,
+  Mail,
   FolderOpen,
   ShieldCheck,
   CheckCircle2,
@@ -226,7 +227,7 @@ function Profile() {
                 label={t("auth.fullName")}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                required
+                leftIcon={<UserIcon size={18} className="text-muted" />}
               />
 
               <Input
@@ -235,7 +236,7 @@ function Profile() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                required
+                leftIcon={<Mail size={18} className="text-muted" />}
               />
 
               <div className="form-actions-row">

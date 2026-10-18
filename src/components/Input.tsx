@@ -1,3 +1,6 @@
+import React from "react";
+import { AlertCircle } from "lucide-react";
+
 type InputProps = {
   id: string;
   label: string;
@@ -7,7 +10,10 @@ type InputProps = {
     event: React.ChangeEvent<HTMLInputElement>
   ) => void;
   required?: boolean;
+  showAsterisk?: boolean;
   error?: string;
+  leftIcon?: React.ReactNode;
+  className?: string;
 };
 
 function Input({
@@ -17,32 +23,55 @@ function Input({
   value,
   onChange,
   required = false,
+  showAsterisk = true,
   error,
+  leftIcon,
+  className = "",
 }: InputProps) {
   const errorId = `${id}-error`;
 
   return (
-    <div>
+    <div className={`input-group ${className}`.trim()}>
       <label htmlFor={id}>
         {label}
-        {required && " *"}
+        {required && showAsterisk && " *"}
       </label>
 
-      <input
-        id={id}
-        type={type}
-        value={value}
-        onChange={onChange}
-        required={required}
-        aria-invalid={Boolean(error)}
-        aria-describedby={
-          error ? errorId : undefined
-        }
-      />
+      {leftIcon ? (
+        <div className="input-with-icon">
+          <span className="input-left-icon" aria-hidden="true">
+            {leftIcon}
+          </span>
+          <input
+            id={id}
+            type={type}
+            value={value}
+            onChange={onChange}
+            required={required}
+            aria-invalid={Boolean(error)}
+            aria-describedby={
+              error ? errorId : undefined
+            }
+          />
+        </div>
+      ) : (
+        <input
+          id={id}
+          type={type}
+          value={value}
+          onChange={onChange}
+          required={required}
+          aria-invalid={Boolean(error)}
+          aria-describedby={
+            error ? errorId : undefined
+          }
+        />
+      )}
 
       {error && (
-        <p id={errorId} role="alert">
-          {error}
+        <p id={errorId} role="alert" className="input-field-error">
+          <AlertCircle size={14} />
+          <span>{error}</span>
         </p>
       )}
     </div>

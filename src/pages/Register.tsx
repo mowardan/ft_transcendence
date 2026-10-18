@@ -62,7 +62,6 @@ function Register() {
     // Connect to the agreed Google OAuth flow when available.
     window.location.href = 
       "http://localhost:5400/api/auth/google";
-
     // setError(t("auth.googleNotConnected"));
   }
 

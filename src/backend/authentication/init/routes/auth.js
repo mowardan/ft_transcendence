@@ -27,10 +27,11 @@ router.post('/login',
 	validateResult,
     login);
 
-router.get('/google', passport.authenticate('google'));
+router.get('/google', passport.authenticate("google"));
 
-router.get('/google/redirect', (req, res) => {
-  return res.redirect("http://localhost:5400/dashboard");
+router.get('/google/redirect', passport.authenticate("google"),
+  (req, res) => {
+    res.sendStatus(200);
 })
 
 router.get('/dashboard',

@@ -1,0 +1,56 @@
+'use strict';
+
+const { isPrimary } = require('node:cluster');
+const { DataTypes } = require('sequelize');
+
+/** @type {import('sequelize-cli').Migration} */
+module.exports = {
+  async up ({ context: queryInterface }) {
+    queryInterface.createTable('Oauth_accounts', {
+      id: {
+        primaryKey: true,
+        type: DataTypes.INTEGER,
+      },
+      user_id: {
+        type: DataTypes.INTEGER,
+        references: {
+          model: 'Users',
+          key: 'id'
+        },
+      },
+      provider: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      provider_user_id: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      granted_scopes: {
+        type: DataTypes.STRING,
+      }
+    });
+    queryInterface.addIndex(
+      "Oauth_accounts",
+      ["provider", "provider_user_id"],
+      {
+        unique: true,
+        name: "oauth_accounts_provider_user_id_unique"
+      }
+    )
+  },
+
+  async down (queryInterface, Sequelize) {
+    /**
+     * Add reverting commands here.
+     *
+     * Example:
+     * await queryInterface.dropTable('users');
+     */
+    queryInterface.removeIndex(
+      "Oauth_accounts",
+      "oauth_accounts_provider_user_id_unique"
+    );
+    queryInterface.dropTable('Oauth_accounts');
+  }
+};

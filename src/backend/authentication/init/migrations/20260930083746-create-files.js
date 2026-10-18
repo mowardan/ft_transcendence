@@ -36,10 +36,6 @@ module.exports = {
 			allowNull: false,
 			type: DataTypes.INTEGER,
 		},
-		createdAT: {
-			allowNull: false,
-			type: DataTypes.DATE,
-		},
     })
   },
 

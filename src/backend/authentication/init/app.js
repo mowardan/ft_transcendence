@@ -12,7 +12,7 @@ const cors = require('cors');
 const app = express();
 
 require('./config/passport');
-
+require('./strategies/google-auth');
 
 app.use(cors({
   origin: "*"

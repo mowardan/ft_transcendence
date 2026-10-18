@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
   User as UserIcon,
-  Camera,
   FolderOpen,
   ShieldCheck,
   CheckCircle2,
@@ -94,12 +93,6 @@ function Profile() {
     handleSelectAvatar(next);
   }
 
-  function handleNextAvatar() {
-    const currentIndex = AVATAR_OPTIONS.indexOf(avatarUrl);
-    const nextIndex = (currentIndex + 1) % AVATAR_OPTIONS.length;
-    handleSelectAvatar(AVATAR_OPTIONS[nextIndex]);
-  }
-
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -156,14 +149,6 @@ function Profile() {
                   <UserIcon size={54} />
                 </div>
               )}
-              <button
-                type="button"
-                className="avatar-edit-overlay"
-                title={t("profile.switchAvatar") || "Switch avatar"}
-                onClick={handleNextAvatar}
-              >
-                <Camera size={18} />
-              </button>
             </div>
 
             <h2 className="profile-username-main">{fullName || "User"}</h2>

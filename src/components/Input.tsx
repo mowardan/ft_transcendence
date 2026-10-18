@@ -2,7 +2,7 @@ import React from "react";
 import { AlertCircle } from "lucide-react";
 
 type InputProps = {
-  id: string;
+  id?: string;
   label: string;
   type?: string;
   value?: string;
@@ -14,6 +14,7 @@ type InputProps = {
   error?: string;
   leftIcon?: React.ReactNode;
   className?: string;
+  placeholder?: string;
 };
 
 function Input({
@@ -27,12 +28,14 @@ function Input({
   error,
   leftIcon,
   className = "",
+  placeholder,
 }: InputProps) {
-  const errorId = `${id}-error`;
+  const inputId = id || `input-${label.toLowerCase().replace(/[^a-z0-9]/g, "-")}`;
+  const errorId = `${inputId}-error`;
 
   return (
     <div className={`input-group ${className}`.trim()}>
-      <label htmlFor={id}>
+      <label htmlFor={inputId}>
         {label}
         {required && showAsterisk && " *"}
       </label>
@@ -43,11 +46,12 @@ function Input({
             {leftIcon}
           </span>
           <input
-            id={id}
+            id={inputId}
             type={type}
             value={value}
             onChange={onChange}
             required={required}
+            placeholder={placeholder}
             aria-invalid={Boolean(error)}
             aria-describedby={
               error ? errorId : undefined
@@ -56,11 +60,12 @@ function Input({
         </div>
       ) : (
         <input
-          id={id}
+          id={inputId}
           type={type}
           value={value}
           onChange={onChange}
           required={required}
+          placeholder={placeholder}
           aria-invalid={Boolean(error)}
           aria-describedby={
             error ? errorId : undefined

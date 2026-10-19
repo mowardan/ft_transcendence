@@ -35,7 +35,7 @@ router.get('/google/redirect', passport.authenticate("google", {
     session: false
   }),
   (req, res) => {
-    res.redirect("http://localhost:5173/dashboard");
+    res.redirect("http://localhost:5400/register");
 });
 
 router.get('/dashboard',

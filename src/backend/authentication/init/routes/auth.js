@@ -27,12 +27,16 @@ router.post('/login',
 	validateResult,
     login);
 
-router.get('/google', passport.authenticate("google"));
+router.get('/google', passport.authenticate("google", {
+  prompt: "consent",
+}));
 
-router.get('/google/redirect', passport.authenticate("google"),
+router.get('/google/redirect', passport.authenticate("google", {
+    session: false
+  }),
   (req, res) => {
-    res.sendStatus(200);
-})
+    res.redirect("http://localhost:5173/dashboard");
+});
 
 router.get('/dashboard',
   authenticateJWT,

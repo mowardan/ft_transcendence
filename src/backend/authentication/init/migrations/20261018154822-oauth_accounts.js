@@ -1,6 +1,5 @@
 'use strict';
 
-const { isPrimary } = require('node:cluster');
 const { DataTypes } = require('sequelize');
 
 /** @type {import('sequelize-cli').Migration} */
@@ -10,6 +9,7 @@ module.exports = {
       id: {
         primaryKey: true,
         type: DataTypes.INTEGER,
+        autoIncrement: true,
       },
       user_id: {
         type: DataTypes.INTEGER,
@@ -27,8 +27,18 @@ module.exports = {
         allowNull: false,
       },
       granted_scopes: {
-        type: DataTypes.STRING,
-      }
+        type: DataTypes.ARRAY(DataTypes.STRING),
+        allowNull: true,
+        defaultValue: [],
+      },
+      createdAt: {
+        allowNull: false,
+        type: DataTypes.DATE,
+      },
+      updatedAt: {
+        allowNull: false,
+        type: DataTypes.DATE,
+      },
     });
     queryInterface.addIndex(
       "Oauth_accounts",

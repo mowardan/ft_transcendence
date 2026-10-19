@@ -10,6 +10,7 @@ module.exports = (sequelize, DataTypes) => {
 		id: {
 			primaryKey: true,
 			type: DataTypes.INTEGER,
+			autoIncrement: true
 		},
 		user_id: {
 			type: DataTypes.INTEGER,
@@ -27,8 +28,18 @@ module.exports = (sequelize, DataTypes) => {
 			allowNull: false
 		},
 		granted_scopes: {
-			type: DataTypes.STRING,
-		}
+			type: DataTypes.ARRAY(DataTypes.STRING),
+			allowNull: true,
+			defaultValue: [],
+		},
+		createdAt: {
+			allowNull: false,
+			type: DataTypes.DATE,
+		},
+		updatedAt: {
+			allowNull: false,
+			type: DataTypes.DATE,
+		},
     }, {
         sequelize,
         modelName: 'oauth_accounts',

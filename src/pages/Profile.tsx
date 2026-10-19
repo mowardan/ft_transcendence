@@ -17,7 +17,7 @@ import { updateProfile, getProfile } from "../services/userService";
 const AVATAR_OPTIONS = [
   "https://api.dicebear.com/10.x/croodles/svg?seed=ra2m7n3e",
   "https://api.dicebear.com/10.x/croodles/svg?seed=bazghoro",
-  "https://api.dicebear.com/10.x/croodles/svg?seed=v5t8e1md",
+  "https://api.dicebear.com/10.x/croodles/svg?seed=j7q28kaa",
   "https://api.dicebear.com/10.x/croodles/svg?seed=hqk5vcz6",
   "https://api.dicebear.com/10.x/croodles/svg?seed=zqjak2r7",
 ];

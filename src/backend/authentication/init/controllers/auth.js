@@ -2,7 +2,6 @@ const { validationResult } = require("express-validator");
 const jwt = require("jsonwebtoken");
 const db = require('../models');
 const bcrypt = require("bcryptjs");
-const { isErrored } = require("node:stream");
 
 require("dotenv").config({
     quiet: true,
@@ -25,20 +24,20 @@ exports.register = async (req, res) => {
 	try {
 		const { fullName, email, password } = req.body;
 
-        const existingEmail = await User.findOne({ where: { email } });
-        if (existingEmail)
-            {
-			return res.status(409).json({
-                status: 'error',
-                msg: 'User with this email already exists',
-            });
-        }
         const existingUsername = await User.findOne({ where: { username: fullName } });
         if (existingUsername)
         {
             return res.status(409).json({
                 status: 'error',
-                msg: 'this username has already been used.'
+                msg: 'Username already exists.'
+            });
+        }
+        const existingEmail = await User.findOne({ where: { email } });
+        if (existingEmail)
+            {
+			return res.status(409).json({
+                status: 'error',
+                msg: 'this email has already been used.',
             });
         }
         const hashedPassword = await bcrypt.hash(password, 12);

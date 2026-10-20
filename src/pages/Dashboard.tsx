@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
@@ -18,8 +18,41 @@ const STORAGE_QUOTA = 5 * 1024 * 1024 * 1024;
 
 function Dashboard() {
   const { t } = useTranslation();
-  const [userName] = useState(() => localStorage.getItem("user_name") || "User");
+  const [userName, setUserName] = useState(() => localStorage.getItem("user_name") || "User");
   const [allFiles, setAllFiles] = useState<File[]>([]);
+
+  useEffect(() => {
+    const token = localStorage.getItem("auth_token");
+
+    fetch("/api/auth/dashboard", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    })
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to fetch dashboard: ${res.status}`);
+        }
+        return res.json();
+      })
+      .then((data) => {
+        const name =
+          (typeof data.user === "string" ? data.user : null) ||
+          data.user?.user ||
+          data.user?.username ||
+          data.user?.name ||
+          data.username;
+        if (name) {
+          setUserName(name);
+          localStorage.setItem("user_name", name);
+        }
+      })
+      .catch((err) => {
+        console.error("Error fetching /api/auth/dashboard:", err);
+      });
+  }, []);
 
   const storageUsed = allFiles.reduce((acc, file) => acc + file.size, 0);
   const usedPercentage = Math.min(

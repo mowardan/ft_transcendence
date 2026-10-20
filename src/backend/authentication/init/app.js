@@ -8,6 +8,7 @@ const migrate = require('./utils/umzug');
 const authRoutes = require('./routes/auth');
 const passport = require('passport');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 
 const app = express();
 
@@ -15,10 +16,11 @@ require('./config/passport');
 require('./strategies/google-auth');
 
 app.use(cors({
-  origin: "*"
+  origin: "http://localhost:5400",
+  credentials: true
 }));
 
-
+app.use(cookieParser());
 app.use(express.json());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());

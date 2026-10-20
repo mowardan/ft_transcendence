@@ -2,6 +2,7 @@
 const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const db = require('../models');
+const jwt = require("jsonwebtoken");
 const { where } = require('sequelize');
 
 require('dotenv').config({
@@ -28,16 +29,20 @@ passport.use(new GoogleStrategy({
             "https://oauth2.googleapis.com/tokeninfo?access_token=" +
             encodeURIComponent(accessToken)
         );
-        console.log(profile);
+        let user;
+        let AuthenticatedUser;
         const tokenInfo = await response.json();
         const findAuthenticatedUser = await oauthUser.findOne({ where: { provider: profile.provider, provider_user_id: profile._json.sub}});
-        if (!findAuthenticatedUser) {
-            const user = await User.create({
+        const findUser = await User.findOne({ where: { email: profile._json.email } });
+        if (!findUser) {
+            user = await User.create({
                 username: profile._json.name,
                 email: profile._json.email,
             }, {
                 fields: ['username', 'email']
             });
+        }
+        if (!findAuthenticatedUser) {
             const scopes = [
                 ...new Set(
                     tokenInfo.scope
@@ -45,8 +50,7 @@ passport.use(new GoogleStrategy({
                     .map(scope => scopeAliases[scope] || scope)
                 ),
             ];
-            console.log(user.id);
-            const AuthenticatedUser = await oauthUser.create({
+            AuthenticatedUser = await oauthUser.create({
                 user_id: user.id,
                 provider: profile.provider,
                 provider_user_id: profile._json.sub,
@@ -54,9 +58,21 @@ passport.use(new GoogleStrategy({
             }, {
                 fields: ['user_id', 'provider', 'provider_user_id', 'granted_scopes']
             })
-            return done(null, AuthenticatedUser);
-        };
-        done(null, findAuthenticatedUser);
+        }
+        const token = jwt.sign(
+            (user) ? { id: user.id } : { id: findUser.id },
+            process.env.JWT_SECRET_KEY,
+            {
+                expiresIn: process.env.JWT_EXPIRATION_TIME,
+            }
+        );
+        console.log(`token: ${token}`);
+        const payload = {
+            user: user,
+            AuthenticatedUser: AuthenticatedUser,
+            token: token
+        }
+        done(null, payload);
 
     } catch (err) {
         console.log(err);

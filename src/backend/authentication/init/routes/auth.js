@@ -1,11 +1,10 @@
 const { Router } = require("express");
-const { body, validationResult } = require('express-validator');
+const { validationResult } = require('express-validator');
 const { login, register, dashboard } = require("../controllers/auth");
 const authenticateJWT = require("../authenticateJWT");
 const { validateRegister, validateLogin } = require('../utils/validations');
 const passport = require('passport');
 const router = Router();
-const { account } = require('../strategies/google-auth');
 
 const validateResult = (req, res, next) => {
   const errors = validationResult(req);
@@ -31,11 +30,22 @@ router.get('/google', passport.authenticate("google", {
   prompt: "consent",
 }));
 
-router.get('/google/redirect', passport.authenticate("google", {
-    session: false
-  }),
-  (req, res) => {
-    res.redirect("http://localhost:5400/register");
+router.get('/google/redirect', (req, res, next) => {
+  passport.authenticate("google", { session: false}, (err, payload) => {
+    if (err) next(err);
+    if (!payload) return res.sendStatus(500);
+    const coreUser = payload.user;
+    const token = payload.token;
+
+    req.customAuthPayload = {
+      user: coreUser,
+      token: token
+    }
+    res.cookie('token', token, { httpOnly: true, secure: false });
+    next(); 
+  })(req, res, next);
+}, (req, res) => {
+  return res.redirect("http://localhost:5400/dashboard");
 });
 
 router.get('/dashboard',

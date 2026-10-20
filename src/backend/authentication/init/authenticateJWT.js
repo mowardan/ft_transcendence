@@ -6,7 +6,7 @@ const authenticateJWT = (req, res, next) => {
             return res.status(500).json({ message: 'Internal server error' });
         }
         if (!user)
-            {
+        {
             if (info?.name === 'TokenExpiredError')
             {
                 return res.status(401).json({
@@ -16,10 +16,12 @@ const authenticateJWT = (req, res, next) => {
 
             if (info?.message === 'No auth token')
             {
+                console.log("no token provided");
                 return res.status(401).json({
                     message: 'No token provided'
                 });
             }
+            console.log("Invalid token");
             return res.status(401).json({
                 message: 'Invalid token'
             });

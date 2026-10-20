@@ -2,6 +2,8 @@ const { validationResult } = require("express-validator");
 const jwt = require("jsonwebtoken");
 const db = require('../models');
 const bcrypt = require("bcryptjs");
+const { jwtDecode } = require('jwt-decode');
+const { where } = require("sequelize");
 
 require("dotenv").config({
     quiet: true,
@@ -115,7 +117,15 @@ exports.login = async (req, res) => {
 }
 
 exports.dashboard = async (req, res) => {
+    const token = req.cookies.token;
+    const payload = jwtDecode(token);
+    const findUser = await User.findOne({ where: { id: payload.id } });
+    const necessaryUserInfo = {
+        username: findUser.username,
+        email: findUser.email
+    }
     return res.status(200).json({
         msg: "this is the Dashboard Page.",
+        user: necessaryUserInfo
     });
 }

@@ -83,9 +83,10 @@ function Login() {
   }
 
   function handleGoogleLogin() {
+    window.location.href =
+      "http://localhost:5400/api/auth/google"
     // Connect this button to the agreed Google OAuth flow.
     // Do not claim authentication succeeded before OAuth completes.
-    setError(t("auth.googleNotConnected"));
   }
 
   return (

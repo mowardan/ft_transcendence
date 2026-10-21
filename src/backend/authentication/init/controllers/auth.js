@@ -4,6 +4,7 @@ const db = require('../models');
 const bcrypt = require("bcryptjs");
 const { jwtDecode } = require('jwt-decode');
 const { where } = require("sequelize");
+const { use } = require("passport");
 
 require("dotenv").config({
     quiet: true,
@@ -29,6 +30,7 @@ exports.register = async (req, res) => {
         const existingUsername = await User.findOne({ where: { username: fullName } });
         if (existingUsername)
         {
+            console.log(existingUsername);
             return res.status(409).json({
                 status: 'error',
                 msg: 'Username already exists.'
@@ -36,7 +38,7 @@ exports.register = async (req, res) => {
         }
         const existingEmail = await User.findOne({ where: { email } });
         if (existingEmail)
-            {
+        {
 			return res.status(409).json({
                 status: 'error',
                 msg: 'this email has already been used.',
@@ -103,7 +105,8 @@ exports.login = async (req, res) => {
             user: {
                 id: user.id,
                 user: user.username,
-                email
+                email,
+                token
             }
         });
     }
@@ -118,14 +121,26 @@ exports.login = async (req, res) => {
 
 exports.dashboard = async (req, res) => {
     const token = req.cookies.token;
-    const payload = jwtDecode(token);
-    const findUser = await User.findOne({ where: { id: payload.id } });
-    const necessaryUserInfo = {
-        username: findUser.username,
-        email: findUser.email
+    let necessaryUserInfo;
+    if (token) {
+        const payload = jwtDecode(token);
+        const findUser = await User.findOne({ where: { id: payload.id } });
+        necessaryUserInfo = {
+            username: findUser.username,
+            email: findUser.email
+        }
     }
     return res.status(200).json({
         msg: "this is the Dashboard Page.",
         user: necessaryUserInfo
     });
+}
+
+exports.profile = async (req, res) => {
+    const { username, email } = req.body;
+
+    console.log(`username: ${username}, email: ${email}`);
+    return res.status(200).json({
+        msg: "this is the profile page."
+    })
 }

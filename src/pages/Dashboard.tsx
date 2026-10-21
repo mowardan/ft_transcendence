@@ -35,8 +35,8 @@ function Dashboard() {
         });
 
         if (res.status === 401) {
-          navigate("/dashboard");
-          return;
+          navigate("/login");
+          return ;
         }
 
         if (!res.ok) {
@@ -44,7 +44,6 @@ function Dashboard() {
         }
 
         const data = await res.json();
-        console.log(data);
         const name =
           (typeof data.user === "string" ? data.user : null) ||
           data.user?.user ||

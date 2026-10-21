@@ -1,6 +1,11 @@
 const { Router } = require("express");
 const { validationResult } = require('express-validator');
-const { login, register, dashboard } = require("../controllers/auth");
+const {
+  login,
+  register,
+  dashboard,
+  profile
+} = require("../controllers/auth");
 const authenticateJWT = require("../authenticateJWT");
 const { validateRegister, validateLogin } = require('../utils/validations');
 const passport = require('passport');
@@ -32,7 +37,7 @@ router.get('/google', passport.authenticate("google", {
 
 router.get('/google/redirect', (req, res, next) => {
   passport.authenticate("google", { session: false}, (err, payload) => {
-    if (err) next(err);
+    if (err) return next(err);
     if (!payload) return res.sendStatus(500);
     const coreUser = payload.user;
     const token = payload.token;
@@ -42,7 +47,7 @@ router.get('/google/redirect', (req, res, next) => {
       token: token
     }
     res.cookie('token', token, { httpOnly: true, secure: false });
-    next(); 
+    next();
   })(req, res, next);
 }, (req, res) => {
   return res.redirect("http://localhost:5400/dashboard");
@@ -51,5 +56,7 @@ router.get('/google/redirect', (req, res, next) => {
 router.get('/dashboard',
   authenticateJWT,
   dashboard);
+
+router.get('/me', authenticateJWT, profile);
 
 module.exports = router;

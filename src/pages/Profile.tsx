@@ -12,7 +12,7 @@ import {
 import Input from "../components/Input";
 import Button from "../components/Button";
 import ErrorMessage from "../components/ErrorMessage";
-import { updateProfile, getProfile } from "../services/userService";
+import { updateProfile } from "../services/userService";
 
 const AVATAR_OPTIONS = [
   "https://api.dicebear.com/10.x/croodles/svg?seed=ra2m7n3e",
@@ -61,24 +61,45 @@ function Profile() {
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("auth_token") || "";
+    const token =
+      localStorage.getItem("token") ||
+      localStorage.getItem("auth_token") ||
+      "";
     if (!token) return;
 
-    getProfile(token)
-      .then((profile) => {
-        if (profile) {
-          if (profile.fullName) {
-            setFullName(profile.fullName);
-            localStorage.setItem("user_name", profile.fullName);
-          }
-          if (profile.email) {
-            setEmail(profile.email);
-            localStorage.setItem("user_email", profile.email);
-          }
+    fetch("/api/auth/me", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to fetch profile: ${res.status}`);
+        }
+        return res.json();
+      })
+      .then((data) => {
+        const user = data.user || data;
+        const name =
+          user.fullName ||
+          user.name ||
+          user.username ||
+          (typeof user === "string" ? user : null);
+        const userEmail = user.email;
+
+        if (name) {
+          setFullName(name);
+          localStorage.setItem("user_name", name);
+        }
+        if (userEmail) {
+          setEmail(userEmail);
+          localStorage.setItem("user_email", userEmail);
         }
       })
-      .catch(() => {
-        // Fallback to local storage values if getProfile fails
+      .catch((err) => {
+        console.error("Error fetching from /api/auth/me:", err);
       });
   }, []);
 
@@ -102,7 +123,10 @@ function Profile() {
     setIsSaving(true);
 
     try {
-      const token = localStorage.getItem("auth_token") || "";
+      const token =
+        localStorage.getItem("token") ||
+        localStorage.getItem("auth_token") ||
+        "";
 
       await updateProfile(token, {
         fullName,

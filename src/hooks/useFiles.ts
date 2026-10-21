@@ -1,8 +1,16 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import type { FileCategory, SortField, SortDirection, ViewMode, StoredFile } from '../types/files';
 
 function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+let globalFiles: StoredFile[] = [];
+const subscribers = new Set<(files: StoredFile[]) => void>();
+
+function setGlobalFiles(updater: (prev: StoredFile[]) => StoredFile[]) {
+  globalFiles = updater(globalFiles);
+  subscribers.forEach((sub) => sub(globalFiles));
 }
 
 function getFileCategory(file: File): FileCategory {
@@ -25,7 +33,7 @@ function getFileCategory(file: File): FileCategory {
 }
 
 export function useFiles() {
-  const [files, setFiles] = useState<StoredFile[]>([]);
+  const [files, setFiles] = useState<StoredFile[]>(globalFiles);
   const [searchQuery, setSearchQuery] = useState('');
   const [category, setCategory] = useState<FileCategory>('all');
   const [sortField, setSortField] = useState<SortField>('date');
@@ -34,6 +42,13 @@ export function useFiles() {
   const [isLoading] = useState(false);
   const [error] = useState<string | null>(null);
 
+  useEffect(() => {
+    subscribers.add(setFiles);
+    return () => {
+      subscribers.delete(setFiles);
+    };
+  }, []);
+
   const addFile = useCallback((file: File): StoredFile => {
     const storedFile: StoredFile = {
       id: generateId(),
@@ -41,12 +56,12 @@ export function useFiles() {
       uploadedAt: new Date(),
       owner: localStorage.getItem('user_name') || 'Me',
     };
-    setFiles((prev) => [storedFile, ...prev]);
+    setGlobalFiles((prev) => [storedFile, ...prev]);
     return storedFile;
   }, []);
 
   const removeFile = useCallback((id: string) => {
-    setFiles((prev) => prev.filter((f) => f.id !== id));
+    setGlobalFiles((prev) => prev.filter((f) => f.id !== id));
   }, []);
 
   const toggleSortDirection = useCallback(() => {

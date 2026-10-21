@@ -1,10 +1,5 @@
 FROM node:latest
 
-RUN apt-get update && \
-	apt install -y \
-	npm && \
-	rm -rf /var/lib/apt/lists/*
-
 COPY ./backend /app
 
 WORKDIR /app/authentication/init

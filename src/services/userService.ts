@@ -6,7 +6,7 @@ import type {
 } from "../types/user";
 
 export function getProfile(token: string) {
-  return apiRequest<UserProfile>("/api/users/me", {
+  return apiRequest<UserProfile>("/api/auth/me", {
     method: "GET",
     token,
   });

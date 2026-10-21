@@ -153,13 +153,26 @@ const en = {
     },
 
     shared: {
-      title: "Shared With Me",
-      shareNew: "Share a new file",
+      title: "Shared Files",
+      subtitle: "View and manage files shared with you or shared with others.",
+      shareNew: "Share File",
       activeShared: "Active Shared File",
+      sharedWithMe: "Shared with me",
+      sharedByMe: "Shared by me",
+      emptyWithMeTitle: "No files shared with you",
+      emptyWithMeDesc: "Files shared with you by other collaborators will appear here.",
+      emptyByMeTitle: "No files shared by you",
+      emptyByMeDesc: "Files you share with others will appear here.",
       noFiles: "No shared files yet. Upload a file to test sharing.",
       removeTitle: "Remove shared file",
       removeMessage: "Are you sure you want to remove {{name}} from shared files?",
       removeMessageGeneric: "Are you sure you want to remove this file from shared files?",
+      noUploadedFiles: "No uploaded files yet",
+      noUploadedFilesDesc: "You have not uploaded any files yet. Upload a file to select and share it.",
+      selectFileToShare: "Select a file to share",
+      recipient: "Recipient",
+      recipientPlaceholder: "Enter email or username",
+      backendSharePending: "The backend sharing API endpoint is not yet implemented on the server. The request payload is prepared and will be sent once the endpoint is ready.",
     },
 
     profile: {

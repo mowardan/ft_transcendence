@@ -28,8 +28,8 @@ function Login() {
       const data = await res.json();
       if (res.status === 200) {
         // Success
-        if (data.token) {
-          localStorage.setItem("auth_token", data.token);
+        if (data.user.token) {
+          localStorage.setItem("auth_token", data.user.token);
         }
         localStorage.setItem("is_authenticated", "true");
         const name =

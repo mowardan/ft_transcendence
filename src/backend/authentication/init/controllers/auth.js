@@ -1,8 +1,8 @@
 const { validationResult } = require("express-validator");
 const jwt = require("jsonwebtoken");
 const db = require('../models');
-const bcrypt = require("bcryptjs");
 const { jwtDecode } = require('jwt-decode');
+const bcrypt = require("bcryptjs");
 const { where } = require("sequelize");
 const { use } = require("passport");
 
@@ -92,6 +92,7 @@ exports.login = async (req, res) => {
                     errors: [{ msg: "Invalid credentials" }]
                 });
         }
+        
         const token = jwt.sign(
             { id: user.id },
             process.env.JWT_SECRET_KEY,
@@ -99,11 +100,12 @@ exports.login = async (req, res) => {
                 expiresIn: process.env.JWT_EXPIRATION_TIME,
             }
         );
+        // res.cookie('token', token, { httpOnly: true, secure: false });
+        console.log(`token generated: ${token}`);
         return res.status(200).json({
             status: 'Success',
             msg: 'Logged in successfully',
             user: {
-                id: user.id,
                 user: user.username,
                 email,
                 token

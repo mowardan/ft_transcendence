@@ -11,10 +11,7 @@ services:
   pg:
     image: postgres:latest
     container_name: pg
-    environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: "1234"
-      POSTGRES_DB: secure_file_sharing_platform
+    env_file: ./src/backend/authentication/init/.env
     networks:
       - secure_network
     ports:

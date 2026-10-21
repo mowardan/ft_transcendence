@@ -16,7 +16,7 @@ require('./config/passport');
 require('./strategies/google-auth');
 
 app.use(cors({
-  origin: "http://localhost:5400",
+  origin: "http://localhost:5173",
   credentials: true
 }));
 

@@ -39,14 +39,9 @@ router.get('/google/redirect', (req, res, next) => {
   passport.authenticate("google", { session: false}, (err, payload) => {
     if (err) return next(err);
     if (!payload) return res.sendStatus(500);
-    const coreUser = payload.user;
     const token = payload.token;
 
-    req.customAuthPayload = {
-      user: coreUser,
-      token: token
-    }
-    res.cookie('token', token, { httpOnly: true, secure: false });
+    res.cookie('token', token, { httpOnly: true, secure: false, sameSite: 'lax' });
     next();
   })(req, res, next);
 }, (req, res) => {

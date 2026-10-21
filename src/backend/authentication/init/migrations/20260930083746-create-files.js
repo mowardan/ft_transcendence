@@ -24,7 +24,7 @@ module.exports = {
 				key: 'id',
 			},
 		},
-		filename: {
+		filename: {	
 			allowNull: false,
 			type: DataTypes.STRING,
 		},

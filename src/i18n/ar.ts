@@ -75,6 +75,13 @@ const ar = {
       sendingResetLink: "جارٍ الإرسال...",
       resetEmailSent: "إذا كان هناك حساب مسجل بهذا البريد، فقد تم إرسال تعليمات إعادة تعيين كلمة المرور.",
       backToLogin: "العودة إلى تسجيل الدخول",
+      resetPasswordTitle: "تعيين كلمة مرور جديدة",
+      resetPasswordDescription: "أدخل كلمة المرور الجديدة أدناه.",
+      newPassword: "كلمة المرور الجديدة",
+      resetPasswordButton: "إعادة تعيين كلمة المرور",
+      resettingPassword: "جارٍ إعادة التعيين...",
+      resetPasswordSuccess: "تمت إعادة تعيين كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول.",
+      invalidResetLink: "رابط إعادة التعيين غير صالح أو منتهي الصلاحية. يرجى طلب رابط جديد.",
     },
 
 

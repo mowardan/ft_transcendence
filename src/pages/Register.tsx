@@ -12,7 +12,7 @@ function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     if (!fullName.trim() || !email.trim() || !password || !confirmPassword) {
@@ -30,7 +30,7 @@ function Register() {
       return;
     }
 
-    const getResponse = async () => {
+    try {
       const response = await fetch("/api/auth/register", {
         method: 'POST',
         headers: {
@@ -42,16 +42,34 @@ function Register() {
           password
         })
       });
-      if (response.status == 201) {
+
+      const data = await response.json().catch(() => ({}));
+
+      if (response.status === 201) {
         navigate("/login");
         return;
       }
-      if (response.status === 409) {
-        setError("auth.userAlreadyExists");
+
+      if (response.status === 400) {
+        const firstError = data.errors?.[0]?.msg ?? data.msg ?? t("auth.fillAllFields");
+        setError(firstError);
         return;
       }
-    };
-    getResponse();
+
+      if (response.status === 409) {
+        setError(t("auth.userAlreadyExists"));
+        return;
+      }
+
+      if (response.status === 500) {
+        setError(t("auth.serverError"));
+        return;
+      }
+
+      setError(data.msg ?? t("auth.serverError"));
+    } catch {
+      setError(t("auth.serverError"));
+    }
 
     // Connect to the agreed authentication service here.
     // Do not simulate a successful registration.

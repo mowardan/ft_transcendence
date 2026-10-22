@@ -67,6 +67,7 @@ const en = {
       confirmPassword: "Confirm password",
       passwordTooShort: "Password must be at least 8 characters long.",
       passwordMismatch: "Passwords do not match.",
+      userAlreadyExists: "An account with this email or username already exists.",
       registerWithGoogle: "Register with Google",
       haveAccount: "Already have an account?",
       forgotPasswordTitle: "Reset your password",

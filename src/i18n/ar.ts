@@ -67,6 +67,7 @@ const ar = {
       confirmPassword: "تأكيد كلمة المرور",
       passwordTooShort: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
       passwordMismatch: "كلمتا المرور غير متطابقتين.",
+      userAlreadyExists: "يوجد حساب بهذا البريد الإلكتروني أو اسم المستخدم بالفعل.",
       registerWithGoogle: "التسجيل باستخدام Google",
       haveAccount: "لديك حساب بالفعل؟",
       forgotPasswordTitle: "إعادة تعيين كلمة المرور",

@@ -7,7 +7,6 @@ const jwt = require('jsonwebtoken');
 const sendMail = async (req, res) => {
     try {
         const { email } = req.body;
-        console.log(email);
 
         const findUser = await User.findOne({
             where: { email }
@@ -18,36 +17,61 @@ const sendMail = async (req, res) => {
                 msg: "User with this email was not found.",
             });
         }
-
         const transport = nodEmailer.createTransport({
             service: 'gmail',
             auth: {
-                type: "OAuth2",
-                user: "houssamounejar@gmail.com",
-                clientId: process.env.GOOGLE_CLIENT_ID,
-                clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-                refreshToken: process.env.GOOGLE_REFRESH_TOKEN,
-                accessToken: process.env.GOOGLE_ACCESS_TOKEN,
+                user: process.env.GMAIL_USER,
+                pass: process.env.GMAIL_APP_PASSWORD
             },
         });
 
-        transport.verify((error, success) => {
-            if (error) {
-                console.error("Connection failed: ", error);
-            } else {
-                console.log("Transporter is authenticated and ready to go!");
-            }
+        transport.verify((error) => {
+            (error) ? console.error("Connection failed: ", error) : console.log("Transporter is authenticated and ready to go!");
         });
-        
-        
+        const dynamicSecret = process.env.JWT_SECRET + findUser.password
+
+        const token = jwt.sign(
+            { id: findUser.id },
+            dynamicSecret,
+            {
+                expiresIn: '15m',
+            }
+        );
+
+        const resetLinkUrl = new URL('http://localhost:5400/reset-password');
+        resetLinkUrl.searchParams.append('token', token);
+        resetLinkUrl.searchParams.append('id', findUser.id);
+
+        const resetLink = resetLinkUrl.toString();
         const mailOptions = {
-            from: `<Secure_file_sharing@outlook.com>`,
+            from: process.env.GMAIL_USER,
             to: `${email}`,
-            subject: `Request to reset password from Secure_file_sharing@outlook.com`,
+            subject: `Reset Your Password - Secure File Sharing`,
             html: `
-            <p><strong>Email:</strong> ${email}</p>
-            <p><strong>Submitted from:</strong> <a href="http://localhost:5400/"></p>
-            `,
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
+                <h2 style="color: #333333; border-bottom: 2px solid #0056b3; padding-bottom: 10px;">Password Reset Request</h2>
+                
+                <p style="color: #555555; font-size: 16px; line-height: 1.5;">
+                    We received a request to reset the password associated with your account (<strong>${email}</strong>).
+                </p>
+                
+                <p style="color: #555555; font-size: 16px; line-height: 1.5;">
+                    Click the button below to choose a new password. This link is only valid for <strong>15 minutes</strong>.
+                </p>
+                
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="${resetLink}" style="background-color: #0056b3; color: white; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">
+                        Reset Password
+                    </a>
+                </div>
+                
+                <hr style="border: 0; border-top: 1px solid #e0e0e0; margin: 30px 0;">
+                
+                <p style="color: #999999; font-size: 12px; line-height: 1.5;">
+                    <strong>Security Notice:</strong> If you did not request this change, please ignore this email. Your password will remain secure and unchanged. Do not forward this link to anyone.
+                </p>
+            </div>
+            `
         };
         
         const result = await transport.sendMail(mailOptions);
@@ -55,8 +79,10 @@ const sendMail = async (req, res) => {
             msg: "Email send successfully!",
             status: 200,
             headers: { "Content-Type" : "application/json" },
+            token
         });
     } catch (error) {
+        console.log(error);
         return res.json({
             msg: "Email failed to send.",
             status: 500,

@@ -5,6 +5,6 @@ const router = Router();
 
 router.post('/forget-password', sendMail);
 
-router.post('/reset-password');
+router.patch('/reset-password');
 
 module.exports = router;

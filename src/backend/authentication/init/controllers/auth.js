@@ -140,7 +140,8 @@ exports.profile = async (req, res) => {
         }
         necessaryUserInfo = {
             username: findUser.username,
-            email: findUser.email
+            email: findUser.email,
+            photo: payload.photo,
         }
     }
     return res.status(200).json({

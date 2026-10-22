@@ -1,14 +1,21 @@
 const passport = require('passport');
 const { ExtractJwt, Strategy: JwtStrategy,  } = require('passport-jwt');
-const GoogleStrategy = require('passport-google-oauth2').Strategy;
 const { User } = require('../models');
+const { cookie } = require('express-validator');
 
 require('dotenv').config({
 	quiet: true
 });
 
+const cookieExtractor = (req) => {
+	return req?.cookies?.token || null;
+};
+
 let options = {
-	jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+	jwtFromRequest: ExtractJwt.fromExtractors([
+		cookieExtractor,
+		ExtractJwt.fromAuthHeaderAsBearerToken()
+	]),
 	secretOrKey: process.env.JWT_SECRET_KEY,
 };
 

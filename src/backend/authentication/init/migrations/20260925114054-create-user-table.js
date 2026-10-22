@@ -15,7 +15,6 @@ module.exports = {
             username: {
                 type: DataTypes.STRING,
                 allowNull: false,
-                unique: true,
             },
             email: {
                 type: DataTypes.STRING,
@@ -24,7 +23,8 @@ module.exports = {
             },
             password: {
                 type: DataTypes.STRING,
-                allowNull: false,
+                allowNull: true,
+                defaultValue: 'null',
             },
             createdAt: {
                 allowNull: false,

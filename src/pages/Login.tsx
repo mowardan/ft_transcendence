@@ -28,8 +28,8 @@ function Login() {
       const data = await res.json();
       if (res.status === 200) {
         // Success
-        if (data.token) {
-          localStorage.setItem("auth_token", data.token);
+        if (data.user.token) {
+          localStorage.setItem("auth_token", data.user.token);
         }
         localStorage.setItem("is_authenticated", "true");
         const name =
@@ -83,9 +83,10 @@ function Login() {
   }
 
   function handleGoogleLogin() {
+    window.location.href =
+      "http://localhost:5400/api/auth/google"
     // Connect this button to the agreed Google OAuth flow.
     // Do not claim authentication succeeded before OAuth completes.
-    setError(t("auth.googleNotConnected"));
   }
 
   return (

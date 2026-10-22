@@ -6,25 +6,29 @@ const bodyParser = require('body-parser');
 
 const migrate = require('./utils/umzug');
 const authRoutes = require('./routes/auth');
+const apiRoutes = require('./routes/apis');
 const passport = require('passport');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 
 const app = express();
 
 require('./config/passport');
-
+require('./strategies/google-auth');
 
 app.use(cors({
-  origin: "http://frontend:5173"
+  origin: "http://localhost:5173",
+  credentials: true
 }));
 
-
+app.use(cookieParser());
 app.use(express.json());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
 app.use(passport.initialize());
 
 app.use('/api/auth', authRoutes);
+app.use('/api', apiRoutes);
 
 async function startServer() {
 	try

@@ -60,15 +60,8 @@ function Register() {
 
   function handleGoogleRegister() {
     // Connect to the agreed Google OAuth flow when available.
-    const googleSignIn = async () => {
-      fetch("/api/auth/login/google-sign-in", {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-      });
-    };
-    googleSignIn();
+    window.location.href = 
+      "http://localhost:5400/api/auth/google";
     // setError(t("auth.googleNotConnected"));
   }
 

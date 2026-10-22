@@ -24,7 +24,7 @@ module.exports = {
 				key: 'id',
 			},
 		},
-		filename: {
+		filename: {	
 			allowNull: false,
 			type: DataTypes.STRING,
 		},
@@ -35,10 +35,6 @@ module.exports = {
 		size: {
 			allowNull: false,
 			type: DataTypes.INTEGER,
-		},
-		createdAT: {
-			allowNull: false,
-			type: DataTypes.DATE,
 		},
     })
   },

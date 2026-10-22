@@ -1,8 +1,10 @@
 const { validationResult } = require("express-validator");
 const jwt = require("jsonwebtoken");
 const db = require('../models');
+const { jwtDecode } = require('jwt-decode');
 const bcrypt = require("bcryptjs");
-const { isErrored } = require("node:stream");
+const { where } = require("sequelize");
+const { use } = require("passport");
 
 require("dotenv").config({
     quiet: true,
@@ -25,20 +27,21 @@ exports.register = async (req, res) => {
 	try {
 		const { fullName, email, password } = req.body;
 
-        const existingEmail = await User.findOne({ where: { email } });
-        if (existingEmail)
-            {
-			return res.status(409).json({
-                status: 'error',
-                msg: 'User with this email already exists',
-            });
-        }
         const existingUsername = await User.findOne({ where: { username: fullName } });
         if (existingUsername)
         {
+            console.log(existingUsername);
             return res.status(409).json({
                 status: 'error',
-                msg: 'this username has already been used.'
+                msg: 'Username already exists.'
+            });
+        }
+        const existingEmail = await User.findOne({ where: { email } });
+        if (existingEmail)
+        {
+			return res.status(409).json({
+                status: 'error',
+                msg: 'this email has already been used.',
             });
         }
         const hashedPassword = await bcrypt.hash(password, 12);
@@ -89,6 +92,7 @@ exports.login = async (req, res) => {
                     errors: [{ msg: "Invalid credentials" }]
                 });
         }
+        
         const token = jwt.sign(
             { id: user.id },
             process.env.JWT_SECRET_KEY,
@@ -96,13 +100,14 @@ exports.login = async (req, res) => {
                 expiresIn: process.env.JWT_EXPIRATION_TIME,
             }
         );
+        res.cookie('token', token, { httpOnly: true, secure: false });
         return res.status(200).json({
             status: 'Success',
             msg: 'Logged in successfully',
             user: {
-                id: user.id,
                 user: user.username,
-                email
+                email,
+                token
             }
         });
     }
@@ -121,3 +126,28 @@ exports.dashboard = async (req, res) => {
     });
 }
 
+<<<<<<< HEAD
+=======
+exports.profile = async (req, res) => {
+    const token = req.cookies.token;
+    let necessaryUserInfo;
+    if (token)
+    {
+        const payload = jwtDecode(token);
+        const findUser = await User.findByPk(payload.id);
+        if (!findUser) {
+            return res.json(404).json({
+                msg: "User not found"
+            });
+        }
+        necessaryUserInfo = {
+            username: findUser.username,
+            email: findUser.email
+        }
+    }
+    return res.status(200).json({
+        msg: "this is the profile page.",
+        user: necessaryUserInfo,
+    })
+}
+>>>>>>> origin/feature/authentication

@@ -1,11 +1,12 @@
 const request = require("supertest");
+const passport = require("passport");
 const jwt = require("jsonwebtoken");
 const app = require("../app");
 const { User } = require("../models");
 const db = require('../models');
 
 const { runMigrations } = require('../utils/umzug');
-const { access } = require("fs");
+const { use } = require("passport");
 
 const loginPath = "/api/auth/login";
 const protectedPath = "/api/auth/dashboard";
@@ -19,11 +20,11 @@ beforeAll(async () => {
     if (!secret) {
         throw new Error("JWT_SECRET_KEY must be configured for tests");
     }
-    const name = process.env.TEST_USERNAME;
+    const username = process.env.TEST_USERNAME;
     const email = process.env.TEST_EMAIL;
     const password = process.env.TEST_PASSWORD;
     
-    if (!name || !password) {
+    if (!username || !password) {
         throw new Error(
             "TEST_NAME and TEST_PASSWORD must be configured locally"
         );
@@ -32,7 +33,7 @@ beforeAll(async () => {
     const registerResponse = await request(app)
         .post("/api/auth/register")
         .send({
-            name,
+            fullName: username,
             email,
             password
         });
@@ -51,9 +52,8 @@ beforeAll(async () => {
             `response=${JSON.stringify(response.body)}`
         );
     }
-
-    validToken = response.body.token;
-
+    validToken = response.body.user.token;
+    console.log(response);
     if (typeof validToken !== "string") {
         throw new Error("Login response did not contain a JWT in body.token");
     }
@@ -126,17 +126,71 @@ describe("JWT authentication", () => {
 
         expect(response.statusCode).toBe(401);
     });
-    // const token = request.body.authorization;
-    // test("google oauth2 feature", async () => {
-    //     const response = await request(app)
-    //         .post("/api/auth/")
-    //         .send({
-    //             email: process.env.TEST_EMAIL,
-    //             password: process.env.TEST_PASSWORD,
-    //             token
-    //         });
-    //     // console.log(response);
-    // })
+});
+
+describe("Google OAuth", () => {
+    test("redirects to Google's authorization page", async () => {
+        const response = await request(app)
+            .get("/api/auth/google");
+
+        expect(response.statusCode).toBe(302);
+        expect(response.headers.location)
+            .toContain("accounts.google.com");
+    });
+});
+
+
+describe("Google OAuth callback", () => {
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+
+    test("sets the JWT cookie and redirects after success", async () => {
+        const fakePayload = {
+            user: {
+                id: 42,
+                username: "test-user",
+                email: "test@example.com"
+            },
+            token: "test.jwt.token"
+        };
+
+        const originalAuthenticate =
+            passport.authenticate.bind(passport);
+
+        jest.spyOn(passport, "authenticate")
+            .mockImplementation((strategy, options, callback) => {
+                if (strategy === "google" &&
+                    typeof callback === "function") {
+                    return (req, res, next) => {
+                        callback(null, fakePayload);
+                    };
+                }
+
+                return originalAuthenticate(
+                    strategy,
+                    options,
+                    callback
+                );
+            });
+
+        const response = await request(app)
+            .get("/api/auth/google/redirect");
+
+        expect(response.statusCode).toBe(302);
+        expect(response.headers.location)
+            .toBe("http://localhost:5400/dashboard");
+
+        const cookies = response.headers["set-cookie"] || [];
+
+        expect(cookies.some(
+            cookie => cookie.startsWith("token=")
+        )).toBe(true);
+
+        expect(cookies.some(
+            cookie => /httponly/i.test(cookie)
+        )).toBe(true);
+    });
 });
 
 afterAll(async () => {

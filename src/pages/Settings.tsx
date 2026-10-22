@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import Card from "../components/Card";
+import { Shield, Key, Bell, CheckCircle2, AlertCircle } from "lucide-react";
+
+import Input from "../components/Input";
 import Button from "../components/Button";
+import { changePassword } from "../services/userService";
 
 function Settings() {
   const { t } = useTranslation();
@@ -16,54 +19,160 @@ function Settings() {
     return saved !== null ? saved === "true" : false;
   });
 
-  const [saved, setSaved] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSuccess, setPasswordSuccess] = useState("");
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
-  function handleSave(e: React.FormEvent) {
+  function handleToggle2FA(e: React.ChangeEvent<HTMLInputElement>) {
+    const checked = e.target.checked;
+    setTwoFactor(checked);
+    localStorage.setItem("settings_2fa", String(checked));
+  }
+
+  function handleToggleNotifications(e: React.ChangeEvent<HTMLInputElement>) {
+    const checked = e.target.checked;
+    setNotifications(checked);
+    localStorage.setItem("settings_notifications", String(checked));
+  }
+
+  async function handlePasswordChange(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    localStorage.setItem("settings_notifications", String(notifications));
-    localStorage.setItem("settings_2fa", String(twoFactor));
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    setPasswordError("");
+    setPasswordSuccess("");
+
+    if (!currentPassword) {
+      setPasswordError(t("profile.currentPassword") + " is required");
+      return;
+    }
+    if (newPassword.length < 8) {
+      setPasswordError(t("profile.passwordTooShort"));
+      return;
+    }
+
+    setIsChangingPassword(true);
+    try {
+      const token = localStorage.getItem("auth_token") || "";
+      await changePassword(token, {
+        currentPassword,
+        newPassword,
+      });
+      setCurrentPassword("");
+      setNewPassword("");
+      setPasswordSuccess(t("profile.passwordChanged"));
+    } catch (err) {
+      setPasswordError(
+        err instanceof Error ? err.message : t("profile.passwordChangeError")
+      );
+    } finally {
+      setIsChangingPassword(false);
+    }
   }
 
   return (
-    <>
-      <h1>{t("settings.title")}</h1>
+    <div className="settings-page animate-fade-in">
+      <div className="page-header-row">
+        <h1 className="page-title">{t("settings.title")}</h1>
+        <p className="page-subtitle">
+          {t("settings.description")}
+        </p>
+      </div>
 
-      <Card>
-        <form onSubmit={handleSave}>
-          <div>
-            <label>
-              <input
-                type="checkbox"
-                checked={notifications}
-                onChange={(e) => setNotifications(e.target.checked)}
-              />
-              {" "}{t("settings.notifications")}
-            </label>
-          </div>
+      <div className="settings-grid">
+        <div className="settings-card">
+          <h3 className="settings-section-title">
+            <Shield size={20} className="text-emerald" />
+            <span>{t("settings.security")}</span>
+          </h3>
 
-          <br />
-
-          <div>
-            <label>
+          <div className="settings-row">
+            <div>
+              <p className="setting-label">{t("settings.twoFactor")}</p>
+              <p className="setting-desc">{t("settings.twoFactorDesc")}</p>
+            </div>
+            <label className="toggle-switch">
               <input
                 type="checkbox"
                 checked={twoFactor}
-                onChange={(e) => setTwoFactor(e.target.checked)}
+                onChange={handleToggle2FA}
               />
-              {" "}{t("settings.twoFactor")}
+              <span className="toggle-slider" />
             </label>
           </div>
 
-          <br />
+          <div className="settings-divider" />
 
-          {saved && <p role="status">{t("settings.savedMessage")}</p>}
+          <h4 className="sub-heading mb-4">
+            <Key size={18} className="inline mr-2 text-muted" />
+            <span>Change Password</span>
+          </h4>
 
-          <Button type="submit">{t("settings.saveSettings")}</Button>
-        </form>
-      </Card>
-    </>
+          {passwordSuccess && (
+            <div className="feedback-alert success animate-fade-in">
+              <CheckCircle2 size={18} />
+              <span>{passwordSuccess}</span>
+            </div>
+          )}
+
+          {passwordError && (
+            <div className="feedback-alert error animate-fade-in">
+              <AlertCircle size={18} />
+              <span>{passwordError}</span>
+            </div>
+          )}
+
+          <form onSubmit={handlePasswordChange} className="password-form-grid">
+            <Input
+              label="Current Password"
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="••••••••"
+            />
+            <Input
+              label="New Password"
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="••••••••"
+            />
+            <div className="mt-2">
+              <Button
+                type="submit"
+                variant="secondary"
+                size="md"
+                disabled={isChangingPassword}
+              >
+                {isChangingPassword ? t("common.loading") : "Update Password"}
+              </Button>
+            </div>
+          </form>
+        </div>
+
+        <div className="settings-card">
+          <h3 className="settings-section-title">
+            <Bell size={20} className="text-blue" />
+            <span>{t("settings.preferences")}</span>
+          </h3>
+
+          <div className="settings-row">
+            <div>
+              <p className="setting-label">{t("settings.notifications")}</p>
+              <p className="setting-desc">{t("settings.notificationsDesc")}</p>
+            </div>
+            <label className="toggle-switch">
+              <input
+                type="checkbox"
+                checked={notifications}
+                onChange={handleToggleNotifications}
+              />
+              <span className="toggle-slider" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 

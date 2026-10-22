@@ -1,22 +1,15 @@
-const { OAuth2Client } = require("google-auth-library");
 const { Router } = require("express");
-const { body, validationResult } = require('express-validator');
-const { login, register, dashboard } = require("../controllers/auth");
-const authenticateJWT = require("../authenticateJWT");
-const { validateRegister, validateLogin } = require('../utils/validations');
-const passport = require('../config/passport');
-const router = Router();
+const {
+  login,
+  register,
+  dashboard,
+  profile
+} = require("../controllers/auth");
 
-const validateResult = (req, res, next) => {
-  const errors = validationResult(req);
-  
-  if (!errors.isEmpty()) {
-    return res.status(400).json({
-      errors: errors.array()
-    });
-  }
-  next();
-};
+const authenticateJWT = require("../authenticateJWT");
+const { validateRegister, validateLogin, validateResult } = require('../utils/validations');
+const passport = require('passport');
+const router = Router();
 
 
 
@@ -27,10 +20,28 @@ router.post('/login',
 	validateResult,
     login);
 
-// router.get('/login/google-sign-in', passport.authenticate('google'))
+router.get('/google', passport.authenticate("google", {
+  prompt: "consent",
+}));
+
+router.get('/google/redirect', (req, res, next) => {
+  passport.authenticate("google", { session: false}, (err, payload) => {
+    if (err) return next(err);
+    if (!payload) return res.sendStatus(500);
+    const token = payload.token;
+
+    res.cookie('token', token, { httpOnly: true, secure: false, sameSite: 'lax' });
+    next();
+  })(req, res, next);
+}, (req, res) => {
+  return res.redirect("http://localhost:5400/dashboard");
+});
 
 router.get('/dashboard',
   authenticateJWT,
   dashboard);
+
+router.get('/me', authenticateJWT, profile);
+
 
 module.exports = router;

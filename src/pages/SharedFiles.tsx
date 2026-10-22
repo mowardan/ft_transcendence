@@ -1,82 +1,430 @@
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import Card from "../components/Card";
-import FileUpload from "../components/FileUpload";
+import { useState, useCallback } from "react";
+import {
+  Users,
+  Share2,
+  Plus,
+  FolderOpen,
+  Upload,
+  Info,
+  Check,
+  FileText,
+  Image as ImageIcon,
+  Video,
+  File as FileIcon,
+} from "lucide-react";
+
 import FileCard from "../components/FileCard";
+import FileUpload from "../components/FileUpload";
 import Modal from "../components/Modal";
+import { Button } from "../components/Button";
+import { useI18n } from "../i18n";
+import { useFiles } from "../hooks/useFiles";
+import type { StoredFile, SharePermission } from "../types/files";
 import { formatFileSize } from "../utils/fileSize";
 
+type TabType = "with-me" | "by-me";
+
+function getFileIcon(type: string) {
+  if (type.startsWith("image/")) return <ImageIcon size={18} />;
+  if (type.startsWith("video/")) return <Video size={18} />;
+  if (
+    type.startsWith("application/pdf") ||
+    type.startsWith("application/msword") ||
+    type.startsWith("application/vnd.") ||
+    type.startsWith("text/")
+  ) {
+    return <FileText size={18} />;
+  }
+  return <FileIcon size={18} />;
+}
+
+function formatRelativeDate(date: Date): string {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMins < 1) return "Just now";
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return date.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: date.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
+  });
+}
+
 function SharedFiles() {
-  const { t } = useTranslation();
-  const [sharedFile, setSharedFile] = useState<File | null>(null);
+  const { t } = useI18n();
+  const { allFiles, addFile } = useFiles();
+
+  const [activeTab, setActiveTab] = useState<TabType>("with-me");
+  const [sharedWithMe, setSharedWithMe] = useState<StoredFile[]>([]);
+  const [sharedByMe, setSharedByMe] = useState<StoredFile[]>([]);
+
+  // Modals state
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [isUploadingInModal, setIsUploadingInModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [targetFileId, setTargetFileId] = useState<string | null>(null);
 
-  function handleFileSelect(file: File) {
-    setSharedFile(file);
+  // Sharing form state inside modal
+  const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
+  const [recipient, setRecipient] = useState("");
+  const [permission, setPermission] = useState<SharePermission>("view");
+  const [shareNotice, setShareNotice] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
+
+  const currentFiles = activeTab === "with-me" ? sharedWithMe : sharedByMe;
+  const targetFile =
+    sharedWithMe.find((f) => f.id === targetFileId) ??
+    sharedByMe.find((f) => f.id === targetFileId) ??
+    null;
+
+  const deleteFile = useCallback((id: string) => {
+    if (activeTab === "with-me") {
+      setSharedWithMe((prev) => prev.filter((f) => f.id !== id));
+    } else {
+      setSharedByMe((prev) => prev.filter((f) => f.id !== id));
+    }
+  }, [activeTab]);
+
+  function handleDeleteClick(id: string) {
+    setTargetFileId(id);
+    setShowDeleteModal(true);
   }
 
-  function handleDelete() {
-    setSharedFile(null);
+  function handleDeleteConfirm() {
+    if (targetFileId) {
+      deleteFile(targetFileId);
+    }
     setShowDeleteModal(false);
+    setTargetFileId(null);
   }
 
-  function handleDownload() {
-    if (!sharedFile) return;
-    const url = URL.createObjectURL(sharedFile);
+  function handleDownload(file: File) {
+    const url = URL.createObjectURL(file);
     const a = document.createElement("a");
     a.href = url;
-    a.download = sharedFile.name;
+    a.download = file.name;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   }
 
-  function handleShare() {
-    if (!sharedFile) return;
+  function handlePreview(file: File) {
+    const url = URL.createObjectURL(file);
+    window.open(url, "_blank");
+  }
+
+  function handleDirectShare(file: File) {
     if (navigator.share) {
       navigator
         .share({
-          title: sharedFile.name,
-          text: `Shared file: ${sharedFile.name} (${formatFileSize(sharedFile.size)})`,
+          title: file.name,
+          text: `Shared file: ${file.name} (${formatFileSize(file.size)})`,
         })
-        .catch(() => {});
+        .catch(() => { });
     } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(`Shared File: ${sharedFile.name}`);
+      navigator.clipboard.writeText(`Shared File: ${file.name}`);
     }
   }
 
+  function handleOpenShareModal() {
+    setIsUploadingInModal(false);
+    setShareNotice(null);
+    setValidationError(null);
+    setRecipient("");
+    setPermission("view");
+    // Pre-select first uploaded file if available
+    setSelectedFileId(allFiles.length > 0 ? allFiles[0].id : null);
+    setShowShareModal(true);
+  }
+
+  function handleShareSubmit() {
+    setValidationError(null);
+    setShareNotice(null);
+
+    if (!selectedFileId) {
+      setValidationError(t("shared.selectFileToShare", "Select a file to share"));
+      return;
+    }
+
+    if (!recipient.trim()) {
+      setValidationError(t("files.shareEmailRequired", "Please enter recipient address"));
+      return;
+    }
+
+    setShareNotice(
+      t(
+        "shared.backendSharePending",
+        "The backend sharing API endpoint is not yet implemented on the server."
+      )
+    );
+  }
+
+  function handleUploadComplete(file: File) {
+    const newStored = addFile(file);
+    setSelectedFileId(newStored.id);
+    setIsUploadingInModal(false);
+  }
+
   return (
-    <>
-      <h1>{t("shared.title")}</h1>
+    <div className="files-page">
+      {/* Page Header */}
+      <header className="files-page-header">
+        <div className="files-page-header-text">
+          <h1 className="files-page-title">{t("shared.title")}</h1>
+          <p className="files-page-subtitle">{t("shared.subtitle")}</p>
+        </div>
+        <Button
+          variant="primary"
+          size="md"
+          className="files-upload-btn"
+          onClick={handleOpenShareModal}
+        >
+          <Plus size={16} />
+          <span>{t("shared.shareNew")}</span>
+        </Button>
+      </header>
 
-      <Card>
-        <h2>{t("shared.shareNew")}</h2>
-        <FileUpload onFileSelect={handleFileSelect} />
-      </Card>
+      {/* Tabs */}
+      <nav className="shared-tabs" aria-label="Shared files views">
+        <button
+          type="button"
+          className={`shared-tab-btn ${activeTab === "with-me" ? "active" : ""}`}
+          onClick={() => setActiveTab("with-me")}
+        >
+          <Users size={16} />
+          <span>{t("shared.sharedWithMe")}</span>
+          <span className="shared-tab-badge">{sharedWithMe.length}</span>
+        </button>
 
-      <section aria-labelledby="shared-heading">
-        <h2 id="shared-heading">{t("shared.activeShared")}</h2>
-        {sharedFile ? (
-          <FileCard
-            file={sharedFile}
-            onDownload={handleDownload}
-            onShare={handleShare}
-            onDelete={() => setShowDeleteModal(true)}
-          />
-        ) : (
-          <p>{t("shared.noFiles")}</p>
-        )}
-      </section>
+        <button
+          type="button"
+          className={`shared-tab-btn ${activeTab === "by-me" ? "active" : ""}`}
+          onClick={() => setActiveTab("by-me")}
+        >
+          <Share2 size={16} />
+          <span>{t("shared.sharedByMe")}</span>
+          <span className="shared-tab-badge">{sharedByMe.length}</span>
+        </button>
+      </nav>
 
+      {/* Content Area */}
+      {currentFiles.length === 0 ? (
+        <div className="files-empty-state">
+          <div className="files-empty-icon">
+            <FolderOpen size={36} />
+          </div>
+          <h3 className="files-empty-title">
+            {activeTab === "with-me"
+              ? t("shared.emptyWithMeTitle")
+              : t("shared.emptyByMeTitle")}
+          </h3>
+          <p className="files-empty-desc">
+            {activeTab === "with-me"
+              ? t("shared.emptyWithMeDesc")
+              : t("shared.emptyByMeDesc")}
+          </p>
+          {activeTab === "by-me" && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="files-empty-btn"
+              onClick={handleOpenShareModal}
+            >
+              <Plus size={14} />
+              <span>{t("shared.shareNew")}</span>
+            </Button>
+          )}
+        </div>
+      ) : (
+        <div className="files-grid">
+          {currentFiles.map((storedFile) => (
+            <FileCard
+              key={storedFile.id}
+              storedFile={storedFile}
+              onDownload={() => handleDownload(storedFile.file)}
+              onPreview={() => handlePreview(storedFile.file)}
+              onShare={() => handleDirectShare(storedFile.file)}
+              onDelete={() => handleDeleteClick(storedFile.id)}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Share File Modal */}
+      {showShareModal && (
+        <Modal
+          title={isUploadingInModal ? t("files.uploadTitle") : t("shared.shareNew")}
+          onClose={() => {
+            setShowShareModal(false);
+            setIsUploadingInModal(false);
+            setShareNotice(null);
+            setValidationError(null);
+          }}
+        >
+          {isUploadingInModal ? (
+            /* Upload UI inside modal */
+            <div>
+              <FileUpload
+                onUpload={async (file) => {
+                  handleUploadComplete(file);
+                  return { success: true };
+                }}
+              />
+              <div className="modal-actions" style={{ marginTop: "1rem" }}>
+                <button
+                  type="button"
+                  className="modal-btn-cancel"
+                  onClick={() => setIsUploadingInModal(false)}
+                >
+                  {t("common.cancel")}
+                </button>
+              </div>
+            </div>
+          ) : allFiles.length === 0 ? (
+            /* No uploaded files yet state */
+            <div className="share-modal-empty">
+              <FolderOpen size={40} className="share-modal-empty-icon" />
+              <h3 className="share-modal-empty-title">
+                {t("shared.noUploadedFiles")}
+              </h3>
+              <p className="share-modal-empty-desc">
+                {t("shared.noUploadedFilesDesc")}
+              </p>
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => setIsUploadingInModal(true)}
+              >
+                <Upload size={16} />
+                <span>{t("files.uploadFile")}</span>
+              </Button>
+            </div>
+          ) : (
+            /* Real uploaded files list & recipient form */
+            <div className="share-file-picker">
+              <div>
+                <label className="share-file-picker-label">
+                  {t("shared.selectFileToShare")}
+                </label>
+                <div className="share-file-list" role="radiogroup">
+                  {allFiles.map((stored) => {
+                    const isSelected = selectedFileId === stored.id;
+                    return (
+                      <button
+                        key={stored.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        className={`share-file-item ${isSelected ? "selected" : ""}`}
+                        onClick={() => setSelectedFileId(stored.id)}
+                      >
+                        <div className="share-file-item-icon">
+                          {getFileIcon(stored.file.type)}
+                        </div>
+                        <div className="share-file-item-info">
+                          <span className="share-file-item-name" title={stored.file.name}>
+                            {stored.file.name}
+                          </span>
+                          <span className="share-file-item-meta">
+                            {formatFileSize(stored.file.size)} · {formatRelativeDate(stored.uploadedAt)}
+                          </span>
+                        </div>
+                        {isSelected && <Check size={16} className="text-blue" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Recipient and Permission inputs */}
+              <div className="share-form" style={{ marginTop: 0 }}>
+                <div className="share-field">
+                  <label htmlFor="modal-recipient-input">
+                    {t("shared.recipient")}
+                  </label>
+                  <input
+                    id="modal-recipient-input"
+                    type="text"
+                    value={recipient}
+                    onChange={(e) => setRecipient(e.target.value)}
+                    placeholder={t("shared.recipientPlaceholder")}
+                    className="share-input"
+                  />
+                </div>
+
+                <div className="share-field">
+                  <label htmlFor="modal-permission-select">
+                    {t("files.sharePermission")}
+                  </label>
+                  <select
+                    id="modal-permission-select"
+                    value={permission}
+                    onChange={(e) => setPermission(e.target.value as SharePermission)}
+                    className="share-select"
+                  >
+                    <option value="view">{t("files.permissionView")}</option>
+                    <option value="edit">{t("files.permissionEdit")}</option>
+                  </select>
+                </div>
+
+                {validationError && (
+                  <p className="share-error" role="alert">
+                    <span>{validationError}</span>
+                  </p>
+                )}
+
+                {shareNotice && (
+                  <div className="share-backend-notice" role="status">
+                    <Info size={16} style={{ flexShrink: 0, marginTop: "2px" }} />
+                    <span>{shareNotice}</span>
+                  </div>
+                )}
+
+                <div className="modal-actions">
+                  <button
+                    type="button"
+                    className="modal-btn-cancel"
+                    onClick={() => {
+                      setShowShareModal(false);
+                      setShareNotice(null);
+                      setValidationError(null);
+                    }}
+                  >
+                    {t("common.cancel")}
+                  </button>
+                  <Button
+                    variant="primary"
+                    size="md"
+                    onClick={handleShareSubmit}
+                  >
+                    {t("common.share")}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </Modal>
+      )}
+
+      {/* Delete Confirmation Modal */}
       {showDeleteModal && (
         <Modal
           title={t("shared.removeTitle")}
-          onClose={() => setShowDeleteModal(false)}
+          onClose={() => {
+            setShowDeleteModal(false);
+            setTargetFileId(null);
+          }}
         >
           <p className="modal-message">
-            {sharedFile
-              ? t("shared.removeMessage", { name: sharedFile.name })
+            {targetFile
+              ? t("shared.removeMessage", { name: targetFile.file.name })
               : t("shared.removeMessageGeneric")}
           </p>
 
@@ -84,22 +432,24 @@ function SharedFiles() {
             <button
               type="button"
               className="modal-btn-cancel"
-              onClick={() => setShowDeleteModal(false)}
+              onClick={() => {
+                setShowDeleteModal(false);
+                setTargetFileId(null);
+              }}
             >
               {t("common.cancel")}
             </button>
             <button
               type="button"
               className="modal-btn-danger"
-              onClick={handleDelete}
+              onClick={handleDeleteConfirm}
             >
               {t("common.remove")}
             </button>
           </div>
         </Modal>
       )}
-
-    </>
+    </div>
   );
 }
 

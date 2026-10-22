@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
-import { FolderOpen, HardDrive, Users } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  FolderOpen,
+  HardDrive,
+  Users,
+  Share2,
+  ArrowRight,
+} from "lucide-react";
 
 import Card from "../components/Card";
-import Button from "../components/Button";
 import FileUpload from "../components/FileUpload";
 import { formatFileSize } from "../utils/fileSize";
 
@@ -13,15 +18,56 @@ const STORAGE_QUOTA = 5 * 1024 * 1024 * 1024;
 
 function Dashboard() {
   const { t } = useTranslation();
-  const [userName] = useState(() => localStorage.getItem("user_name") || "User");
+  const navigate = useNavigate();
+  const [userName, setUserName] = useState(() => localStorage.getItem("user_name") || "User");
   const [allFiles, setAllFiles] = useState<File[]>([]);
+
+  useEffect(() => {
+    const token = localStorage.getItem("auth_token");
+    const getResponse = async () => {
+      try {
+        const res = await fetch("/api/auth/me", {
+          method: "GET",
+          credentials: 'include',
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+          },
+        });
+
+        if (res.status === 401) {
+          navigate("/login");
+          return ;
+        }
+
+        if (!res.ok) {
+          throw new Error(`Failed to fetch dashboard: ${res.status}`);
+        }
+
+        const data = await res.json();
+        console.log(data);
+        const name =
+          (typeof data.user === "string" ? data.user : null) ||
+          data.user?.user ||
+          data.user?.username ||
+          data.user?.name ||
+          data.username;
+        if (name) {
+          setUserName(name);
+          localStorage.setItem("user_name", name);
+        }
+      } catch (err) {
+        console.error("Error fetching to Dashboard:", err);
+      }
+    };
+    getResponse();
+  }, [navigate]);
 
   const storageUsed = allFiles.reduce((acc, file) => acc + file.size, 0);
   const usedPercentage = Math.min(
     Math.round((storageUsed / STORAGE_QUOTA) * 100),
     100,
   );
-
   async function handleUpload(file: File) {
     setAllFiles((prev) => [file, ...prev]);
     return { success: true };
@@ -81,13 +127,48 @@ function Dashboard() {
         {/* Right Col: Quick Actions + Storage Overview */}
         <div className="dashboard-right-col">
           {/* Quick Actions */}
-          <Card>
-            <h2>{t("dashboard.quickActions")}</h2>
-            <p>{t("dashboard.quickActionsDescription")}</p>
-            <Link to="/files">
-              <Button type="button">{t("dashboard.goToFiles")}</Button>
-            </Link>
-          </Card>
+          <div className="quick-actions-card">
+            <div className="quick-actions-header">
+              <h3 className="quick-actions-title">
+                {t("dashboard.quickActions")}
+              </h3>
+              <p className="quick-actions-desc">
+                {t("dashboard.quickActionsDescription")}
+              </p>
+            </div>
+
+            <div className="quick-actions-list">
+              <Link to="/files" className="quick-action-item">
+                <div className="quick-action-icon-wrap bg-blue-light">
+                  <FolderOpen size={18} className="text-blue" />
+                </div>
+                <div className="quick-action-text">
+                  <span className="quick-action-name">
+                    {t("dashboard.myFiles") || "My Files"}
+                  </span>
+                  <span className="quick-action-sub">
+                    {t("dashboard.manageFilesDesc") || "Browse and manage your uploads"}
+                  </span>
+                </div>
+                <ArrowRight size={16} className="quick-action-arrow" />
+              </Link>
+
+              <Link to="/shared" className="quick-action-item">
+                <div className="quick-action-icon-wrap bg-emerald-light">
+                  <Share2 size={18} className="text-emerald" />
+                </div>
+                <div className="quick-action-text">
+                  <span className="quick-action-name">
+                    {t("dashboard.sharedWithMe") || "Shared With Me"}
+                  </span>
+                  <span className="quick-action-sub">
+                    {t("dashboard.sharedDesc") || "Inspect active team shares"}
+                  </span>
+                </div>
+                <ArrowRight size={16} className="quick-action-arrow" />
+              </Link>
+            </div>
+          </div>
 
           {/* Storage Overview */}
           <div className="storage-overview-card">

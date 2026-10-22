@@ -100,7 +100,7 @@ exports.login = async (req, res) => {
                 expiresIn: process.env.JWT_EXPIRATION_TIME,
             }
         );
-        // res.cookie('token', token, { httpOnly: true, secure: false });
+        res.cookie('token', token, { httpOnly: true, secure: false });
         console.log(`token generated: ${token}`);
         return res.status(200).json({
             status: 'Success',
@@ -122,19 +122,8 @@ exports.login = async (req, res) => {
 }
 
 exports.dashboard = async (req, res) => {
-    const token = req.cookies.token;
-    let necessaryUserInfo;
-    if (token) {
-        const payload = jwtDecode(token);
-        const findUser = await User.findOne({ where: { id: payload.id } });
-        necessaryUserInfo = {
-            username: findUser.username,
-            email: findUser.email
-        }
-    }
     return res.status(200).json({
         msg: "this is the Dashboard Page.",
-        user: necessaryUserInfo
     });
 }
 

@@ -65,14 +65,18 @@ function Profile() {
       localStorage.getItem("token") ||
       localStorage.getItem("auth_token") ||
       "";
-    if (!token) return;
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
 
     fetch("/api/auth/me", {
       method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
+      credentials: "include",
+      headers,
     })
       .then((res) => {
         if (!res.ok) {

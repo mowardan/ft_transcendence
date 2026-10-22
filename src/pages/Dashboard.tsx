@@ -26,35 +26,45 @@ function Dashboard() {
     const token = localStorage.getItem("auth_token");
     const getResponse = async () => {
       try {
+        const headers: Record<string, string> = {
+          "Content-Type": "application/json",
+        };
+        if (token) {
+          headers["Authorization"] = `Bearer ${token}`;
+        }
+
         const res = await fetch("/api/auth/me", {
           method: "GET",
-          credentials: 'include',
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`,
-          },
+          credentials: "include",
+          headers,
         });
 
         if (res.status === 401) {
           navigate("/login");
-          return ;
+          return;
         }
 
         if (!res.ok) {
-          throw new Error(`Failed to fetch dashboard: ${res.status}`);
+          throw new Error(`Failed to fetch user data: ${res.status}`);
         }
 
         const data = await res.json();
-        console.log(data);
+        const user = data.user || data;
         const name =
-          (typeof data.user === "string" ? data.user : null) ||
-          data.user?.user ||
-          data.user?.username ||
-          data.user?.name ||
+          (typeof user === "string" ? user : null) ||
+          user?.fullName ||
+          user?.user ||
+          user?.username ||
+          user?.name ||
           data.username;
+        const email = user?.email;
+
         if (name) {
           setUserName(name);
           localStorage.setItem("user_name", name);
+        }
+        if (email) {
+          localStorage.setItem("user_email", email);
         }
       } catch (err) {
         console.error("Error fetching to Dashboard:", err);

@@ -44,21 +44,33 @@ function Header({ user: propUser }: HeaderProps = {}) {
     // propUser is controlled by the parent — no local fetch needed
     if (propUser !== undefined) return;
 
-    const token = localStorage.getItem("auth_token");
+    const token =
+      localStorage.getItem("token") ||
+      localStorage.getItem("auth_token") ||
+      "";
 
-    // No token: nothing async to do — initial state already returned null
-    if (!token) return;
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
 
     // Fetch fresh profile data from backend
-    fetch("/api/auth/dashboard", {
-      headers: { Authorization: `Bearer ${token}` },
+    fetch("/api/auth/me", {
+      method: "GET",
+      credentials: "include",
+      headers,
     })
       .then((res) => res.json())
       .then((data) => {
+        const user = data.user || data;
         const name =
-          (typeof data.user === "string" ? data.user : null) ||
-          data.user?.user ||
-          data.user?.username ||
+          (typeof user === "string" ? user : null) ||
+          user?.fullName ||
+          user?.user ||
+          user?.username ||
+          user?.name ||
           data.username;
         if (name) {
           localStorage.setItem("user_name", name);

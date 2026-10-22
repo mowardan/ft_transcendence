@@ -1,5 +1,7 @@
 
 const { body } = require('express-validator');
+const { validationResult } = require('express-validator');
+
 
 exports.validateRegister = [
   body('fullName').isLength({ min: 4 }).notEmpty().withMessage('oops: Name is required.').trim().escape(),
@@ -11,3 +13,15 @@ exports.validateLogin = [
   body('email').isEmail().notEmpty().withMessage('Oops: Email is required.').trim().escape(),
   body('password').notEmpty().withMessage('Oops: Password is required.').trim().escape(),
 ];
+
+exports.validateResult = (req, res, next) => {
+  const errors = validationResult(req);
+  
+  if (!errors.isEmpty()) {
+    return res.status(400).json({
+      errors: errors.array()
+    });
+  }
+  next();
+};
+

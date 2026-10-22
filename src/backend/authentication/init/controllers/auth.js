@@ -101,7 +101,6 @@ exports.login = async (req, res) => {
             }
         );
         res.cookie('token', token, { httpOnly: true, secure: false });
-        console.log(`token generated: ${token}`);
         return res.status(200).json({
             status: 'Success',
             msg: 'Logged in successfully',

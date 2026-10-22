@@ -4,7 +4,7 @@ COPY ./backend /app
 
 WORKDIR /app/authentication/init
 
-RUN npm install
+RUN npm ci
 
 EXPOSE 8081
 

@@ -126,8 +126,6 @@ exports.dashboard = async (req, res) => {
     });
 }
 
-<<<<<<< HEAD
-=======
 exports.profile = async (req, res) => {
     const token = req.cookies.token;
     let necessaryUserInfo;
@@ -150,4 +148,3 @@ exports.profile = async (req, res) => {
         user: necessaryUserInfo,
     })
 }
->>>>>>> origin/feature/authentication

@@ -45,6 +45,7 @@ function Dashboard() {
         }
 
         const data = await res.json();
+        console.log(data);
         const name =
           (typeof data.user === "string" ? data.user : null) ||
           data.user?.user ||

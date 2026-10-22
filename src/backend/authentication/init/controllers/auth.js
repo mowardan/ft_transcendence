@@ -121,19 +121,8 @@ exports.login = async (req, res) => {
 }
 
 exports.dashboard = async (req, res) => {
-    const token = req.cookies.token;
-    let necessaryUserInfo;
-    if (token) {
-        const payload = jwtDecode(token);
-        const findUser = await User.findOne({ where: { id: payload.id } });
-        necessaryUserInfo = {
-            username: findUser.username,
-            email: findUser.email
-        }
-    }
     return res.status(200).json({
         msg: "this is the Dashboard Page.",
-        user: necessaryUserInfo
     });
 }
 

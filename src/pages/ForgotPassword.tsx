@@ -27,18 +27,19 @@ function ForgotPassword() {
     setIsLoading(true);
     try {
       const res = await fetch("/api/forget-password", {
-        method: "POST",
+        method: 'POST',
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim() }),
       });
 
       if (res.ok) {
+        const data = await res.json();
+        console.log(data);
         setSuccessMessage(t("auth.resetEmailSent"));
-        return;
+        return ;
       }
 
-      const data = await res.json().catch(() => null);
-
+      const data = await res.json();
       if (res.status === 400) {
         const msg = data?.errors?.[0]?.msg || data?.msg || t("auth.fillAllFields");
         setError(msg);

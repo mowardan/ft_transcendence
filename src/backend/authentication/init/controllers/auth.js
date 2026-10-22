@@ -100,7 +100,7 @@ exports.login = async (req, res) => {
                 expiresIn: process.env.JWT_EXPIRATION_TIME,
             }
         );
-        // res.cookie('token', token, { httpOnly: true, secure: false });
+        res.cookie('token', token, { httpOnly: true, secure: false });
         return res.status(200).json({
             status: 'Success',
             msg: 'Logged in successfully',

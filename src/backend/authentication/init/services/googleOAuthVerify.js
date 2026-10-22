@@ -48,7 +48,7 @@ async function verifyGoogleOAuth (
         const findAuthenticatedUser = await oauthUser.findOne({ where: { provider, provider_user_id: providerUserId}});
 
         let user;
-        let AuthenticatedUser;
+        let AuthenticatedUser = findAuthenticatedUser;
         if (findAuthenticatedUser) {
             user = await User.findByPk(findAuthenticatedUser.user_id);
 
@@ -68,33 +68,33 @@ async function verifyGoogleOAuth (
                     "Authenticate to that account before linking Google."
                 );
             }
+            const result = await User.sequelize.transaction( async (transaction) => {
+                const newUser = await User.create({
+                    username: profile._json.name,
+                    email
+                }, {
+                    fields: ["username", "email"],
+                    transaction
+                });
+                const newOauthAccount = await oauthUser.create({
+                    user_id: newUser.id,
+                    provider,
+                    provider_user_id: providerUserId,
+                    granted_scopes: scopes
+                }, {
+                    fields: ["user_id", "provider", "provider_user_id", "granted_scopes"],
+                    transaction
+                });
+    
+                return {
+                    newUser,
+                    oauthAccount: newOauthAccount
+                };
+            });
+            user = result.newUser;
+            AuthenticatedUser = result.newOauthAccount;
         }
-        const result = await User.sequelize.transaction( async (transaction) => {
-            const newUser = await User.create({
-                username: profile._json.name,
-                email
-            }, {
-                fields: ["username", "email"],
-                transaction
-            });
-            const newOauthAccount = await oauthUser.create({
-                user_id: newUser.id,
-                provider,
-                provider_user_id: providerUserId,
-                granted_scopes: scopes
-            }, {
-                fields: ["user_id", "provider", "provider_user_id", "granted_scopes"],
-                transaction
-            });
 
-            return {
-                newUser,
-                oauthAccount: newOauthAccount
-            };
-        });
-
-        user = result.newUser;
-        AuthenticatedUser = result.newOauthAccount;
         const token = jwt.sign(
             { id: user.id },
             process.env.JWT_SECRET_KEY,

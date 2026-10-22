@@ -72,13 +72,23 @@ function Header({ user: propUser }: HeaderProps = {}) {
           user?.username ||
           user?.name ||
           data.username;
+        const userPhoto = user?.photo || user?.picture;
         if (name) {
           localStorage.setItem("user_name", name);
-          setLocalUser((prev) => ({
-            username: name,
-            avatarUrl: prev?.avatarUrl,
-          }));
         }
+        if (userPhoto) {
+          localStorage.setItem("user_photo", userPhoto);
+          const isCustomized =
+            localStorage.getItem("user_avatar_customized") === "true";
+          if (!isCustomized) {
+            localStorage.setItem("user_avatar", userPhoto);
+          }
+        }
+        const currentAvatar = localStorage.getItem("user_avatar") || userPhoto;
+        setLocalUser({
+          username: name || "User",
+          avatarUrl: currentAvatar || undefined,
+        });
       })
       .catch(() => {
         getProfile(token)
@@ -138,7 +148,12 @@ function Header({ user: propUser }: HeaderProps = {}) {
             title={t("navigation.profile")}
           >
             {user.avatarUrl ? (
-              <img src={user.avatarUrl} alt={user.username} className="header-avatar-img" />
+              <img
+                src={user.avatarUrl}
+                alt={user.username}
+                className="header-avatar-img"
+                referrerPolicy="no-referrer"
+              />
             ) : (
               <div className="header-avatar-placeholder">
                 <UserIcon size={54} />

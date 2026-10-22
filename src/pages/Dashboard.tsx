@@ -26,7 +26,7 @@ function Dashboard() {
     const token = localStorage.getItem("auth_token");
     const getResponse = async () => {
       try {
-        const res = await fetch("/api/auth/dashboard", {
+        const res = await fetch("/api/auth/me", {
           method: "GET",
           credentials: 'include',
           headers: {

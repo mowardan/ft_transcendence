@@ -127,10 +127,24 @@ exports.dashboard = async (req, res) => {
 }
 
 exports.profile = async (req, res) => {
-    const { username, email } = req.body;
-
-    console.log(`username: ${username}, email: ${email}`);
+    const token = req.cookies.token;
+    let necessaryUserInfo;
+    if (token)
+    {
+        const payload = jwtDecode(token);
+        const findUser = await User.findByPk(payload.id);
+        if (!findUser) {
+            return res.json(404).json({
+                msg: "User not found"
+            });
+        }
+        necessaryUserInfo = {
+            username: findUser.username,
+            email: findUser.email
+        }
+    }
     return res.status(200).json({
-        msg: "this is the profile page."
+        msg: "this is the profile page.",
+        user: necessaryUserInfo,
     })
 }

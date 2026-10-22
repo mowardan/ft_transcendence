@@ -81,6 +81,7 @@ function Profile() {
         return res.json();
       })
       .then((data) => {
+        console.log(data);
         const user = data.user || data;
         const name =
           user.fullName ||

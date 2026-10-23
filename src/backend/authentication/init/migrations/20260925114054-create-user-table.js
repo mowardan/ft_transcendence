@@ -26,6 +26,11 @@ module.exports = {
                 allowNull: true,
                 defaultValue: 'null',
             },
+            picture_path: {
+                type: DataTypes.STRING,
+                allowNull: true,
+                defaultValue: 'null',
+            },
             createdAt: {
                 allowNull: false,
                 type: DataTypes.DATE,

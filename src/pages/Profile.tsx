@@ -40,12 +40,20 @@ function Profile() {
     () => localStorage.getItem("user_email") || ""
   );
 
-  // Avatar state: takes a random avatar on every profile visit unless user explicitly changed it
+  // Avatar state: uses backend photo (e.g. Google profile picture) if available,
+  // or a user-selected avatar, otherwise picks a random avatar.
   const [avatarUrl, setAvatarUrl] = useState<string>(() => {
     const isCustomized =
       localStorage.getItem("user_avatar_customized") === "true";
     const saved = localStorage.getItem("user_avatar");
     if (isCustomized && saved) {
+      return saved;
+    }
+    const photo = localStorage.getItem("user_photo");
+    if (photo) {
+      return photo;
+    }
+    if (saved) {
       return saved;
     }
     const random = getRandomAvatar();
@@ -93,6 +101,7 @@ function Profile() {
           user.username ||
           (typeof user === "string" ? user : null);
         const userEmail = user.email;
+        const userPhoto = user.photo || user.picture;
 
         if (name) {
           setFullName(name);
@@ -101,6 +110,17 @@ function Profile() {
         if (userEmail) {
           setEmail(userEmail);
           localStorage.setItem("user_email", userEmail);
+        }
+        if (userPhoto) {
+          localStorage.setItem("user_photo", userPhoto);
+          // If user hasn't explicitly chosen a custom cartoon avatar, prioritize Google photo
+          const isCustomized =
+            localStorage.getItem("user_avatar_customized") === "true";
+          if (!isCustomized) {
+            setAvatarUrl(userPhoto);
+            localStorage.setItem("user_avatar", userPhoto);
+            window.dispatchEvent(new Event("user_avatar_changed"));
+          }
         }
       })
       .catch((err) => {
@@ -173,6 +193,7 @@ function Profile() {
                   src={avatarUrl}
                   alt={fullName || "User"}
                   className="profile-avatar-large"
+                  referrerPolicy="no-referrer"
                 />
               ) : (
                 <div className="profile-avatar-fallback">

@@ -16,12 +16,10 @@ const authenticateJWT = (req, res, next) => {
 
             if (info?.message === 'No auth token')
             {
-                console.log("no token provided");
                 return res.status(401).json({
                     message: 'No token provided'
                 });
             }
-            console.log("Invalid token");
             return res.status(401).json({
                 message: 'Invalid token'
             });

@@ -76,6 +76,13 @@ const fr = {
       sendingResetLink: "Envoi en cours...",
       resetEmailSent: "Si un compte existe avec cet e-mail, les instructions de réinitialisation ont été envoyées.",
       backToLogin: "Retour à la connexion",
+      resetPasswordTitle: "Définir un nouveau mot de passe",
+      resetPasswordDescription: "Entrez votre nouveau mot de passe ci-dessous.",
+      newPassword: "Nouveau mot de passe",
+      resetPasswordButton: "Réinitialiser le mot de passe",
+      resettingPassword: "Réinitialisation...",
+      resetPasswordSuccess: "Votre mot de passe a été réinitialisé avec succès ! Vous pouvez maintenant vous connecter.",
+      invalidResetLink: "Lien de réinitialisation invalide ou expiré. Veuillez en demander un nouveau.",
     },
 
 

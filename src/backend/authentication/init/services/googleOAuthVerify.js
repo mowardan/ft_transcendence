@@ -41,6 +41,7 @@ async function verifyGoogleOAuth (
         const provider = profile.provider;
         const providerUserId = profile._json.sub;
         const email = profile._json.email;
+        const photo = profile._json.picture;
         
         if (!email || !providerUserId) {
             throw new Error("Google profile is missing required identity fields");
@@ -96,7 +97,7 @@ async function verifyGoogleOAuth (
         }
 
         const token = jwt.sign(
-            { id: user.id },
+            { id: user.id, photo: photo },
             process.env.JWT_SECRET_KEY,
             {
                 expiresIn: process.env.JWT_EXPIRATION_TIME,
@@ -105,7 +106,7 @@ async function verifyGoogleOAuth (
         const payload = {
             user,
             AuthenticatedUser,
-            token: token
+            token: token,
         }
         done(null, payload);
 

@@ -76,6 +76,13 @@ const en = {
       sendingResetLink: "Sending...",
       resetEmailSent: "If an account exists with this email, password reset instructions have been sent.",
       backToLogin: "Back to login",
+      resetPasswordTitle: "Set new password",
+      resetPasswordDescription: "Enter your new password below.",
+      newPassword: "New password",
+      resetPasswordButton: "Reset Password",
+      resettingPassword: "Resetting...",
+      resetPasswordSuccess: "Your password has been reset successfully! You can now log in.",
+      invalidResetLink: "Invalid or expired reset link. Please request a new one.",
     },
 
 

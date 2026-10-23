@@ -1,12 +1,19 @@
-const { google } = require('googleapis');
 const nodEmailer = require('nodemailer');
 const { User } = require('../models');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 
+const getResetKey = (hashedPassword) => {
+    return crypto
+            .createHmac('sha256', process.env.PASSWORD_RESET_KEY)
+            .update(hashedPassword)
+            .digest()
+}
 
 const sendMail = async (req, res) => {
     try {
         const { email } = req.body;
+        console.log(email);
 
         const findUser = await User.findOne({
             where: { email }
@@ -25,18 +32,18 @@ const sendMail = async (req, res) => {
             },
         });
 
-        transport.verify((error) => {
+        transport.verify((error, success) => {
             (error) ? console.error("Connection failed: ", error) : console.log("Transporter is authenticated and ready to go!");
         });
-        const dynamicSecret = process.env.JWT_SECRET + findUser.password
+        const dynamicSecret = getResetKey(findUser.password);
 
         const token = jwt.sign(
-            { id: findUser.id },
+            { id: findUser.id, purpose: 'reset-password' },
             dynamicSecret,
             {
-                expiresIn: '15m',
+                expiresIn: '30m',
             }
-        );
+        )
 
         const resetLinkUrl = new URL('http://localhost:5400/reset-password');
         resetLinkUrl.searchParams.append('token', token);
@@ -65,6 +72,11 @@ const sendMail = async (req, res) => {
                     </a>
                 </div>
                 
+                <p style="color: #777777; font-size: 14px; line-height: 1.5;">
+                    If the button doesn't work, copy and paste this link into your browser:<br>
+                    <span style="color: #0056b3; word-break: break-all;">${resetLink}</span>
+                </p>
+                
                 <hr style="border: 0; border-top: 1px solid #e0e0e0; margin: 30px 0;">
                 
                 <p style="color: #999999; font-size: 12px; line-height: 1.5;">
@@ -75,10 +87,8 @@ const sendMail = async (req, res) => {
         };
         
         const result = await transport.sendMail(mailOptions);
-        return res.json({
+        return res.status(200).json({
             msg: "Email send successfully!",
-            status: 200,
-            headers: { "Content-Type" : "application/json" },
             token
         });
     } catch (error) {
@@ -91,4 +101,4 @@ const sendMail = async (req, res) => {
     }
 }
 
-module.exports = sendMail;
+module.exports = {sendMail, getResetKey};

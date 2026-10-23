@@ -32,6 +32,7 @@
     "nodemailer": "^10.2.0",
     "nodemon": "^1.14.10",
     "passport": "^0.7.0",
+    "passport-custom": "^1.2.1",
     "passport-google-oauth": "^2.0.0",
     "passport-google-oauth2": "^0.2.0",
     "passport-google-oauth20": "^2.0.0",

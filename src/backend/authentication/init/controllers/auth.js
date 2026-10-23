@@ -27,15 +27,6 @@ exports.register = async (req, res) => {
 	try {
 		const { fullName, email, password } = req.body;
 
-        const existingUsername = await User.findOne({ where: { username: fullName } });
-        if (existingUsername)
-        {
-            console.log(existingUsername);
-            return res.status(409).json({
-                status: 'error',
-                msg: 'Username already exists.'
-            });
-        }
         const existingEmail = await User.findOne({ where: { email } });
         if (existingEmail)
         {

@@ -56,16 +56,18 @@ function ResetPassword() {
         body: JSON.stringify({
           id: userId,
           token: token,
-          password: password,
+          newPassword: password,
         }),
       });
 
       if (res.ok) {
+        const data = await res.json();
         setSuccessMessage(t("auth.resetPasswordSuccess"));
         return;
       }
-
+      
       const data = await res.json().catch(() => null);
+      console.log(data);
 
       if (res.status === 400 || res.status === 401) {
         const msg = data?.message || data?.msg || t("auth.invalidResetLink");

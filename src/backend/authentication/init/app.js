@@ -15,6 +15,7 @@ const app = express();
 
 require('./config/passport');
 require('./strategies/google-auth');
+require('./strategies/passwordReset');
 
 app.use(cors({
   origin: "http://localhost:5173",

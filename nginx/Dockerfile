@@ -1,7 +1,5 @@
-FROM nginx:latest
+FROM nginx:alpine
 
-RUN apt-get update && \ 
-        rm -rf /var/lib/apt/lists/*
 
 COPY conf/nginx.conf /etc/nginx/nginx.conf
 

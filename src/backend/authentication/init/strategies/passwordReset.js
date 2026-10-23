@@ -4,37 +4,52 @@ const { Strategy: CustomStrategy } = require('passport-custom');
 const jwt = require('jsonwebtoken');
 const { getResetKey } = require('../services/mailSend');
 const { now } = require('sequelize/lib/utils');
+const { type } = require('node:os');
+const { decode } = require('node:punycode');
 
 
 passport.use('password-reset', new CustomStrategy(async (req, done) => {
+    const { token } = req.body || {};
+
+    const decoded = jwt.decode(token);
+    if (!decoded || typeof decoded !== 'object' ||
+        !decoded.id || !Number.isFinite(decoded.exp)
+    ) {
+        return done(null, false, {
+            msg: 'Reset token is invalid or expired'
+        });
+    }
     try {
-        const { token } = req.body;
-
-        const decoded = jwt.decode(token);
-        if (!decoded) {
-            return done(null, false, {
-                msg: 'No reset token'
-            })
-        }
-        if (!decoded.id || decoded.purpose !== 'reset-password') {
-            throw new Error("Invalid reset token");
-        }
-        const nowInSeconds = Math.floor(Date.now() / 1000);
-        if (nowInSeconds > decoded.exp) {
-
-            return done(null, null, {
-                msg: 'Reset token expired'
-            })
-        }
         const user = await User.findByPk(decoded.id);
         if (!user) {
-            throw new Error("Invalid reset token");
+            return done(null, false, {
+                msg: 'Reset token is invalid or expired'
+            });
         }
-        const dynamicSecret = getResetKey(user.password);
-        jwt.verify(token, dynamicSecret, (err) => {
-            throw new Error("Invalid token signature, Please send a new reset link");
-        });
-        done(null, user);
+        let verified;
+
+        try {
+            verified = jwt.verify(token, getResetKey(user.password));
+        } catch (err) {
+            if ([
+                'JsonWebTokenError',
+                'TokenExpiredError',
+                'NotBeforeError'
+            ].includes(err.name)) {
+                return done(null, false, {
+                    message: 'Reset link is invalid, expired, or already used'
+                });
+            }
+            done(err);
+        }
+        if (verified.id !== user.id ||
+            verified.purpose !== 'reset-password'
+        ) {
+            return done(null, false, {
+                msg: 'Reset token invalid or expired'
+            })
+        }
+        done(null, user)
 
     } catch (err) {
         done(err, null);

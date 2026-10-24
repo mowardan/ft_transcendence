@@ -1,5 +1,5 @@
 const { Router } = require("express");
-// const limiter  = require("../middlewares/rateLimiting");
+const limiter  = require("../middlewares/rateLimiting");
 const {
   login,
   register,
@@ -14,13 +14,13 @@ const router = Router();
 
 
 
-router.post('/register', validateRegister, validateResult, register, limiter);
+router.post('/register',validateRegister, validateResult, register);
 
 router.post('/login',
+    limiter,
     validateLogin,
-	validateResult,
+	  validateResult,
     login,
-    limiter
   );
 
 router.get('/google', passport.authenticate("google", {

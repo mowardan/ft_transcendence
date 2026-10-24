@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ChangeEvent } from "react";
+import { useState, useEffect, type FormEvent, type ChangeEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -13,10 +13,35 @@ function ResetPassword() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(true);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
   const isLinkInvalid = !token || !userId;
+  useEffect(() => {
+    if (!token || !userId) {
+      setIsVerifying(false);
+      return;
+    }
+    const checkToken = async () => {
+      try {
+        const res = await fetch(
+          `/api/page/reset-password?token=${encodeURIComponent(token)}&id=${encodeURIComponent(userId)}`,
+          { method: "GET" }
+        );
+
+        if (res.status === 400 || res.status === 401) {
+          window.location.href = "http://localhost:5400/api/reset-password/failed";
+          return;
+        }
+      } catch (err) {
+        console.error("Token verification error:", err);
+      } finally {
+        setIsVerifying(false);
+      }
+    };
+    checkToken();
+  }, [token, userId]);
 
   const handlePasswordChange = (e: ChangeEvent<HTMLInputElement>) => {
     setPassword(e.target.value);
@@ -65,7 +90,7 @@ function ResetPassword() {
         setSuccessMessage(t("auth.resetPasswordSuccess"));
         return;
       }
-      
+
       const data = await res.json().catch(() => null);
       console.log(data);
 
@@ -102,7 +127,11 @@ function ResetPassword() {
           <p>{t("auth.resetPasswordDescription")}</p>
         </header>
 
-        {isLinkInvalid ? (
+        {isVerifying ? (
+          <p style={{ textAlign: "center", color: "var(--text-secondary, #666)", padding: "1rem" }}>
+            {t("common.loading") || "Verifying reset link..."}
+          </p>
+        ) : isLinkInvalid ? (
           <div>
             <p className="login-error" role="alert" style={{ marginBottom: "1.5rem" }}>
               {t("auth.invalidResetLink")}

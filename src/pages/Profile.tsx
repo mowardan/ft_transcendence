@@ -12,7 +12,7 @@ import {
 import Input from "../components/Input";
 import Button from "../components/Button";
 import ErrorMessage from "../components/ErrorMessage";
-import { updateProfile } from "../services/userService";
+import { updateProfile, updateAvatar } from "../services/userService";
 
 const AVATAR_OPTIONS = [
   "https://api.dicebear.com/10.x/croodles/svg?seed=ra2m7n3e",
@@ -40,7 +40,7 @@ function Profile() {
     () => localStorage.getItem("user_email") || ""
   );
 
-  // Avatar state: uses backend photo (e.g. Google profile picture) if available,
+  // Avatar state: uses backend photo (e.g. Google profile picture or DB picture_path) if available,
   // or a user-selected avatar, otherwise picks a random avatar.
   const [avatarUrl, setAvatarUrl] = useState<string>(() => {
     const isCustomized =
@@ -113,14 +113,9 @@ function Profile() {
         }
         if (userPhoto) {
           localStorage.setItem("user_photo", userPhoto);
-          // If user hasn't explicitly chosen a custom cartoon avatar, prioritize Google photo
-          const isCustomized =
-            localStorage.getItem("user_avatar_customized") === "true";
-          if (!isCustomized) {
-            setAvatarUrl(userPhoto);
-            localStorage.setItem("user_avatar", userPhoto);
-            window.dispatchEvent(new Event("user_avatar_changed"));
-          }
+          setAvatarUrl(userPhoto);
+          localStorage.setItem("user_avatar", userPhoto);
+          window.dispatchEvent(new Event("user_avatar_changed"));
         }
       })
       .catch((err) => {
@@ -133,6 +128,16 @@ function Profile() {
     localStorage.setItem("user_avatar", url);
     localStorage.setItem("user_avatar_customized", "true");
     window.dispatchEvent(new Event("user_avatar_changed"));
+
+    const token =
+      localStorage.getItem("token") ||
+      localStorage.getItem("auth_token") ||
+      "";
+
+    // Send chosen avatar URL to backend to save in database
+    updateAvatar(token, url).catch((err) => {
+      console.warn("Could not save avatar to backend yet:", err);
+    });
   }
 
   function handleRandomAvatar() {

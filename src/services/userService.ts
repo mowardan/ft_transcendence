@@ -36,3 +36,15 @@ export function changePassword(
     }
   );
 }
+
+export function updateAvatar(token: string, avatarUrl: string) {
+  return apiRequest<{ message?: string; status?: string; avatarUrl?: string }>(
+    "/api/auth/avatar",
+    {
+      method: "PATCH",
+      token,
+      body: JSON.stringify({ avatarUrl }),
+    }
+  );
+}
+

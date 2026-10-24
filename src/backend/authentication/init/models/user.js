@@ -30,7 +30,12 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.STRING,
             allowNull: true,
             defaultValue: 'null',
-        }
+        },
+        picture_path: {
+            type: DataTypes.STRING,
+            allowNull: true,
+            defaultValue: 'null',
+        },
         
     }, {
         sequelize,

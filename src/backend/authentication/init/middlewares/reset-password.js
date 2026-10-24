@@ -11,7 +11,6 @@ const resetPassword = async (req, res) => {
         if (!decoded || !decoded.id || decoded.purpose !== 'reset-password') {
             throw new Error("Invalid token");
         }
-        console.log("about to search for the user from the id");
         const findUser = await User.findByPk(decoded.id);
         const oldHashedPassword = findUser.password;
         if (await bcrypt.compare(newPassword, findUser.password) === true) {

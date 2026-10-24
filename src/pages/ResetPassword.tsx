@@ -26,7 +26,7 @@ function ResetPassword() {
     const checkToken = async () => {
       try {
         const res = await fetch(
-          `/api/page/reset-password?token=${encodeURIComponent(token)}&id=${encodeURIComponent(userId)}`,
+          `/api/reset-password?token=${encodeURIComponent(token)}&id=${encodeURIComponent(userId)}`,
           { method: "GET" }
         );
 

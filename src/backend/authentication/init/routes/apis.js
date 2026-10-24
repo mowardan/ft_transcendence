@@ -9,7 +9,8 @@ const router = Router();
 
 router.post('/forget-password', sendMail);
 
-router.get('/page/reset-password', validateResult, LinkVerification, (req, res) => {
+router.get('/reset-password', validateResult, LinkVerification, (req, res) => {
+    res.sendStatus(200);
 });
 
 router.patch('/reset-password', validateResult, LinkVerification, resetPassword);

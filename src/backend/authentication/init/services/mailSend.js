@@ -41,7 +41,7 @@ const sendMail = async (req, res) => {
             { id: findUser.id, purpose: 'reset-password' },
             dynamicSecret,
             {
-                expiresIn: '6sec',
+                expiresIn: '15m',
             }
         )
 

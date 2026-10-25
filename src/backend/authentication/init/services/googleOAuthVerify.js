@@ -69,12 +69,13 @@ async function verifyGoogleOAuth (
                     "Authenticate to that account before linking Google."
                 );
             }
-            const result = await User.sequelize.transaction( async (transaction) => {
+            const result = await User.sequelize.transaction(async (transaction) => {
                 const newUser = await User.create({
                     username: profile._json.name,
-                    email
+                    email,
+                    picture_path: photo
                 }, {
-                    fields: ["username", "email"],
+                    fields: ["username", "email", "picture_path"],
                     transaction
                 });
                 const newOauthAccount = await oauthUser.create({
@@ -97,7 +98,7 @@ async function verifyGoogleOAuth (
         }
 
         const token = jwt.sign(
-            { id: user.id, photo: photo },
+            { id: user.id },
             process.env.JWT_SECRET_KEY,
             {
                 expiresIn: process.env.JWT_EXPIRATION_TIME,

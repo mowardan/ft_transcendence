@@ -9,9 +9,8 @@ module.exports = (sequelize, DataTypes) => {
         id: {
             type: DataTypes.INTEGER,
             primaryKey: true,
-            autoIncrement: false,
+            autoIncrement: true,
             allowNull: false,
-            unique: true,
         },
 
         username: {
@@ -35,6 +34,10 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.STRING,
             allowNull: true,
             defaultValue: 'null',
+        },
+        totp_enabled: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: false,
         },
         
     }, {

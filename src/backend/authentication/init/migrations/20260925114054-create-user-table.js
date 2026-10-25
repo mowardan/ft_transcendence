@@ -40,9 +40,19 @@ module.exports = {
                 type: DataTypes.DATE,
             },
         });
+        await queryInterface.addColumn('Users', 'totp_enabled', {
+            type: DataTypes.BOOLEAN,
+            defaultValue: false
+        });
+        await queryInterface.addColumn('Users', 'totp_secret_encrypted', {
+            type: DataTypes.STRING,
+            allowNull: true
+        });
+        // await queryInterface.addColumn('Users', 'totp_pending_secret_encrypted')
     },
 
     async down({ context: queryInterface }) {
+        await queryInterface.removeColumn('Users', 'totp_enabled'); 
         await queryInterface.dropTable("Users");
     }
 };

@@ -9,8 +9,7 @@ const { decode } = require('node:punycode');
 
 
 passport.use('password-reset', new CustomStrategy(async (req, done) => {
-    const { token } = req.body || {};
-
+    const token = req.body.token || req.query.token;
     const decoded = jwt.decode(token);
     if (!decoded || typeof decoded !== 'object' ||
         !decoded.id || !Number.isFinite(decoded.exp)

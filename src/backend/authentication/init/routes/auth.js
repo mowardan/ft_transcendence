@@ -1,10 +1,13 @@
 const { Router } = require("express");
+const limiter  = require("../middlewares/rateLimiting");
 const {
   login,
   register,
   dashboard,
   profile
 } = require("../controllers/auth");
+
+const updateAvatar = require('../middlewares/updateAvatar');
 
 const authenticateJWT = require("../authenticateJWT");
 const { validateRegister, validateLogin, validateResult } = require('../utils/validations');
@@ -13,12 +16,14 @@ const router = Router();
 
 
 
-router.post('/register', validateRegister, validateResult, register);
+router.post('/register', validateResult, validateRegister, register);
 
 router.post('/login',
+    limiter,
+	  validateResult,
     validateLogin,
-	validateResult,
-    login);
+    login,
+  );
 
 router.get('/google', passport.authenticate("google", {
   prompt: "consent",
@@ -37,9 +42,7 @@ router.get('/google/redirect', (req, res, next) => {
   return res.redirect("http://localhost:5400/dashboard");
 });
 
-router.get('/dashboard',
-  authenticateJWT,
-  dashboard);
+router.patch('/avatar', validateResult, authenticateJWT, updateAvatar);
 
 router.get('/me', authenticateJWT, profile);
 

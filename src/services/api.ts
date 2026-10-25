@@ -1,5 +1,5 @@
 const API_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:3000";
+  import.meta.env.VITE_API_URL || "http://localhost:5400";
 
 export type RequestOptions = RequestInit & {
   token?: string;
@@ -33,8 +33,9 @@ export async function apiRequest<T>(
       if (data.message) {
         message = data.message;
       }
-    } catch {
+    } catch (err) {
       // Response did not contain JSON.
+      console.log(err);
     }
 
     throw new Error(message);

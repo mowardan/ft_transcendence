@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+
 function Login() {
   const { t } = useTranslation();
   const navigate = useNavigate();

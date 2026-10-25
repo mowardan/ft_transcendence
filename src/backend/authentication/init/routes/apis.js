@@ -7,7 +7,12 @@ const path = require('path');
 
 const router = Router();
 
-router.post('/forget-password', sendMail);
+router.patch('/users/me', validateResult, (req, res) => {
+    console.log(req.body);
+    res.sendStatus(200);
+});
+
+router.post('/forget-password', validateResult, sendMail);
 
 router.get('/reset-password', validateResult, LinkVerification, (req, res) => {
     res.sendStatus(200);
@@ -22,6 +27,6 @@ router.get('/reset-password/failed', (req, res) => {
             '../public/reset-token-invalid.html'
         )
     );
-})
+});
 
 module.exports = router;

@@ -111,12 +111,6 @@ exports.login = async (req, res) => {
     }
 }
 
-exports.dashboard = async (req, res) => {
-    return res.status(200).json({
-        msg: "this is the Dashboard Page.",
-    });
-}
-
 exports.profile = async (req, res) => {
     const token = req.cookies.token;
     let necessaryUserInfo;
@@ -132,7 +126,7 @@ exports.profile = async (req, res) => {
         necessaryUserInfo = {
             username: findUser.username,
             email: findUser.email,
-            photo: payload.photo,
+            photo: findUser.picture_path
         }
     }
     return res.status(200).json({

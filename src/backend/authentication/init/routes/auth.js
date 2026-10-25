@@ -7,6 +7,8 @@ const {
   profile
 } = require("../controllers/auth");
 
+const updateAvatar = require('../middlewares/updateAvatar');
+
 const authenticateJWT = require("../authenticateJWT");
 const { validateRegister, validateLogin, validateResult } = require('../utils/validations');
 const passport = require('passport');
@@ -14,12 +16,12 @@ const router = Router();
 
 
 
-router.post('/register',validateRegister, validateResult, register);
+router.post('/register', validateResult, validateRegister, register);
 
 router.post('/login',
     limiter,
-    validateLogin,
 	  validateResult,
+    validateLogin,
     login,
   );
 
@@ -40,9 +42,7 @@ router.get('/google/redirect', (req, res, next) => {
   return res.redirect("http://localhost:5400/dashboard");
 });
 
-router.get('/dashboard',
-  authenticateJWT,
-  dashboard);
+router.patch('/avatar', validateResult, authenticateJWT, updateAvatar);
 
 router.get('/me', authenticateJWT, profile);
 

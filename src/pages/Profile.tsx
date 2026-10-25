@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   User as UserIcon,
@@ -67,6 +68,7 @@ function Profile() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const token =
@@ -87,13 +89,16 @@ function Profile() {
       headers,
     })
       .then((res) => {
+        if (res.status === 401) {
+          navigate("/login");
+          return res.json();
+        }
         if (!res.ok) {
           throw new Error(`Failed to fetch profile: ${res.status}`);
         }
         return res.json();
       })
       .then((data) => {
-        console.log(data);
         const user = data.user || data;
         const name =
           user.fullName ||

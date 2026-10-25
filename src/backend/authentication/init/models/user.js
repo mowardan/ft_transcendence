@@ -35,6 +35,10 @@ module.exports = (sequelize, DataTypes) => {
             allowNull: true,
             defaultValue: 'null',
         },
+        totp_enabled: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: false,
+        },
         
     }, {
         sequelize,

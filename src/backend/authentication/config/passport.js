@@ -14,7 +14,6 @@ const cookieExtractor = (req) => {
 let options = {
 	jwtFromRequest: ExtractJwt.fromExtractors([
 		cookieExtractor,
-		ExtractJwt.fromAuthHeaderAsBearerToken()
 	]),
 	secretOrKey: process.env.JWT_SECRET_KEY,
 };

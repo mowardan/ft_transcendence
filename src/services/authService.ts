@@ -21,9 +21,12 @@ export function register(data: RegisterRequest) {
   });
 }
 
-export function logout(token: string) {
+export function logout() {
   return apiRequest<void>("/api/auth/logout", {
     method: "POST",
-    credentials: 'include'
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json'
+    }
   });
 }

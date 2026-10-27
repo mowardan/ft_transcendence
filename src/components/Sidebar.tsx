@@ -23,13 +23,11 @@ function Sidebar() {
   ];
 
   async function handleLogout() {
-    const token = localStorage.getItem("auth_token");
-    if (token) {
-      try {
-        await logout(token);
-      } catch {
-        // Continue clearing client session even if API is offline
-      }
+    try {
+      await logout();
+    } catch (err) {
+      // Continue clearing client session even if API is offline
+      console.error(err);
     }
     localStorage.removeItem("auth_token");
     localStorage.removeItem("user_name");

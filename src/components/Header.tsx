@@ -44,22 +44,14 @@ function Header({ user: propUser }: HeaderProps = {}) {
     // propUser is controlled by the parent — no local fetch needed
     if (propUser !== undefined) return;
 
-    const token =
-      localStorage.getItem("token") ||
-      localStorage.getItem("auth_token") ||
-      "";
-
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-    if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
-    }
 
     // Fetch fresh profile data from backend
     fetch("/api/auth/me", {
       method: "GET",
-      credentials: "include",
+      credentials: 'include',
       headers,
     })
       .then((res) => res.json())

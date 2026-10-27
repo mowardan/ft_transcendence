@@ -13,7 +13,6 @@ const getResetKey = (hashedPassword) => {
 const sendPasswordResetEmail = async (req, res) => {
     try {
         const { email } = req.body;
-        console.log(email);
 
         const findUser = await User.findOne({
             where: { email }

@@ -6,10 +6,10 @@ const { User, oauth_account } = require('../models');
 const oauthUser = oauth_account;
 
 
-const scopeAliases = {
-  "https://www.googleapis.com/auth/userinfo.email": "email",
-  "https://www.googleapis.com/auth/userinfo.profile": "profile",
-};
+const scopes = [
+    "email",
+    "profile",
+];
 
 async function verifyGoogleOAuth (
     accessToken,
@@ -18,32 +18,13 @@ async function verifyGoogleOAuth (
     done
 ) {
     try {
-        const response = await fetch(
-            "https://oauth2.googleapis.com/tokeninfo?access_token=" +
-            encodeURIComponent(accessToken)
-        );
-        if (!response.ok) {
-            return done(null, false, {
-                msg: `Google token-info request failed: HTTP ${response.status}`
-            });
-        }
-        const tokenInfo = await response.json();
-        if (!tokenInfo.scope) {
-            throw new Error("Google response did not contain granted scopes.")
-        }
-        const scopes = [
-            ...new Set(
-                tokenInfo.scope
-                .split(" ")
-                .map(scope => scopeAliases[scope] || scope)
-            ),
-        ];
         const provider = profile.provider;
         const providerUserId = profile._json.sub;
+        const email_verified = profile._json.email_verified;
         const email = profile._json.email;
         const photo = profile._json.picture;
         
-        if (!email || !providerUserId) {
+        if (!email || !providerUserId || email_verified !== true) {
             throw new Error("Google profile is missing required identity fields");
         }
         const findAuthenticatedUser = await oauthUser.findOne({ where: { provider, provider_user_id: providerUserId}});
@@ -73,9 +54,10 @@ async function verifyGoogleOAuth (
                 const newUser = await User.create({
                     username: profile._json.name,
                     email,
-                    picture_url: photo
+                    picture_url: photo,
+                    email_verified
                 }, {
-                    fields: ["username", "email", "picture_url"],
+                    fields: ["username", "email", "picture_url", "email_verified"],
                     transaction
                 });
                 const newOauthAccount = await oauthUser.create({

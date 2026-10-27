@@ -5,11 +5,12 @@ const {
   login,
   register,
   profile,
-  resendVerification
+  resendVerification,
+  LogoutHandler
 } = require("../controllers/authController");
 
 const updateAvatar = require('../middlewares/updateAvatar');
-
+const { emailVerification } = require('../controllers/emailVerificationController');
 const authenticateJWT = require("../authenticateJWT");
 const { validateRegister, validateLogin, validateResult } = require('../utils/validations');
 const passport = require('passport');
@@ -42,7 +43,6 @@ router.get('/google/redirect', (req, res, next) => {
       msg: err.name
     });
     const token = payload.token;
-
     res.cookie('token', token, { httpOnly: true, secure: false, sameSite: 'lax' });
     next();
   })(req, res, next);
@@ -55,5 +55,11 @@ router.patch('/avatar', validateResult, authenticateJWT, updateAvatar);
 router.get('/me', authenticateJWT, profile);
 
 router.post('/resend-verification', validateResult, resendVerification);
+
+router.post('/2fa/enroll', validateResult);
+
+router.post('/2fa/enable', validateResult);
+
+router.post('/logout', validateResult, LogoutHandler);
 
 module.exports = router;

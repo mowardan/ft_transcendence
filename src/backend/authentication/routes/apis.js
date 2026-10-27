@@ -6,11 +6,11 @@ const resetPassword = require('../middlewares/reset-password');
 const path = require('path');
 const { sendVerificationEmail } = require('../services/sendVerificationEmail');
 const { emailVerification } = require('../controllers/emailVerificationController');
+const authenticateJWT = require('../authenticateJWT');
     
 const router = Router();
 
-router.patch('/users/me', validateResult, (req, res) => {
-    console.log(req.body);
+router.patch('/users/me', validateResult, authenticateJWT, (req, res) => {
     res.sendStatus(200);
 });
 
@@ -31,6 +31,6 @@ router.get('/reset-password/failed', (req, res) => {
     );
 });
 
-router.get('/verify-email', emailVerification);
+router.post('/verify-email', validateResult, emailVerification);
 
 module.exports = router;

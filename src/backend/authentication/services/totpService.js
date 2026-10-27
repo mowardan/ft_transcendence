@@ -1,6 +1,6 @@
 const { generateURI, generateSecret } = await import('otplib');
 const QRCode = require('qrcode');
-const user = require('../models/user');
+const { User } = require('../models');
 
 const secret = generateSecret();
 
@@ -11,3 +11,5 @@ const uri = generateURI({
 });
 
 const qrCode = await QRCode.toDataURL(uri);
+
+const 

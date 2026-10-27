@@ -141,12 +141,10 @@ exports.login = async (req, res) => {
 }
 
 exports.profile = async (req, res) => {
-    const token = req.cookies.token;
+    const { id } = req.user;
     let necessaryUserInfo;
-    if (token)
-    {
-        const payload = jwtDecode(token);
-        const findUser = await User.findByPk(payload.id);
+    try {
+        const findUser = await User.findByPk(id);
         if (!findUser) {
             return res.json(404).json({
                 msg: "User not found"
@@ -156,7 +154,11 @@ exports.profile = async (req, res) => {
             username: findUser.username,
             email: findUser.email,
             photo: findUser.picture_url
-        }
+        };
+    } catch (err) {
+        return res.status(500).json({
+            msg: 'Internal Server Error'
+        });
     }
     return res.status(200).json({
         msg: "this is the profile page.",
@@ -165,37 +167,55 @@ exports.profile = async (req, res) => {
 }
 
 exports.resendVerification = async (req, res) => {
-    const { email } = req.body;
-    const findUser = await User.findone({
-        where: { email }
-    });
-    if (!findUser || findUser.email_verified) {
-        return res.status(200).json({
-            msg: 'If an unverified account exists for this email, a verification email will be sent.'
+    try {
+        const { email } = req.body;
+        const findUser = await User.findOne({
+            where: { email }
         });
-    }
-    const newToken = crypto.randomBytes(32).toString('hex');
-
-    const newHashedToken = crypto
-        .createHash('sha256')
-        .update(newToken)
-        .digest('hex');
-    const [updateCount] = await Email_verification_token.update(
-        {
-            token_hash: newHashedToken,
-            expires_at: new Date(Date.now() + 15 * 60 * 1000)
-        },
-        {
-            where: { id: findUser.id }
+        if (!findUser || findUser.email_verified) {
+            return res.status(200).json({
+                msg: 'If an unverified account exists for this email, a verification email will be sent.'
+            });
         }
-    );
-    if (updateCount === 0) {
+        const newToken = crypto.randomBytes(32).toString('hex');
+    
+        const newHashedToken = crypto
+            .createHash('sha256')
+            .update(newToken)
+            .digest('hex');
+        const [updateCount] = await Email_verification_token.update(
+            {
+                token_hash: newHashedToken,
+                expires_at: new Date(Date.now() + 15 * 60 * 1000)
+            },
+            {
+                where: { user_id: findUser.id }
+            }
+        );
+        if (updateCount === 0) {
+            return res.status(500).json({
+                msg: 'Unable to generate a new verification link.'
+            });
+        }
+        await sendVerificationEmail(email, findUser.id, newToken, findUser.username);
+    } catch (err) {
+        console.log(err);
         return res.status(500).json({
-            msg: 'Unable to generate a new verification link.'
+            msg: 'Internal Server Error'
         });
     }
-    await sendVerificationEmail(email, findUser, newToken);
     return res.status(200).json({
         msg: 'If an unverified account exists for this email, a verification email will be sent.'
+    });
+}
+
+
+exports.LogoutHandler = async (req, res) => {
+    res.clearCookie('token', {
+        httpOnly: true,
+        secure: false
+    });
+    return res.status(200).json({
+        msg: 'Logged out successfully!'
     });
 }

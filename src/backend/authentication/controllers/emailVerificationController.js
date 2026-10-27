@@ -7,7 +7,7 @@ const {
 } = require('../models');
 
 const emailVerification = async (req, res) => {
-    const { token } = req.query;
+    const token = req?.body.token || req.query.token;
 
     if (typeof token !== 'string' || !token) {
         return res.status(400).json({
@@ -30,7 +30,6 @@ const emailVerification = async (req, res) => {
                             [Op.gt]: new Date()
                         }
                     },
-                    fields: ['token_hash', 'expires_at'],
                     transaction,
                     lock: transaction.LOCK.UPDATE
                 });

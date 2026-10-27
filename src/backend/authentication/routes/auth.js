@@ -43,7 +43,7 @@ router.get('/google/redirect', (req, res, next) => {
       msg: err.name
     });
     const token = payload.token;
-    res.cookie('token', token, { httpOnly: true, secure: false, sameSite: 'lax' });
+    res.cookie('token', token, { httpOnly: true, secure: false });
     next();
   })(req, res, next);
 }, (req, res) => {

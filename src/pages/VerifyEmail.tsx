@@ -60,8 +60,6 @@ function VerifyEmail() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           token,
-          id: userId,
-          email: queryEmail,
         }),
       });
 

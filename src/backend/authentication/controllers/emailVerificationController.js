@@ -35,10 +35,8 @@ const emailVerification = async (req, res) => {
                 });
 
             if (!verificationToken) {
-                console.log('it ends here');
                 return false;
             }
-
             const user = await User.findByPk(
                 verificationToken.user_id,
                 { transaction }

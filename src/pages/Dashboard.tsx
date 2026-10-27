@@ -31,7 +31,7 @@ function Dashboard() {
 
         const res = await fetch("/api/auth/me", {
           method: "GET",
-          credentials: "include",
+          credentials: 'include',
           headers,
         });
 
@@ -63,7 +63,7 @@ function Dashboard() {
           localStorage.setItem("user_email", email);
         }
       } catch (err) {
-        console.error("Error fetching to Dashboard:", err);
+        console.error(err);
       }
     };
     getResponse();

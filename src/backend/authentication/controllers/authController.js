@@ -172,7 +172,7 @@ exports.resendVerification = async (req, res) => {
         const findUser = await User.findOne({
             where: { email }
         });
-        if (!findUser || findUser.email_verified) {
+        if (!findUser || findUser.email_verified === true) {
             return res.status(200).json({
                 msg: 'If an unverified account exists for this email, a verification email will be sent.'
             });
@@ -213,8 +213,8 @@ exports.resendVerification = async (req, res) => {
 exports.LogoutHandler = async (req, res) => {
     res.clearCookie('token', {
         httpOnly: true,
-        secure: false
-    });
+        secure: false,
+    }); 
     return res.status(200).json({
         msg: 'Logged out successfully!'
     });

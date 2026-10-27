@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, AlertCircle, Loader2, MailCheck } from "lucide-react";
+import { resendVerification } from "../services/authService";
 
 function GmailIcon({ size = 40, className = "" }: { size?: number; className?: string }) {
   return (
@@ -47,6 +48,21 @@ function VerifyEmail() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isResending, setIsResending] = useState(false);
+  const [resendSuccess, setResendSuccess] = useState(false);
+
+  const handleResend = async () => {
+    if (!email.trim() || isResending) return;
+    setIsResending(true);
+    try {
+      await resendVerification(email.trim());
+      setResendSuccess(true);
+    } catch {
+      // Allow retry
+    } finally {
+      setIsResending(false);
+    }
+  };
 
   const handleVerifyEmail = async () => {
     if (!token) return;
@@ -167,9 +183,34 @@ function VerifyEmail() {
               <p>{errorMessage || t("auth.invalidVerificationLink")}</p>
             </header>
 
+            {email && (
+              <div className="verify-actions" style={{ marginBottom: "1rem" }}>
+                <button
+                  type="button"
+                  className="login-submit verify-submit-btn"
+                  onClick={handleResend}
+                  disabled={isResending}
+                >
+                  {isResending ? (
+                    <>
+                      <Loader2 className="verify-spinner-icon" size={18} />
+                      <span>{t("auth.resendingVerification") || "Sending..."}</span>
+                    </>
+                  ) : (
+                    <span>{t("auth.resendVerification") || "Resend verification email"}</span>
+                  )}
+                </button>
+                {resendSuccess && (
+                  <p className="login-success" style={{ marginTop: "1rem" }} role="status">
+                    {t("auth.verificationEmailSent") || "If your account requires verification, a new verification email will be sent."}
+                  </p>
+                )}
+              </div>
+            )}
+
             <p className="login-signup">
-              <Link to="/register" className="login-text-link">
-                ← {t("auth.backToRegister")}
+              <Link to="/login" className="login-text-link">
+                ← {t("auth.backToLogin") || "Back to login"}
               </Link>
             </p>
           </div>

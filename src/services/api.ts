@@ -30,8 +30,8 @@ export async function apiRequest<T>(
     try {
       const data = await response.json();
 
-      if (data.message) {
-        message = data.message;
+      if (data.message || data.msg) {
+        message = data.message || data.msg;
       }
     } catch (err) {
       // Response did not contain JSON.

@@ -99,6 +99,11 @@ const ar = {
       openGmail: "فتح Gmail",
       goToLogin: "الذهاب إلى تسجيل الدخول",
       backToRegister: "العودة إلى إنشاء الحساب",
+      emailNotVerified: "يرجى التحقق من بريدك الإلكتروني قبل تسجيل الدخول.",
+      resendVerification: "إعادة إرسال بريد التحقق",
+      resendingVerification: "جارٍ الإرسال...",
+      verificationEmailSent: "إذا كان حسابك يتطلب التحقق، فسيتم إرسال بريد تحقق جديد.",
+      resendVerificationFailed: "فشل إرسال بريد التحقق. يرجى المحاولة مرة أخرى.",
     },
 
 

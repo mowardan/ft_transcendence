@@ -99,6 +99,11 @@ const fr = {
       openGmail: "Ouvrir Gmail",
       goToLogin: "Aller à la connexion",
       backToRegister: "Retour à l'inscription",
+      emailNotVerified: "Veuillez vérifier votre adresse e-mail avant de vous connecter.",
+      resendVerification: "Renvoyer l'e-mail de vérification",
+      resendingVerification: "Envoi en cours...",
+      verificationEmailSent: "Si votre compte nécessite une vérification, un nouvel e-mail sera envoyé.",
+      resendVerificationFailed: "Échec de l'envoi de l'e-mail de vérification. Veuillez réessayer.",
     },
 
 

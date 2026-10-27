@@ -99,6 +99,11 @@ const en = {
       openGmail: "Open Gmail",
       goToLogin: "Go to Login",
       backToRegister: "Back to Register",
+      emailNotVerified: "Please verify your email address before signing in.",
+      resendVerification: "Resend verification email",
+      resendingVerification: "Sending...",
+      verificationEmailSent: "If your account requires verification, a new verification email will be sent.",
+      resendVerificationFailed: "Failed to resend verification email. Please try again.",
     },
 
 

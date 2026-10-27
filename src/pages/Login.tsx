@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-
+import { Loader2 } from "lucide-react";
+import { resendVerification } from "../services/authService";
 
 function Login() {
   const { t } = useTranslation();
@@ -11,10 +12,35 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [isUnverified, setIsUnverified] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [resendError, setResendError] = useState("");
+
+  async function handleResendVerification() {
+    if (!email.trim() || isResending) return;
+    setIsResending(true);
+    setResendError("");
+    try {
+      await resendVerification(email.trim());
+      navigate("/verify-email", { state: { email: email.trim() } });
+    } catch (err: unknown) {
+      const fallbackMsg =
+        t("auth.resendVerificationFailed") ||
+        "Failed to resend verification email. Please try again.";
+      const errMsg =
+        err instanceof Error && err.message && err.message !== "Request failed."
+          ? err.message
+          : fallbackMsg;
+      setResendError(errMsg);
+      setIsResending(false);
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setResendError("");
+    setIsUnverified(false);
     if (!email.trim() || !password) {
       setError(t("auth.requiredFields"));
       return;
@@ -66,6 +92,25 @@ function Login() {
       if (res.status === 401) {
         // Wrong email or password
         setError(t("auth.invalidCredentials") ?? "Invalid email or password.");
+        return;
+      }
+      if (res.status === 403) {
+        // Unverified email check
+        const isEmailNotVerified =
+          data.code === "EMAIL_NOT_VERIFIED" ||
+          (typeof data.msg === "string" && data.msg.toLowerCase().includes("verify"));
+
+        if (isEmailNotVerified) {
+          setIsUnverified(true);
+          setError(
+            data.msg ??
+              t("auth.emailNotVerified") ??
+              "Please verify your email address before signing in."
+          );
+          return;
+        }
+
+        setError(data.msg ?? "Access forbidden.");
         return;
       }
       if (res.status === 500) {
@@ -163,9 +208,34 @@ function Login() {
           </div>
 
           {error && (
-            <p className="login-error" role="alert">
-              {error}
-            </p>
+            <div className="login-error" role="alert">
+              <div>{error}</div>
+              {isUnverified && (
+                <div className="login-resend-wrapper">
+                  <button
+                    type="button"
+                    className="login-resend-btn"
+                    onClick={handleResendVerification}
+                    disabled={isResending}
+                  >
+                    {isResending ? (
+                      <>
+                        <Loader2 className="verify-spinner-icon" size={14} />
+                        <span>{t("auth.resendingVerification") || "Sending..."}</span>
+                      </>
+                    ) : (
+                      <span>{t("auth.resendVerification") || "Resend verification email"}</span>
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {resendError && (
+            <div className="login-error" role="alert">
+              <div>{resendError}</div>
+            </div>
           )}
 
           <button

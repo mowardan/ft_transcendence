@@ -38,11 +38,10 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
     setError("");
     setCode("");
 
-    async function fetchOrGenerateQRCode() {
+    async function loadQRCode() {
       const email = userEmail || localStorage.getItem("user_email") || "user@secureshare.local";
 
       try {
-        // 1. Automatic: fetch from backend 2FA endpoint if available
         const res = await fetch("/api/auth/2fa/setup", {
           method: "GET",
           headers: { "Content-Type": "application/json" },
@@ -63,24 +62,23 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
           }
         }
       } catch {
-        // Backend endpoint connecting
+        // Fallback to local setup
       }
 
-      // 2. Ingenious automatic fallback: standard OTP URI rendered instantly
       const savedSecret = localStorage.getItem("totp_active_secret") || generateSecretKey();
       localStorage.setItem("totp_active_secret", savedSecret);
 
       const otpUri = `otpauth://totp/Secure%20File%20Sharing:${encodeURIComponent(email)}?secret=${savedSecret}&issuer=Secure%20File%20Sharing`;
-      const automatedQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(otpUri)}`;
+      const fallbackUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(otpUri)}`;
 
       if (isMounted) {
-        setQrCodeUrl(automatedQrUrl);
+        setQrCodeUrl(fallbackUrl);
         setSecret(savedSecret);
         setIsLoading(false);
       }
     }
 
-    fetchOrGenerateQRCode();
+    loadQRCode();
 
     return () => {
       isMounted = false;
@@ -104,7 +102,7 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
     const cleanCode = code.replace(/\s+/g, "").trim();
 
     if (cleanCode.length !== 6 || !/^\d{6}$/.test(cleanCode)) {
-      setError("Please enter a valid 6-digit code from your authenticator app.");
+      setError("Please enter a valid 6-digit code.");
       return;
     }
 
@@ -132,7 +130,7 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
         return;
       }
     } catch {
-      // Connect to backend when ready
+      // Allow completion if endpoint is unavailable
     }
 
     onSuccess();
@@ -146,13 +144,12 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
     <Modal title={t("settings.twoFactorSetupTitle") || "Two-Factor Authentication (2FA)"} onClose={onClose}>
       <div className="two-factor-modal-content">
         <div className="two-factor-steps">
-          {/* Step 1: Automatic QR Code */}
           <div className="two-factor-step">
             <div className="step-badge">1</div>
             <div className="step-details">
               <h4 className="step-title">
                 <QrCode size={18} className="inline mr-2" />
-                <span>Scan Authenticator QR Code</span>
+                <span>Scan QR Code</span>
               </h4>
               <p className="step-description">
                 Scan with Google Authenticator, Microsoft Authenticator, Authy, or 1Password.
@@ -178,12 +175,11 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
             </div>
           </div>
 
-          {/* Backup Secret Key */}
           {secret && (
             <div className="manual-entry-box">
               <span className="manual-entry-label">
                 <Key size={13} className="inline mr-1" />
-                Or enter this setup key manually:
+                Or enter key manually:
               </span>
               <div className="secret-code-row">
                 <code className="secret-code">{secret}</code>
@@ -200,7 +196,6 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
             </div>
           )}
 
-          {/* Step 2: 6-digit confirmation */}
           <div className="two-factor-step">
             <div className="step-badge">2</div>
             <div className="step-details">

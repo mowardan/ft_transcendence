@@ -1295,7 +1295,7 @@ textarea {
   border-color: var(--danger-hover);
 }
 
-/* ── Two-Factor Authentication (2FA) Setup ────── */
+/* Two-Factor Authentication */
 .two-factor-active-status {
   display: flex;
   align-items: center;

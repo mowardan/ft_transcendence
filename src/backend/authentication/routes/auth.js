@@ -1,9 +1,9 @@
 const { Router } = require("express");
-// const 
-  // {
-    // limiterLogin,
-    // limiterRegister
-  // }  = require("../middlewares/rateLimiting");
+const 
+  {
+    limiterLogin,
+    limiterRegister
+  }  = require("../middlewares/rateLimiting");
 const {
   login,
   register,
@@ -22,9 +22,10 @@ const router = Router();
 
 
 
-router.post('/register', validateResult, validateRegister, register);
+router.post('/register', limiterRegister, validateResult, validateRegister, register);
 
 router.post('/login',
+    limiterLogin,
 	  validateResult,
     validateLogin,
     login,

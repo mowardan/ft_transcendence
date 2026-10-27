@@ -3,7 +3,7 @@ const { sendPasswordResetEmail } = require('../services/sendResetPasswordEmail')
 const { LinkVerification } = require('../middlewares/reset-passwordLinkVerify');
 const { validateResult } = require('../utils/validations');
 const resetPassword = require('../middlewares/reset-password');
-// const {limiterForgotPassword} = require("../middlewares/rateLimiting");
+const {limiterForgotPassword} = require("../middlewares/rateLimiting");
 const path = require('path');
 const { sendVerificationEmail } = require('../services/sendVerificationEmail');
 const { emailVerification } = require('../controllers/emailVerificationController');
@@ -15,7 +15,7 @@ router.patch('/users/me', validateResult, authenticateJWT, (req, res) => {
     res.sendStatus(200);
 });
 
-router.post('/forget-password', validateResult, sendMail);
+router.post('/forget-password', limiterForgotPassword, validateResult, sendMail);
 
 router.get('/reset-password', validateResult, LinkVerification, (req, res) => {
     res.sendStatus(200);

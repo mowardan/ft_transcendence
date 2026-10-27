@@ -15,7 +15,7 @@ router.patch('/users/me', validateResult, authenticateJWT, (req, res) => {
     res.sendStatus(200);
 });
 
-router.post('/forget-password', limiterForgotPassword, validateResult, sendMail);
+router.post('/forget-password', limiterForgotPassword, validateResult, sendPasswordResetEmail);
 
 router.get('/reset-password', validateResult, LinkVerification, (req, res) => {
     res.sendStatus(200);

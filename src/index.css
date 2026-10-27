@@ -1084,6 +1084,32 @@ textarea {
   border: 1px solid var(--border);
 }
 
+a.verify-icon-pending:hover {
+  transform: scale(1.05);
+  border-color: var(--text-muted);
+}
+
+.verify-gmail-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  cursor: pointer;
+  margin: 0.25rem auto 0.75rem;
+}
+
+.verify-gmail-btn:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  border-color: var(--text-muted);
+}
+
 .verify-email-badge {
   display: inline-flex;
   align-items: center;

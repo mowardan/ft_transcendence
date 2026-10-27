@@ -1,9 +1,29 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CheckCircle2, AlertCircle, Mail, Loader2, ArrowLeft } from "lucide-react";
+import { CheckCircle2, AlertCircle, Loader2, MailCheck } from "lucide-react";
 
-type VerificationState = "pending" | "loading" | "success" | "error";
+function GmailIcon({ size = 40, className = "" }: { size?: number; className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      xmlSpace="preserve"
+      viewBox="0 0 512 512"
+      width={size}
+      height={size}
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M34.9 448h81.5V250.2L0 163v250.2C0 432.5 15.7 448 34.9 448" fill="#4285f4" />
+      <path d="M395.6 448h81.5c19.3 0 34.9-15.7 34.9-34.9V163l-116.4 87.3" fill="#34a853" />
+      <path d="M395.6 99v151.3L512 163v-46.5c0-43.2-49.3-67.8-83.8-41.9" fill="#fbbc04" />
+      <path d="M116.4 250.2V99L256 203.7 395.6 99v151.3L256 355" fill="#ea4335" />
+      <path d="M0 116.4V163l116.4 87.3V99L83.8 74.5C49.2 48.6 0 73.2 0 116.4" fill="#c5221f" />
+    </svg>
+  );
+}
+
+type VerificationState = "pending" | "ready" | "success" | "error";
 
 function VerifyEmail() {
   const { t } = useTranslation();
@@ -14,106 +34,66 @@ function VerifyEmail() {
   const userId = searchParams.get("id");
   const queryEmail = searchParams.get("email");
   const queryStatus = searchParams.get("status");
-  const queryVerified = searchParams.get("verified");
 
-  const stateEmail = (location.state as { email?: string; fromRegister?: boolean })?.email;
+  const stateEmail = (location.state as { email?: string })?.email;
   const email = stateEmail || queryEmail || "";
 
   const [verificationState, setVerificationState] = useState<VerificationState>(() => {
-    if (queryStatus === "success" || queryVerified === "true") {
-      return "success";
-    }
-    if (queryStatus === "error" || queryStatus === "failed" || queryVerified === "false") {
-      return "error";
-    }
-    if (token) {
-      return "loading";
-    }
+    if (queryStatus === "success") return "success";
+    if (queryStatus === "error" || queryStatus === "failed") return "error";
+    if (token) return "ready";
     return "pending";
   });
 
-  const [errorMessage, setErrorMessage] = useState<string>("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  useEffect(() => {
-    // If backend redirected with explicit status, state is already initialized
-    if (queryStatus === "success" || queryVerified === "true") {
-      setVerificationState("success");
-      return;
-    }
-    if (queryStatus === "error" || queryStatus === "failed" || queryVerified === "false") {
-      setVerificationState("error");
-      setErrorMessage(t("auth.invalidVerificationLink"));
-      return;
-    }
+  const handleVerifyEmail = async () => {
+    if (!token) return;
 
-    // If no token in URL, stay on pending (check inbox) screen
-    if (!token) {
-      setVerificationState("pending");
-      return;
-    }
+    setIsSubmitting(true);
+    setErrorMessage("");
 
-    let isMounted = true;
+    try {
+      let res = await fetch("/api/verify-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token,
+          id: userId,
+          email: queryEmail,
+        }),
+      });
 
-    async function verifyToken() {
-      setVerificationState("loading");
-      setErrorMessage("");
-
-      const queryArgs = new URLSearchParams();
-      queryArgs.set("token", token as string);
-      if (userId) queryArgs.set("id", userId);
-      if (queryEmail) queryArgs.set("email", queryEmail);
-
-      try {
-        // Attempt 1: GET /api/verify-email
-        let res = await fetch(`/api/verify-email?${queryArgs.toString()}`, {
-          method: "GET",
+      if (res.status === 404 || res.status === 405) {
+        res = await fetch("/api/auth/verify-email", {
+          method: "POST",
           headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            token,
+            id: userId,
+            email: queryEmail,
+          }),
         });
-
-        // Attempt 2: If 404, fallback to /api/auth/verify-email
-        if (res.status === 404) {
-          res = await fetch(`/api/auth/verify-email?${queryArgs.toString()}`, {
-            method: "GET",
-            headers: { "Content-Type": "application/json" },
-          });
-        }
-
-        // Attempt 3: If 404/405, fallback to POST /api/auth/verify-email
-        if (res.status === 404 || res.status === 405) {
-          res = await fetch("/api/auth/verify-email", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ token, id: userId, email: queryEmail }),
-          });
-        }
-
-        if (!isMounted) return;
-
-        if (res.ok) {
-          setVerificationState("success");
-          return;
-        }
-
-        const data = await res.json().catch(() => null);
-        const serverError =
-          data?.message || data?.msg || data?.error || t("auth.invalidVerificationLink");
-
-        setErrorMessage(serverError);
-        setVerificationState("error");
-      } catch (err) {
-        if (!isMounted) return;
-        console.error("Email verification error:", err);
-        setErrorMessage(t("auth.invalidVerificationLink"));
-        setVerificationState("error");
       }
+
+      if (res.ok) {
+        setVerificationState("success");
+        return;
+      }
+
+      const data = await res.json().catch(() => null);
+      const message =
+        data?.message || data?.msg || data?.error || t("auth.invalidVerificationLink");
+      setErrorMessage(message);
+      setVerificationState("error");
+    } catch {
+      setErrorMessage(t("auth.invalidVerificationLink"));
+      setVerificationState("error");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    verifyToken();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [token, userId, queryEmail, queryStatus, queryVerified, t]);
+  };
 
   return (
     <main className="login-page">
@@ -122,21 +102,39 @@ function VerifyEmail() {
           <span>{t("app.name")}</span>
         </Link>
 
-        {verificationState === "loading" && (
-          <div className="verify-content" role="status">
-            <div className="verify-icon-wrapper verify-icon-loading">
-              <Loader2 className="verify-spinner-icon" size={36} />
+        {verificationState === "ready" && (
+          <div className="verify-content">
+            <div className="verify-icon-wrapper verify-icon-pending">
+              <MailCheck size={38} />
             </div>
 
             <header className="login-heading">
-              <h1 id="verify-card-title">{t("auth.verifyingEmail")}</h1>
-              <p>{t("auth.verifyingSubtitle")}</p>
+              <h1 id="verify-card-title">{t("auth.verifyEmailTitle")}</h1>
+              <p>{t("auth.confirmVerificationPrompt")}</p>
             </header>
 
             <div className="verify-actions">
-              <Link to="/login" className="login-text-link verify-back-link">
-                <ArrowLeft size={16} /> {t("auth.backToLogin")}
-              </Link>
+              <button
+                type="button"
+                className="login-submit verify-submit-btn"
+                onClick={handleVerifyEmail}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="verify-spinner-icon" size={18} />
+                    <span>{t("auth.verifyingEmail")}</span>
+                  </>
+                ) : (
+                  <span>{t("auth.verifyEmailButton")}</span>
+                )}
+              </button>
+
+              <p className="login-signup">
+                <Link to="/login" className="login-text-link">
+                  ← {t("auth.backToLogin")}
+                </Link>
+              </p>
             </div>
           </div>
         )}
@@ -152,11 +150,11 @@ function VerifyEmail() {
               <p>{t("auth.emailVerifiedMessage")}</p>
             </header>
 
-            <div className="verify-actions">
-              <Link to="/login" className="login-submit verify-submit-btn">
-                {t("auth.goToLogin")}
+            <p className="login-signup">
+              <Link to="/login" className="login-text-link">
+                ← {t("auth.backToLogin")}
               </Link>
-            </div>
+            </p>
           </div>
         )}
 
@@ -171,25 +169,16 @@ function VerifyEmail() {
               <p>{errorMessage || t("auth.invalidVerificationLink")}</p>
             </header>
 
-            <div className="verify-actions">
-              <Link to="/login" className="login-submit verify-submit-btn">
-                {t("auth.backToLogin")}
+            <p className="login-signup">
+              <Link to="/register" className="login-text-link">
+                ← {t("auth.backToRegister")}
               </Link>
-              <p className="login-signup">
-                <Link to="/register" className="login-text-link">
-                  {t("auth.backToRegister")}
-                </Link>
-              </p>
-            </div>
+            </p>
           </div>
         )}
 
         {verificationState === "pending" && (
           <div className="verify-content">
-            <div className="verify-icon-wrapper verify-icon-pending">
-              <Mail size={38} />
-            </div>
-
             <header className="login-heading">
               <h1 id="verify-card-title">{t("auth.checkYourEmail")}</h1>
               <p>{t("auth.verificationSentDescription")}</p>
@@ -207,11 +196,24 @@ function VerifyEmail() {
 
             <p className="verify-spam-note">{t("auth.spamNotice")}</p>
 
-            <div className="verify-actions">
-              <Link to="/login" className="login-submit verify-submit-btn">
-                {t("auth.backToLogin")}
-              </Link>
+            <div className="verify-actions" style={{ display: "flex", justifyContent: "center" }}>
+              <a
+                href="https://mail.google.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="verify-gmail-btn"
+                title="Open Gmail"
+                aria-label="Open Gmail"
+              >
+                <GmailIcon size={34} />
+              </a>
             </div>
+
+            <p className="login-signup">
+              <Link to="/login" className="login-text-link">
+                ← {t("auth.backToLogin")}
+              </Link>
+            </p>
           </div>
         )}
       </section>

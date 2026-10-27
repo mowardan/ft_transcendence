@@ -42,11 +42,8 @@ function Register() {
           password
         })
       });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (response.status === 201) {
-        navigate("/login");
+      if (response.status == 201) {
+        navigate("/verify-email", { state: { email: email.trim(), fromRegister: true } });
         return;
       }
 
@@ -78,7 +75,7 @@ function Register() {
 
   function handleGoogleRegister() {
     // Connect to the agreed Google OAuth flow when available.
-    window.location.href = 
+    window.location.href =
       "http://localhost:5400/api/auth/google";
     // setError(t("auth.googleNotConnected"));
   }

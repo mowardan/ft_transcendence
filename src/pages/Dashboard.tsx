@@ -23,15 +23,11 @@ function Dashboard() {
   const [allFiles, setAllFiles] = useState<File[]>([]);
 
   useEffect(() => {
-    const token = localStorage.getItem("auth_token");
     const getResponse = async () => {
       try {
         const headers: Record<string, string> = {
           "Content-Type": "application/json",
         };
-        if (token) {
-          headers["Authorization"] = `Bearer ${token}`;
-        }
 
         const res = await fetch("/api/auth/me", {
           method: "GET",

@@ -11,7 +11,7 @@ services:
   pg:
     image: postgres:latest
     container_name: pg
-    env_file: ./src/backend/authentication/init/.env
+    env_file: ./src/backend/authentication/.env
     networks:
       - secure_network
     restart: unless-stopped

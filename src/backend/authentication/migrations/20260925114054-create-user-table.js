@@ -24,12 +24,15 @@ module.exports = {
             password: {
                 type: DataTypes.STRING,
                 allowNull: true,
-                defaultValue: 'null',
             },
-            picture_path: {
+            picture_url: {
                 type: DataTypes.STRING,
                 allowNull: true,
                 defaultValue: 'null',
+            },
+            email_verified: {
+                type: DataTypes.BOOLEAN,
+                defaultValue: false,
             },
             createdAt: {
                 allowNull: false,

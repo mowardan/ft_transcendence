@@ -24,6 +24,6 @@ export function register(data: RegisterRequest) {
 export function logout(token: string) {
   return apiRequest<void>("/api/auth/logout", {
     method: "POST",
-    token,
+    credentials: 'include'
   });
 }

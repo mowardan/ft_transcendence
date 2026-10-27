@@ -41,7 +41,7 @@ function Profile() {
     () => localStorage.getItem("user_email") || ""
   );
 
-  // Avatar state: uses backend photo (e.g. Google profile picture or DB picture_path) if available,
+  // Avatar state: uses backend photo (e.g. Google profile picture or DB picture_url) if available,
   // or a user-selected avatar, otherwise picks a random avatar.
   const [avatarUrl, setAvatarUrl] = useState<string>(() => {
     const isCustomized =
@@ -71,22 +71,15 @@ function Profile() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const token =
-      localStorage.getItem("token") ||
-      localStorage.getItem("auth_token") ||
-      "";
 
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-    if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
-    }
 
     fetch("/api/auth/me", {
       method: "GET",
-      credentials: "include",
       headers,
+      credentials: "include",
     })
       .then((res) => {
         if (res.status === 401) {

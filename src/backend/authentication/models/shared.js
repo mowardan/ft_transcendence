@@ -1,17 +1,17 @@
 'use strict';
+const {
+  Model
+} = require('sequelize');
 
-const { DataTypes } = require('sequelize');
-
-/** @type {import('sequelize-cli').Migration} */
-module.exports = {
-  async up ({ context: queryInterface }) {
+module.exports = (sequelize, DataTypes) => {
+	class shared extends Model {
     /**
-     * Add altering commands here.
-     *
-     * Example:
-     * await queryInterface.createTable('users', { id: Sequelize.INTEGER });
+     * Helper method for defining associations.
+     * This method is not a part of Sequelize lifecycle.
+     * The `models/index` file will call this method automatically.
      */
-    await queryInterface.createTable('Shared', {
+	}
+	shared.init({
 		id: {
 			primaryKey: true,
 			allowNull: false,
@@ -44,10 +44,9 @@ module.exports = {
 			allowNull: false,
 			type: DataTypes.DATE
 		},
-    })
-  },
-
-  async down ({context: queryInterface }) {
-	await queryInterface.dropTable('Shared');
-  }
+	}, {
+		sequelize,
+		modelName: 'shared',
+	});
+	return shared;
 };

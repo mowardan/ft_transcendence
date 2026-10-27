@@ -78,6 +78,7 @@ function Profile() {
 
     fetch("/api/auth/me", {
       method: "GET",
+      headers,
       credentials: "include",
     })
       .then((res) => {

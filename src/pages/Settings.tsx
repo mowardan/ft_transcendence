@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Shield, Key, Bell, CheckCircle2, AlertCircle } from "lucide-react";
+import { Shield, Key, Bell, CheckCircle2, AlertCircle, QrCode } from "lucide-react";
 
 import Input from "../components/Input";
 import Button from "../components/Button";
+import TwoFactorModal from "../components/TwoFactorModal";
 import { changePassword } from "../services/userService";
 
 function Settings() {
@@ -19,6 +20,8 @@ function Settings() {
     return saved !== null ? saved === "true" : false;
   });
 
+  const [is2FAModalOpen, setIs2FAModalOpen] = useState(false);
+
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
@@ -27,8 +30,12 @@ function Settings() {
 
   function handleToggle2FA(e: React.ChangeEvent<HTMLInputElement>) {
     const checked = e.target.checked;
-    setTwoFactor(checked);
-    localStorage.setItem("settings_2fa", String(checked));
+    if (checked) {
+      setIs2FAModalOpen(true);
+    } else {
+      setTwoFactor(false);
+      localStorage.setItem("settings_2fa", "false");
+    }
   }
 
   function handleToggleNotifications(e: React.ChangeEvent<HTMLInputElement>) {
@@ -90,6 +97,19 @@ function Settings() {
             <div>
               <p className="setting-label">{t("settings.twoFactor")}</p>
               <p className="setting-desc">{t("settings.twoFactorDesc")}</p>
+              {twoFactor && (
+                <div className="two-factor-active-status">
+                  <span className="two-factor-badge">Active</span>
+                  <button
+                    type="button"
+                    className="settings-link-btn"
+                    onClick={() => setIs2FAModalOpen(true)}
+                  >
+                    <QrCode size={14} className="inline mr-1" />
+                    <span>View QR Code / Key</span>
+                  </button>
+                </div>
+              )}
             </div>
             <label className="toggle-switch">
               <input
@@ -172,6 +192,15 @@ function Settings() {
           </div>
         </div>
       </div>
+
+      <TwoFactorModal
+        isOpen={is2FAModalOpen}
+        onClose={() => setIs2FAModalOpen(false)}
+        onSuccess={() => {
+          setTwoFactor(true);
+          localStorage.setItem("settings_2fa", "true");
+        }}
+      />
     </div>
   );
 }

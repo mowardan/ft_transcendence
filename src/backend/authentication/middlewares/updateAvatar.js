@@ -27,7 +27,7 @@ const updateAvatar = async (req, res) => {
 
     await User.update(
         {
-            picture_path: avatarUrl
+            picture_url: avatarUrl
         },
         {
             where: { id: user.id }

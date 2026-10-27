@@ -1,16 +1,19 @@
 const { validationResult } = require("express-validator");
+const crypto = require('crypto');
 const jwt = require("jsonwebtoken");
-const db = require('../models');
+const { User, Email_verification_token } = require('../models');
 const { jwtDecode } = require('jwt-decode');
 const bcrypt = require("bcryptjs");
 const { where } = require("sequelize");
 const { use } = require("passport");
+const { stat } = require("fs");
+const { sendVerificationEmail } = require('../services/sendVerificationEmail');
+const { send } = require("process");
 
 require("dotenv").config({
     quiet: true,
 });
 
-const User = db.User; 
 
 exports.register = async (req, res) => {
 	const errors = validationResult(req);
@@ -36,24 +39,45 @@ exports.register = async (req, res) => {
             });
         }
         const hashedPassword = await bcrypt.hash(password, 12);
-        const user = await User.create({
+        const newUser = await User.create({
             username: fullName,
             email,
             password: hashedPassword,
+            email_verified: false,
         }, {
-            fields: ['username', 'email', 'password']
+            fields: ['username', 'email', 'password', 'email_verified']
         }
         );
+        const token = crypto.randomBytes(32).toString('hex');
+
+        const hashedToken = crypto
+            .createHash('sha256')
+            .update(token)
+            .digest('hex');
         
+        await Email_verification_token.create({
+            user_id: newUser.id,
+            token_hash: hashedToken,
+            expires_at: new Date(Date.now() + 15 * 60 * 1000),
+        }, {
+            fields: ['user_id', 'token_hash', 'expires_at']
+        });
+        await sendVerificationEmail(email, newUser.id, token, fullName);
         return res.status(201).json({
-            status: 'Success',
-            msg: 'User created successfully.',
+            status: 'success',
+            msg: 'Registration successful. Check your email to verify your account.',
         });
     } catch (error) {
+        if (error.name === 'SequelizeUniqueConstraintError') {
+            return res.status(500).json({
+                status: 'error',
+                msg: 'This email has already been used.'
+            });
+        }
+        console.log(error);
         return res.status(500).json({
             status: 'error',
             msg: 'Internal server error.',
-            errors: error.message,
         });
     }
 }
@@ -83,7 +107,13 @@ exports.login = async (req, res) => {
                     errors: [{ msg: "Invalid credentials" }]
                 });
         }
-        
+        if (!user.email_verified) {
+            return res.status(403).json({
+                status: 'error',
+                code: 'EMAIL_NOT_VERIFIED',
+                msg: 'Please verify your email address before signing in.'
+            });
+        }
         const token = jwt.sign(
             { id: user.id },
             process.env.JWT_SECRET_KEY,
@@ -98,7 +128,6 @@ exports.login = async (req, res) => {
             user: {
                 user: user.username,
                 email,
-                token
             }
         });
     }
@@ -126,11 +155,47 @@ exports.profile = async (req, res) => {
         necessaryUserInfo = {
             username: findUser.username,
             email: findUser.email,
-            photo: findUser.picture_path
+            photo: findUser.picture_url
         }
     }
     return res.status(200).json({
         msg: "this is the profile page.",
         user: necessaryUserInfo,
     })
+}
+
+exports.resendVerification = async (req, res) => {
+    const { email } = req.body;
+    const findUser = await User.findone({
+        where: { email }
+    });
+    if (!findUser || findUser.email_verified) {
+        return res.status(200).json({
+            msg: 'If an unverified account exists for this email, a verification email will be sent.'
+        });
+    }
+    const newToken = crypto.randomBytes(32).toString('hex');
+
+    const newHashedToken = crypto
+        .createHash('sha256')
+        .update(newToken)
+        .digest('hex');
+    const [updateCount] = await Email_verification_token.update(
+        {
+            token_hash: newHashedToken,
+            expires_at: new Date(Date.now() + 15 * 60 * 1000)
+        },
+        {
+            where: { id: findUser.id }
+        }
+    );
+    if (updateCount === 0) {
+        return res.status(500).json({
+            msg: 'Unable to generate a new verification link.'
+        });
+    }
+    await sendVerificationEmail(email, findUser, newToken);
+    return res.status(200).json({
+        msg: 'If an unverified account exists for this email, a verification email will be sent.'
+    });
 }

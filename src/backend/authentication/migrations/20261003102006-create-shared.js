@@ -1,5 +1,6 @@
 'use strict';
 
+const { table } = require('node:console');
 const { DataTypes } = require('sequelize');
 
 /** @type {import('sequelize-cli').Migration} */
@@ -11,41 +12,43 @@ module.exports = {
      * Example:
      * await queryInterface.createTable('users', { id: Sequelize.INTEGER });
      */
-    await queryInterface.createTable('Files', {
+    await queryInterface.createTable('Shared', {
 		id: {
 			primaryKey: true,
+			allowNull: false,
 			autoIncrement: true,
 			type: DataTypes.INTEGER,
 		},
-		owner_id: {
+		file_id: {
+			references: {
+				model: 'Files',
+				key: 'id',
+			},
+			type: DataTypes.INTEGER,
+		},
+		recipient_user_id: {
 			type: DataTypes.INTEGER,
 			references: {
 				model: 'Users',
 				key: 'id',
 			},
+			onDelete: 'SET NULL'
 		},
-		filename: {	
-			allowNull: false,
+		permission: {
 			type: DataTypes.STRING,
 		},
-		storage: {
+		created_at: {
 			allowNull: false,
-			type: DataTypes.STRING,
+			type: DataTypes.DATE,
 		},
-		size: {
+		expires_at: {
 			allowNull: false,
-			type: DataTypes.INTEGER,
+			type: DataTypes.DATE
 		},
     })
   },
 
-  async down ({ context: queryInterface }) {
-    /**
-     * Add reverting commands here.
-     *
-     * Example:
-     * await queryInterface.dropTable('users');
-     */
-	await queryInterface.dropTable('Files');
+  async down ({context: queryInterface }) {
+	await queryInterface.dropTable('Shared');
   }
 };

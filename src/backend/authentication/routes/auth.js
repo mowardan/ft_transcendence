@@ -1,11 +1,12 @@
 const { Router } = require("express");
+const path = require('path');
 const limiter  = require("../middlewares/rateLimiting");
 const {
   login,
   register,
-  dashboard,
-  profile
-} = require("../controllers/auth");
+  profile,
+  resendVerification
+} = require("../controllers/authController");
 
 const updateAvatar = require('../middlewares/updateAvatar');
 
@@ -31,8 +32,15 @@ router.get('/google', passport.authenticate("google", {
 
 router.get('/google/redirect', (req, res, next) => {
   passport.authenticate("google", { session: false}, (err, payload) => {
-    if (err) return next(err);
-    if (!payload) return res.sendStatus(500);
+    if (err) return res.sendFile(
+      path.resolve(
+        __dirname,
+        '../public/google-account-link-required.html'
+      )
+    );
+    if (!payload) return res.status(500).json({
+      msg: err.name
+    });
     const token = payload.token;
 
     res.cookie('token', token, { httpOnly: true, secure: false, sameSite: 'lax' });
@@ -46,5 +54,6 @@ router.patch('/avatar', validateResult, authenticateJWT, updateAvatar);
 
 router.get('/me', authenticateJWT, profile);
 
+router.post('/resend-verification', validateResult, resendVerification);
 
 module.exports = router;

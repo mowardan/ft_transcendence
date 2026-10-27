@@ -1,7 +1,7 @@
-const nodEmailer = require('nodemailer');
 const { User } = require('../models');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const transporter = require('../config/mailer');
 
 const getResetKey = (hashedPassword) => {
     return crypto
@@ -10,7 +10,7 @@ const getResetKey = (hashedPassword) => {
             .digest()
 }
 
-const sendMail = async (req, res) => {
+const sendPasswordResetEmail = async (req, res) => {
     try {
         const { email } = req.body;
         console.log(email);
@@ -19,23 +19,12 @@ const sendMail = async (req, res) => {
             where: { email }
         });
 
-        if (!findUser) {
-            return res.status(404).json({
-                msg: "User with this email was not found.",
+        if (!findUser || !findUser.password) {
+            return res.status(200).json({
+                msg: "If an eligible account exists, instructions will be sent.",
             });
         }
-        if (findUser && findUser.password !== 'null') {
-            const transport = nodEmailer.createTransport({
-                service: 'gmail',
-                auth: {
-                    user: process.env.GMAIL_USER,
-                    pass: process.env.GMAIL_APP_PASSWORD
-                },
-            });
-    
-            transport.verify((error, success) => {
-                (error) ? console.error("Connection failed: ", error) : console.log("Transporter is authenticated and ready to go!");
-            });
+        if (findUser && findUser.password) {
             const dynamicSecret = getResetKey(findUser.password);
     
             const token = jwt.sign(
@@ -46,13 +35,16 @@ const sendMail = async (req, res) => {
                 }
             )
     
-            const resetLinkUrl = new URL('http://localhost:5400/reset-password');
+            const resetLinkUrl = new URL(
+                '/reset-password',
+                process.env.APP_BASE_URL
+            );
             resetLinkUrl.searchParams.append('token', token);
             resetLinkUrl.searchParams.append('id', findUser.id);
     
             const resetLink = resetLinkUrl.toString();
             const mailOptions = {
-                from: process.env.GMAIL_USER,
+                from: process.env.SMTP_USER,
                 to: `${email}`,
                 subject: `Reset Your Password - Secure File Sharing`,
                 html: `
@@ -88,23 +80,20 @@ const sendMail = async (req, res) => {
                 `
             };
             
-            const result = await transport.sendMail(mailOptions);
+            const result = await transporter.sendMail(mailOptions);
             return res.status(200).json({
                 msg: 'If an eligible account exists, instructions will be sent.',
-                token
             });
         }
         return res.status(200).json({
             msg: 'If an eligible account exists, instructions will be sent.'
         });
     } catch (error) {
-        console.log(error);
-        return res.json({
-            msg: "Email failed to send.",
-            status: 500,
-            headers: { "Content-Type": "application/json" },
+        console.log('Password-reset email failed: ', error);
+        return res.status(500).json({
+            msg: "Unable to process the request.",
         });
     }
 }
 
-module.exports = {sendMail, getResetKey};
+module.exports = {sendPasswordResetEmail, getResetKey};

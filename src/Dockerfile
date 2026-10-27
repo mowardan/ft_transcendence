@@ -1,10 +1,12 @@
+# syntax=docker/dockerfile:1
 FROM node:latest
 
-COPY ./backend /app
+WORKDIR /app/authentication
 
-WORKDIR /app/authentication/init
+COPY backend/authentication/package*.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev
 
-RUN npm ci
+COPY backend/authentication/ ./
 
 EXPOSE 8081
 

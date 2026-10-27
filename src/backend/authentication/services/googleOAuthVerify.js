@@ -1,9 +1,9 @@
 
 const jwt = require('jsonwebtoken');
 
-const { User, oauth_accounts } = require('../models');
+const { User, oauth_account } = require('../models');
 
-const oauthUser = oauth_accounts;
+const oauthUser = oauth_account;
 
 
 const scopeAliases = {
@@ -23,9 +23,9 @@ async function verifyGoogleOAuth (
             encodeURIComponent(accessToken)
         );
         if (!response.ok) {
-            throw new Error(
-                `Google token-info request failed: HTTP ${response.status}`
-            );
+            return done(null, false, {
+                msg: `Google token-info request failed: HTTP ${response.status}`
+            });
         }
         const tokenInfo = await response.json();
         if (!tokenInfo.scope) {
@@ -64,18 +64,18 @@ async function verifyGoogleOAuth (
                 where: { email: profile._json.email }
             });
             if (findUser) {
-                throw new Error(
+                return done(new Error(
                     "An account with this email already exists. " +
-                    "Authenticate to that account before linking Google."
-                );
+                    "Authenticate to that account before linking Google."),
+                    false);
             }
             const result = await User.sequelize.transaction(async (transaction) => {
                 const newUser = await User.create({
                     username: profile._json.name,
                     email,
-                    picture_path: photo
+                    picture_url: photo
                 }, {
-                    fields: ["username", "email", "picture_path"],
+                    fields: ["username", "email", "picture_url"],
                     transaction
                 });
                 const newOauthAccount = await oauthUser.create({

@@ -4,9 +4,9 @@ const { TableName } = require('pg-promise');
 const { Model, DATE } = require('sequelize');
 
 module.exports = (sequelize, DataTypes) => {
-    class oauth_accounts extends Model {}
+    class oauth_account extends Model {}
 
-    oauth_accounts.init({
+    oauth_account.init({
 		id: {
 			primaryKey: true,
 			type: DataTypes.INTEGER,
@@ -15,7 +15,7 @@ module.exports = (sequelize, DataTypes) => {
 		user_id: {
 			type: DataTypes.INTEGER,
 			references: {
-				model: 'Users',
+				model: 'User',
 				key: 'id'
 			},
 		},
@@ -42,7 +42,7 @@ module.exports = (sequelize, DataTypes) => {
 		},
     }, {
         sequelize,
-        modelName: 'oauth_accounts',
+        modelName: 'oauth_account',
 		tableName: 'Oauth_accounts',
 		indexes: [
 			{
@@ -53,5 +53,5 @@ module.exports = (sequelize, DataTypes) => {
 		]
     });
 
-    return oauth_accounts;
+    return oauth_account;
 };

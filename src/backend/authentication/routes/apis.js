@@ -1,10 +1,12 @@
 const { Router } = require("express");
-const { sendMail } = require('../services/mailSend');
+const { sendPasswordResetEmail } = require('../services/sendResetPasswordEmail');
 const { LinkVerification } = require('../middlewares/reset-passwordLinkVerify');
 const { validateResult } = require('../utils/validations');
 const resetPassword = require('../middlewares/reset-password');
 const path = require('path');
-
+const { sendVerificationEmail } = require('../services/sendVerificationEmail');
+const { emailVerification } = require('../controllers/emailVerificationController');
+    
 const router = Router();
 
 router.patch('/users/me', validateResult, (req, res) => {
@@ -12,7 +14,7 @@ router.patch('/users/me', validateResult, (req, res) => {
     res.sendStatus(200);
 });
 
-router.post('/forget-password', validateResult, sendMail);
+router.post('/forget-password', validateResult, sendPasswordResetEmail);
 
 router.get('/reset-password', validateResult, LinkVerification, (req, res) => {
     res.sendStatus(200);
@@ -28,5 +30,7 @@ router.get('/reset-password/failed', (req, res) => {
         )
     );
 });
+
+router.get('/verify-email', emailVerification);
 
 module.exports = router;

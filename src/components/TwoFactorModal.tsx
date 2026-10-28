@@ -42,21 +42,24 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
       const email = userEmail || localStorage.getItem("user_email") || "user@secureshare.local";
 
       try {
-        const res = await fetch("/api/auth/2fa/setup", {
-          method: "GET",
+        const res = await fetch("/api/auth/2fa/enroll", {
+          method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
+          body: JSON.stringify({ email }),
         });
 
         if (res.ok) {
           const data = await res.json();
           if (isMounted) {
-            if (data.qrCode) {
-              setQrCodeUrl(data.qrCode);
-            } else if (data.uri) {
-              setQrCodeUrl(`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(data.uri)}`);
+            const qr = data.qrCode || data.qr_code || data.qrcode || data.qrCodeUrl;
+            if (qr) {
+              setQrCodeUrl(qr);
+            } else if (data.uri || data.otpauth_url) {
+              const uri = data.uri || data.otpauth_url;
+              setQrCodeUrl(`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(uri)}`);
             }
-            setSecret(data.secret || "");
+            setSecret(data.secret || data.secretKey || "");
             setIsLoading(false);
             return;
           }
@@ -110,11 +113,11 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
     setError("");
 
     try {
-      const res = await fetch("/api/auth/2fa/verify", {
+      const res = await fetch("/api/auth/2fa/verify-login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ code: cleanCode, secret }),
+        body: JSON.stringify({ code: cleanCode }),
       });
 
       if (res.ok) {

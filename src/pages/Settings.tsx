@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Shield, Key, Bell, CheckCircle2, AlertCircle, QrCode } from "lucide-react";
 
@@ -9,6 +10,27 @@ import { changePassword } from "../services/userService";
 
 function Settings() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const res = await fetch("/api/auth/me", {
+          method: "GET",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+        });
+        if (res.status === 401) {
+          localStorage.removeItem("auth_token");
+          localStorage.removeItem("is_authenticated");
+          navigate("/login");
+        }
+      } catch (err) {
+        console.error("Auth check error in Settings:", err);
+      }
+    };
+    checkAuth();
+  }, [navigate]);
 
   const [notifications, setNotifications] = useState(() => {
     const saved = localStorage.getItem("settings_notifications");

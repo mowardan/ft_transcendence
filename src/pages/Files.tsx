@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Search,
@@ -33,6 +34,27 @@ const SORT_OPTIONS: { key: SortField; labelKey: string }[] = [
 
 function Files() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const res = await fetch("/api/auth/me", {
+          method: "GET",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+        });
+        if (res.status === 401) {
+          localStorage.removeItem("auth_token");
+          localStorage.removeItem("is_authenticated");
+          navigate("/login");
+        }
+      } catch (err) {
+        console.error("Auth check error in Files:", err);
+      }
+    };
+    checkAuth();
+  }, [navigate]);
   const {
     files,
     allFiles,

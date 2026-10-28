@@ -1,11 +1,10 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { User as UserIcon, LogIn } from "lucide-react";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeSwitcher from "./ThemeSwitcher";
 import { useTheme } from "../lib/useTheme";
-import { getProfile } from "../services/userService";
 
 export interface HeaderUser {
   username: string;
@@ -18,6 +17,7 @@ export interface HeaderProps {
 
 function Header({ user: propUser }: HeaderProps = {}) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   // Keep theme applied at the top level
   useTheme();
@@ -54,8 +54,17 @@ function Header({ user: propUser }: HeaderProps = {}) {
       credentials: 'include',
       headers,
     })
-      .then((res) => res.json())
+      .then((res) => {
+        if (res.status === 401) {
+          localStorage.removeItem("auth_token");
+          localStorage.removeItem("is_authenticated");
+          navigate("/login");
+          return null;
+        }
+        return res.json();
+      })
       .then((data) => {
+        if (!data) return;
         const user = data.user || data;
         const name =
           (typeof user === "string" ? user : null) ||
@@ -82,21 +91,8 @@ function Header({ user: propUser }: HeaderProps = {}) {
           avatarUrl: currentAvatar || undefined,
         });
       })
-      .catch(() => {
-        getProfile(token)
-          .then((profile) => {
-            if (profile && (profile.fullName || profile.email)) {
-              const name = profile.fullName || profile.email;
-              localStorage.setItem("user_name", name);
-              setLocalUser((prev) => ({
-                username: name,
-                avatarUrl: prev?.avatarUrl,
-              }));
-            }
-          })
-          .catch(() => {
-            // Keep local fallback
-          });
+      .catch((err) => {
+        console.error("Header /api/auth/me error:", err);
       });
   }, [propUser]);
 

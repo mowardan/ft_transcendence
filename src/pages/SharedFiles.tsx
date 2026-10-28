@@ -1,4 +1,5 @@
-import { useState, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Users,
   Share2,
@@ -58,6 +59,28 @@ function formatRelativeDate(date: Date): string {
 
 function SharedFiles() {
   const { t } = useI18n();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const res = await fetch("/api/auth/me", {
+          method: "GET",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+        });
+        if (res.status === 401) {
+          localStorage.removeItem("auth_token");
+          localStorage.removeItem("is_authenticated");
+          navigate("/login");
+        }
+      } catch (err) {
+        console.error("Auth check error in SharedFiles:", err);
+      }
+    };
+    checkAuth();
+  }, [navigate]);
+
   const { allFiles, addFile } = useFiles();
 
   const [activeTab, setActiveTab] = useState<TabType>("with-me");

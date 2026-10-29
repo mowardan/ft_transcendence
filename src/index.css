@@ -1,3 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-button-bg: var(--button-bg);
+  --color-button-text: var(--button-text);
+  --color-button-hover: var(--button-hover);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+}
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
 /* ========================================
    SecureShare Design System
    Classic Monochrome

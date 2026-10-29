@@ -7,7 +7,7 @@ const {
 } = require('../models');
 
 const emailVerification = async (req, res) => {
-    const token = req?.body.token || req.query.token;
+    const token = req?.body.token || req?.query.token;
 
     if (typeof token !== 'string' || !token) {
         return res.status(400).json({

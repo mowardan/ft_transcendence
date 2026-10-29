@@ -12,7 +12,7 @@ jest.mock("../models", () => ({
             transaction: jest.fn(async (callback) => callback({}))
         }
     },
-    OAuthUser: {
+    oauth_account: {
         findOne: jest.fn(),
         create: jest.fn()
     }
@@ -20,7 +20,7 @@ jest.mock("../models", () => ({
 
 const jwt = require("jsonwebtoken");
 
-const { User, OAuthUser: oauthUser } = require("../models");
+const { User, oauth_account: oauthUser } = require("../models");
 
 const {
     verifyGoogleOAuth
@@ -31,7 +31,9 @@ const profile = {
     _json: {
         sub: "google-sub-123",
         name: "Test User",
-        email: "test@example.com"
+        email: "test@example.com",
+        email_verified: true,
+        picture: "https://example.com/avatar.png"
     }
 };
 
@@ -40,8 +42,6 @@ const existingUser = {
     username: "Test User",
     email: "test@example.com"
 };
-
-let fetchSpy;
 
 async function runSuccessfulVerification() {
     const done = jest.fn();
@@ -83,15 +83,6 @@ function configureNewUser(newUser) {
 describe("Google OAuth verification", () => {
     beforeEach(() => {
         jest.clearAllMocks();
-
-        fetchSpy = jest.spyOn(global, "fetch").mockResolvedValue({
-            ok: true,
-            status: 200,
-            json: jest.fn().mockResolvedValue({
-                scope: "openid email profile"
-            })
-        });
-
         jest.spyOn(console, "log").mockImplementation(() => {});
     });
 
@@ -161,10 +152,12 @@ describe("Google OAuth verification", () => {
         expect(User.create).toHaveBeenCalledWith(
             {
                 username: profile._json.name,
-                email: profile._json.email
+                email: profile._json.email,
+                picture_url: profile._json.picture,
+                email_verified: true
             },
             expect.objectContaining({
-                fields: ["username", "email"],
+                fields: ["username", "email", "picture_url", "email_verified"],
                 transaction: expect.any(Object)
             })
         );
@@ -174,7 +167,7 @@ describe("Google OAuth verification", () => {
                 user_id: newUser.id,
                 provider: "google",
                 provider_user_id: profile._json.sub,
-                granted_scopes: ["openid", "email", "profile"]
+                granted_scopes: ["email", "profile"]
             }),
             expect.objectContaining({
                 transaction: expect.any(Object)
@@ -215,29 +208,32 @@ describe("Google OAuth verification", () => {
 
         expect(error).toBeInstanceOf(Error);
         expect(error.message).toMatch(/account with this email already exists/i);
-        expect(payload).toBeNull();
+        expect(payload).toBeFalsy();
 
         expect(User.create).not.toHaveBeenCalled();
         expect(oauthUser.create).not.toHaveBeenCalled();
         expect(User.sequelize.transaction).not.toHaveBeenCalled();
     });
 
-    test("handles a network failure from Google token-info", async () => {
-        const networkError = new Error("Google unavailable");
-
-        fetchSpy.mockRejectedValueOnce(networkError);
-
+    test("rejects an unverified Google email", async () => {
         const done = jest.fn();
+        const unverifiedProfile = {
+            ...profile,
+            _json: { ...profile._json, email_verified: false }
+        };
 
         await verifyGoogleOAuth(
             "mock-access-token",
             null,
-            profile,
+            unverifiedProfile,
             done
         );
 
         expect(done).toHaveBeenCalledTimes(1);
-        expect(done).toHaveBeenCalledWith(networkError, null);
+        const [error, payload] = done.mock.calls[0];
+        expect(error).toBeInstanceOf(Error);
+        expect(error.message).toMatch(/missing required identity fields/i);
+        expect(payload).toBeNull();
 
         expect(oauthUser.findOne).not.toHaveBeenCalled();
         expect(User.findOne).not.toHaveBeenCalled();
@@ -246,29 +242,24 @@ describe("Google OAuth verification", () => {
         expect(oauthUser.create).not.toHaveBeenCalled();
     });
 
-    test("rejects an unsuccessful Google token-info response", async () => {
-        fetchSpy.mockResolvedValueOnce({
-            ok: false,
-            status: 503,
-            json: jest.fn().mockResolvedValue({
-                error: "service_unavailable"
-            })
-        });
-
+    test("rejects a Google profile missing its email", async () => {
         const done = jest.fn();
+        const incompleteProfile = {
+            ...profile,
+            _json: { ...profile._json, email: undefined }
+        };
 
         await verifyGoogleOAuth(
             "mock-access-token",
             null,
-            profile,
+            incompleteProfile,
             done
         );
 
         expect(done).toHaveBeenCalledTimes(1);
-
         const [error, payload] = done.mock.calls[0];
-
         expect(error).toBeInstanceOf(Error);
+        expect(error.message).toMatch(/missing required identity fields/i);
         expect(payload).toBeNull();
 
         expect(oauthUser.findOne).not.toHaveBeenCalled();

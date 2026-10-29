@@ -1,15 +1,26 @@
-const { generateURI, generateSecret } = await import('otplib');
 const QRCode = require('qrcode');
-const { User } = require('../models');
+const otplibPromise = import('otplib');
 
-const secret = generateSecret();
+async function verifyTotp(secret, code) {
+    const { verify } = await otplibPromise;
 
-const uri = generateURI({
-    issuer: 'Secure file sharing',
-    label: user.email,
-    secret
-});
+    const result = await verify({
+        secret,
+        token: code
+    });
+    return result.valid;
+}
 
-const qrCode = await QRCode.toDataURL(uri);
+async function generalEnrollement(email) {
+    const { generateURI, generateSecret } = await import('otplib');
+    const secret = generateSecret();
+    const uri = generateURI({
+        issuer: 'Secure File Sharing',
+        label: email,
+        secret
+    });
+    const qrCode = await QRCode.toDataURL(uri);
+    return { secret, qrCode }
+}
 
-const 
+module.exports = { generalEnrollement, verifyTotp }

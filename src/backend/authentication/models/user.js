@@ -40,6 +40,10 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.BOOLEAN,
             defaultValue: false,
         },
+        totp_secret_encrypted: {
+            type: DataTypes.STRING,
+            allowNull: true
+        }
         
     }, {
         sequelize,

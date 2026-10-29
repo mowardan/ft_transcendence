@@ -6,6 +6,7 @@ const bodyParser = require('body-parser');
 
 const migrate = require('./utils/umzug');
 const authRoutes = require('./routes/auth');
+const publicApis = require('./routes/publicApis');
 const apiRoutes = require('./routes/apis');
 const passport = require('passport');
 const cors = require('cors');
@@ -29,6 +30,7 @@ app.use(bodyParser.json());
 app.use(passport.initialize());
 
 app.use('/api/auth', authRoutes);
+app.use('/api/v1', publicApis);
 app.use('/api', apiRoutes);
 
 async function startServer() {

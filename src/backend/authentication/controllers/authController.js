@@ -114,6 +114,20 @@ exports.login = async (req, res) => {
                 msg: 'Please verify your email address before signing in.'
             });
         }
+        if (user.totp_enabled === true) {
+            const challenge = jwt.sign(
+                { sub: user.id, purpose: 'mfa-challenge' },
+                process.env.MFA_CHALLENGE_SECRET,
+                {
+                    expiresIn: '5min'
+                }
+            );
+            return res.status(403).json({
+                code: 'TOTP_ENABLED',
+                msg: 'Please enter your six-digit authenticator code.',
+                challenge
+            });
+        }
         const token = jwt.sign(
             { id: user.id },
             process.env.JWT_SECRET_KEY,

@@ -1,19 +1,28 @@
+let mockVerificationToken;
+
+jest.mock('../services/sendVerificationEmail', () => ({
+    sendVerificationEmail: jest.fn(async (_email, _userId, token) => {
+        mockVerificationToken = token;
+    })
+}));
+
 const request = require("supertest");
 const passport = require("passport");
 const jwt = require("jsonwebtoken");
+require('dotenv').config({ path: require('node:path').resolve(__dirname, '../.env'), quiet: true });
 const app = require("../app");
 const { User } = require("../models");
 const db = require('../models');
 
 const { runMigrations } = require('../utils/umzug');
-const { use } = require("passport");
 
 const loginPath = "/api/auth/login";
-const protectedPath = "/api/auth/dashboard";
+const protectedPath = "/api/auth/me";
 const secret = process.env.JWT_SECRET_KEY;
 
 
 let validToken;
+let validCookie;
 let userId;
 
 beforeAll(async () => {
@@ -29,7 +38,7 @@ beforeAll(async () => {
             "TEST_NAME and TEST_PASSWORD must be configured locally"
         );
     }
-    runMigrations();
+    await runMigrations();
     const registerResponse = await request(app)
         .post("/api/auth/register")
         .send({
@@ -38,6 +47,12 @@ beforeAll(async () => {
             password
         });
     expect(registerResponse.statusCode).toBe(201);
+
+    expect(mockVerificationToken).toEqual(expect.any(String));
+    const verificationResponse = await request(app)
+        .post("/api/verify-email")
+        .send({ token: mockVerificationToken });
+    expect(verificationResponse.statusCode).toBe(200);
 
     const response = await request(app)
         .post(loginPath)
@@ -52,10 +67,12 @@ beforeAll(async () => {
             `response=${JSON.stringify(response.body)}`
         );
     }
-    validToken = response.body.user.token;
-    console.log(response);
+    const setCookies = response.headers["set-cookie"] || [];
+    const tokenCookie = setCookies.find((cookie) => cookie.startsWith("token="));
+    validCookie = tokenCookie?.split(";")[0];
+    validToken = validCookie?.slice("token=".length);
     if (typeof validToken !== "string") {
-        throw new Error("Login response did not contain a JWT in body.token");
+        throw new Error("Login response did not set the JWT cookie");
     }
 
     const payload = jwt.decode(validToken);
@@ -71,7 +88,7 @@ describe("JWT authentication", () => {
     test("accepts a valid JWT", async () => {
         await request(app)
             .get(protectedPath)
-            .set("Authorization", `Bearer ${validToken}`)
+            .set("Cookie", validCookie)
             .expect(200);
     });
 
@@ -84,7 +101,7 @@ describe("JWT authentication", () => {
     test("rejects a malformed JWT", async () => {
         await request(app)
             .get(protectedPath)
-            .set("Authorization", "Bearer abc.def.xyz")
+            .set("Cookie", "token=abc.def.xyz")
             .expect(401);
     });
 
@@ -97,7 +114,7 @@ describe("JWT authentication", () => {
 
         await request(app)
             .get(protectedPath)
-            .set("Authorization", `Bearer ${forgedToken}`)
+            .set("Cookie", `token=${forgedToken}`)
             .expect(401);
     });
 
@@ -112,7 +129,7 @@ describe("JWT authentication", () => {
 
         await request(app)
             .get(protectedPath)
-            .set("Authorization", `Bearer ${expiredToken}`)
+            .set("Cookie", `token=${expiredToken}`)
             .expect(401);
     });
 

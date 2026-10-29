@@ -1,5 +1,6 @@
 'use strict';
 
+const { timeStamp } = require('node:console');
 const { Model } = require('sequelize');
 
 module.exports = (sequelize, DataTypes) => {
@@ -17,31 +18,41 @@ module.exports = (sequelize, DataTypes) => {
 	File.init({
 		id: {
 			primaryKey: true,
+			autoIncrement: true,
 			type: DataTypes.INTEGER,
 		},
 		owner_id: {
 			allowNull: false,
+			references: {
+				model: 'Users',
+				key: 'id'
+			},
 			type: DataTypes.INTEGER,
 		},
 		filename: {
 			allowNull: false,
 			type: DataTypes.STRING,
 		},
-		storage: {
+		mime_type: {
+			type: DataTypes.STRING,
+			allowNull: false
+		},
+		storage_path: {
 			allowNull: false,
 			type: DataTypes.STRING,
 		},
-		size: {
+		size_bytes: {
 			allowNull: false,
 			type: DataTypes.INTEGER,
 		},
-		createdAt: {
+		created_at: {
 			allowNull: false,
 			type: DataTypes.DATE,
 		}
 	},
 	{
 		sequelize,
+		timestamps: false,
 		modelName: 'File',
 	});
 	return File;

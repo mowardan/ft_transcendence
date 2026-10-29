@@ -19,6 +19,8 @@ services:
     build: ./src
     container_name: backend
     image: backend
+    volumes:
+      - uploaded_files:/app/authentication/uploads
     networks:
       - secure_network
     depends_on:
@@ -37,3 +39,6 @@ services:
 networks:
   secure_network:
     driver: bridge
+
+volumes:
+  uploaded_files:

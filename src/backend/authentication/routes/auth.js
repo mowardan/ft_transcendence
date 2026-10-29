@@ -11,7 +11,11 @@ const {
 
 const updateAvatar = require('../middlewares/updateAvatar');
 const { emailVerification } = require('../controllers/emailVerificationController');
+
 const authenticateJWT = require("../authenticateJWT");
+
+const { confirmTotpEnrollement, disableTotp, verifyTotpLogin, totpController } = require('../controllers/totpController');
+const { fileUpload, fileUploadMiddleware } = require('../controllers/fileController');
 const { validateRegister, validateLogin, validateResult } = require('../utils/validations');
 const passport = require('passport');
 const router = Router();
@@ -52,13 +56,19 @@ router.get('/google/redirect', (req, res, next) => {
 
 router.patch('/avatar', validateResult, authenticateJWT, updateAvatar);
 
+router.post('/files', authenticateJWT, fileUploadMiddleware, fileUpload);
+
 router.get('/me', authenticateJWT, profile);
 
 router.post('/resend-verification', validateResult, resendVerification);
 
-router.post('/2fa/enroll', validateResult);
+router.post('/2fa/enroll', validateResult, authenticateJWT, totpController);
 
-router.post('/2fa/enable', validateResult);
+router.post('/2fa/enable', validateResult, authenticateJWT, confirmTotpEnrollement);
+
+router.post('/2fa/verify-login', limiter, validateResult, verifyTotpLogin);
+
+router.post('/2fa/disable', validateResult, authenticateJWT, disableTotp);
 
 router.post('/logout', validateResult, LogoutHandler);
 

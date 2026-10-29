@@ -59,6 +59,7 @@ function Login() {
           localStorage.setItem("auth_token", data.user.token);
         }
         localStorage.setItem("is_authenticated", "true");
+        localStorage.setItem("settings_2fa", "false");
         const name =
           (typeof data.user === "string" ? data.user : null) ||
           data.user?.user ||
@@ -95,6 +96,16 @@ function Login() {
         return;
       }
       if (res.status === 403) {
+        if (data.code === "TOTP_ENABLED" && data.challenge) {
+          navigate("/2fa-verify", {
+            state: {
+              challenge: data.challenge,
+              email: email.trim(),
+            },
+          });
+          return;
+        }
+
         // Unverified email check
         const isEmailNotVerified =
           data.code === "EMAIL_NOT_VERIFIED" ||

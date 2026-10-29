@@ -35,6 +35,7 @@ function Sidebar() {
     localStorage.removeItem("user_avatar");
     localStorage.removeItem("user_photo");
     localStorage.removeItem("user_avatar_customized");
+    localStorage.removeItem("settings_2fa");
     localStorage.removeItem("is_authenticated");
     navigate("/login");
   }

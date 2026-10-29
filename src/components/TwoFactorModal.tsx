@@ -102,9 +102,9 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanCode = code.replace(/\s+/g, "").trim();
+    const uCode = code.replace(/\s+/g, "").trim();
 
-    if (cleanCode.length !== 6 || !/^\d{6}$/.test(cleanCode)) {
+    if (uCode.length !== 6 || !/^\d{6}$/.test(uCode)) {
       setError("Please enter a valid 6-digit code.");
       return;
     }
@@ -113,11 +113,11 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
     setError("");
 
     try {
-      const res = await fetch("/api/auth/2fa/verify-login", {
+      const res = await fetch("/api/auth/2fa/enable", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ code: cleanCode }),
+        body: JSON.stringify({ code: uCode }),
       });
 
       if (res.ok) {

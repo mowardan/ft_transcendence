@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Shield, Key, Bell, CheckCircle2, AlertCircle, QrCode } from "lucide-react";
+import { Shield, Key, Bell, CheckCircle2, AlertCircle } from "lucide-react";
 
 import Input from "../components/Input";
 import Button from "../components/Button";
 import TwoFactorModal from "../components/TwoFactorModal";
+import TwoFactorDisableModal from "../components/TwoFactorDisableModal";
 import { changePassword } from "../services/userService";
 
 function Settings() {
@@ -22,8 +23,19 @@ function Settings() {
         });
         if (res.status === 401) {
           localStorage.removeItem("auth_token");
+          localStorage.removeItem("settings_2fa");
           localStorage.removeItem("is_authenticated");
           navigate("/login");
+        } else if (res.ok) {
+          const data = await res.json().catch(() => null);
+          if (data?.user?.totp_enabled !== undefined) {
+            const isEnabled = Boolean(data.user.totp_enabled);
+            setTwoFactor(isEnabled);
+            localStorage.setItem("settings_2fa", String(isEnabled));
+          } else if (localStorage.getItem("settings_2fa") === null) {
+            setTwoFactor(false);
+            localStorage.setItem("settings_2fa", "false");
+          }
         }
       } catch (err) {
         console.error("Auth check error in Settings:", err);
@@ -43,6 +55,8 @@ function Settings() {
   });
 
   const [is2FAModalOpen, setIs2FAModalOpen] = useState(false);
+  const [isDisable2FAModalOpen, setIsDisable2FAModalOpen] = useState(false);
+  const [twoFactorSuccessMsg, setTwoFactorSuccessMsg] = useState("");
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -52,11 +66,11 @@ function Settings() {
 
   function handleToggle2FA(e: React.ChangeEvent<HTMLInputElement>) {
     const checked = e.target.checked;
+    setTwoFactorSuccessMsg("");
     if (checked) {
       setIs2FAModalOpen(true);
     } else {
-      setTwoFactor(false);
-      localStorage.setItem("settings_2fa", "false");
+      setIsDisable2FAModalOpen(true);
     }
   }
 
@@ -121,15 +135,10 @@ function Settings() {
               <p className="setting-desc">{t("settings.twoFactorDesc")}</p>
               {twoFactor && (
                 <div className="two-factor-active-status">
-                  <span className="two-factor-badge">Active</span>
-                  <button
-                    type="button"
-                    className="settings-link-btn"
-                    onClick={() => setIs2FAModalOpen(true)}
-                  >
-                    <QrCode size={14} className="inline mr-1" />
-                    <span>View QR Code / Key</span>
-                  </button>
+                  <span className="two-factor-status-indicator">
+                    <span className="two-factor-dot" />
+                    <span>{t("common.active", "Active")}</span>
+                  </span>
                 </div>
               )}
             </div>
@@ -142,6 +151,13 @@ function Settings() {
               <span className="toggle-slider" />
             </label>
           </div>
+
+          {twoFactorSuccessMsg && (
+            <div className="feedback-alert success animate-fade-in mt-3">
+              <CheckCircle2 size={18} />
+              <span>{twoFactorSuccessMsg}</span>
+            </div>
+          )}
 
           <div className="settings-divider" />
 
@@ -221,6 +237,23 @@ function Settings() {
         onSuccess={() => {
           setTwoFactor(true);
           localStorage.setItem("settings_2fa", "true");
+          setTwoFactorSuccessMsg(
+            t("settings.twoFactorEnabledSuccess") ||
+              "Two-factor authentication enabled successfully."
+          );
+        }}
+      />
+
+      <TwoFactorDisableModal
+        isOpen={isDisable2FAModalOpen}
+        onClose={() => setIsDisable2FAModalOpen(false)}
+        onSuccess={() => {
+          setTwoFactor(false);
+          localStorage.setItem("settings_2fa", "false");
+          setTwoFactorSuccessMsg(
+            t("settings.twoFactorDisabledSuccess") ||
+              "Two-factor authentication disabled successfully."
+          );
         }}
       />
     </div>

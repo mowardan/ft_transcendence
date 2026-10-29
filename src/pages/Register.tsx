@@ -43,6 +43,7 @@ function Register() {
         })
       });
       if (response.status == 201) {
+        localStorage.setItem("settings_2fa", "false");
         navigate("/verify-email", { state: { email: email.trim(), fromRegister: true } });
         return;
       }

@@ -1112,6 +1112,7 @@ textarea {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -1382,8 +1383,25 @@ a.verify-icon-pending:hover {
 .two-factor-active-status {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  margin-top: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.two-factor-status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.two-factor-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #22c55e;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+  display: inline-block;
 }
 
 .two-factor-badge {
@@ -1563,25 +1581,36 @@ a.verify-icon-pending:hover {
   gap: 0.85rem;
 }
 
-.totp-code-input {
+.totp-code-input,
+.disable-2fa-code-input {
   width: 100%;
   max-width: 240px;
+  display: block;
+  margin: 0.35rem auto;
   text-align: center;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: 0.35em;
-  padding: 0.55rem 0.75rem;
-  background: var(--surface);
+  padding: 0.6rem 0.85rem;
+  background: var(--bg);
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  margin: 0.25rem 0;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: all 150ms ease;
 }
 
-.totp-code-input:focus {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
+.totp-code-input:focus,
+.disable-2fa-code-input:focus {
+  outline: none;
+  border-color: var(--text);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="dark"] .totp-code-input:focus,
+[data-theme="dark"] .disable-2fa-code-input:focus {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
 }
 
 /* ── Dashboard Layout & Stats ────────────────── */

@@ -1,10 +1,12 @@
 NAME = transcendence
 
-COMPOSE = docker compose
+COMPOSE = docker compose --env-file ./src/backend/authentication/.env
 COMPOSE_FILE = docker-compose.yml
 
 all: up
 
+aistor:
+	@$(COMPOSE) up -d aistor-server
 up:
 	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --build
 

@@ -1,0 +1,1 @@
+const Minio = require('minio');

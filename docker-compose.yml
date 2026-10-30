@@ -26,6 +26,31 @@ services:
     ports:
       - "8081:8081"
     restart: unless-stopped
+  aistor-server:
+    image: quay.io/minio/aistor/minio:latest
+    container_name: aistor-server
+    networks:
+      - secure_network
+    env_file:
+      - ./src/backend/authentication/.env
+    command:
+      - minio
+      - server
+      - /mnt/data
+      - --license
+      - /run/secrets/minio_license
+      - --console-address
+      - ":9001"
+    volumes:
+      - ${AISTOR_DATA_DIR}:/mnt/data
+    secrets:
+      - minio_license
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    restart: unless-stopped
+
+
   frontend:
     build: .
     container_name: frontend
@@ -37,3 +62,7 @@ services:
 networks:
   secure_network:
     driver: bridge
+
+secrets:
+  minio_license:
+    file: secrets/minio.license

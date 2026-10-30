@@ -9,16 +9,24 @@ const {
   register,
   profile,
   resendVerification,
-  LogoutHandler
+  LogoutHandler,
+  updatePassword
 } = require("../controllers/authController");
 
 const updateAvatar = require('../middlewares/updateAvatar');
+
+const { body } = require('express-validator');
 
 const authenticateJWT = require("../authenticateJWT");
 
 const { confirmTotpEnrollement, disableTotp, verifyTotpLogin, totpController } = require('../controllers/totpController');
 const { fileUpload, fileUploadMiddleware, deleteFile } = require('../controllers/fileController');
-const { validateRegister, validateLogin, validateResult } = require('../utils/validations');
+const {
+  validateRegister,
+  validateLogin,
+  validateResult,
+  validateChangePassword
+} = require('../utils/validations');
 const passport = require('passport');
 const router = Router();
 
@@ -69,6 +77,12 @@ router.post('/2fa/enroll', validateResult, authenticateJWT, totpController);
 router.post('/2fa/enable', validateResult, authenticateJWT, confirmTotpEnrollement);
 
 router.post('/2fa/verify-login', limiter, validateResult, verifyTotpLogin);
+
+router.patch('/update-password',
+  validateResult,
+  validateChangePassword,
+  authenticateJWT,
+  updatePassword)
 
 router.post('/2fa/disable', validateResult, authenticateJWT, disableTotp);
 

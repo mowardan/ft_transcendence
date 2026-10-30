@@ -233,3 +233,28 @@ exports.LogoutHandler = async (req, res) => {
         msg: 'Logged out successfully!'
     });
 }
+
+exports.updatePassword = async (req, res, next) => {
+    const user = req.user;
+    const { currentPassword, newPassword } = req.body;
+    try {
+        const findUser = await User.findOne({ where: { id: user.id } });
+        if (!findUser) {
+            return res.status(404).json({
+                msg: 'User not found.'
+            })
+        }
+        if (!(await bcrypt.compare(currentPassword, findUser.password))) {
+            return res.status(400).json({
+                msg: 'The current password you entered is incorrect.'
+            });
+        }
+        const newPasswordHashed = await bcrypt.hash(newPassword, 12);
+        await user.update({ password: newPasswordHashed });
+        return res.status(200).json({
+            msg: 'Password was updated successfully.'
+        })
+    } catch (err) {
+        return next(err);
+    }
+}

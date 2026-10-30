@@ -28,7 +28,7 @@ export function changePassword(
   data: ChangePasswordRequest
 ) {
   return apiRequest<{ message: string }>(
-    "/api/users/me/password",
+    "/api/auth/update-password",
     {
       method: "PATCH",
       token,

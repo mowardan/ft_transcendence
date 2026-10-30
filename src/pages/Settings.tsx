@@ -80,11 +80,12 @@ function Settings() {
     localStorage.setItem("settings_notifications", String(checked));
   }
 
+  
   async function handlePasswordChange(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setPasswordError("");
     setPasswordSuccess("");
-
+    
     if (!currentPassword) {
       setPasswordError(t("profile.currentPassword") + " is required");
       return;
@@ -93,7 +94,7 @@ function Settings() {
       setPasswordError(t("profile.passwordTooShort"));
       return;
     }
-
+    
     setIsChangingPassword(true);
     try {
       const token = localStorage.getItem("auth_token") || "";
@@ -112,7 +113,19 @@ function Settings() {
       setIsChangingPassword(false);
     }
   }
+  
+  async function submitChangePassword(e: React.FormEvent<HTMLFormElement>) {
+    const response = await fetch('/api/auth/update-password', {
+      method: 'PATCH',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
 
+      })
+    }); 
+  }
   return (
     <div className="settings-page animate-fade-in">
       <div className="page-header-row">

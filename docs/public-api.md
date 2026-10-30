@@ -138,5 +138,3 @@ The server checks both the file ID and its owner. On success it deletes the stor
 ## Current gaps
 
 - Rate limiting is not connected to the public API routes yet. The existing backend limiter is configured for five requests per minute, but requests to these routes currently do not receive that limit.
-- Users cannot create or revoke API keys through an application endpoint yet. A valid key must already exist in the database.
-- The upload filter checks the MIME type supplied by the client; it does not inspect the actual file contents.

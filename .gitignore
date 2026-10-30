@@ -24,4 +24,4 @@ dist-ssr
 *.sln
 *.sw?
 
-/home/hounejja/ft_transcendence/src/backend/authentication/init/.env
+/home/hounejja/ft_transcendence/src/backend/authentication/.env

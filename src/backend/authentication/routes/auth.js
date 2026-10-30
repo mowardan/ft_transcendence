@@ -1,6 +1,9 @@
 const { Router } = require("express");
 const path = require('path');
 const limiter  = require("../middlewares/rateLimiting");
+
+const { generateApiKey, revokeApiKey } = require('../controllers/apiKeyController');
+
 const {
   login,
   register,
@@ -10,12 +13,11 @@ const {
 } = require("../controllers/authController");
 
 const updateAvatar = require('../middlewares/updateAvatar');
-const { emailVerification } = require('../controllers/emailVerificationController');
 
 const authenticateJWT = require("../authenticateJWT");
 
 const { confirmTotpEnrollement, disableTotp, verifyTotpLogin, totpController } = require('../controllers/totpController');
-const { fileUpload, fileUploadMiddleware } = require('../controllers/fileController');
+const { fileUpload, fileUploadMiddleware, deleteFile } = require('../controllers/fileController');
 const { validateRegister, validateLogin, validateResult } = require('../utils/validations');
 const passport = require('passport');
 const router = Router();
@@ -70,6 +72,12 @@ router.post('/2fa/verify-login', limiter, validateResult, verifyTotpLogin);
 
 router.post('/2fa/disable', validateResult, authenticateJWT, disableTotp);
 
+router.post('/api-key/generate', validateResult, authenticateJWT, generateApiKey);
+
 router.post('/logout', validateResult, LogoutHandler);
+
+router.delete('/api-key/revoke/:id', validateResult, authenticateJWT, revokeApiKey)
+
+router.delete('/files/:id', validateResult, authenticateJWT, deleteFile);
 
 module.exports = router;

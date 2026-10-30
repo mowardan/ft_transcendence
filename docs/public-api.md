@@ -1,69 +1,142 @@
-# Public API Module
+# Secure File Sharing Public API
 
-This document describes a planned public API for Secure File Sharing. The Web public API module is worth **2 points** when it is fully implemented and demonstrated.
+This guide describes the current public file API and its known unfinished requirements.
 
-## Goal
+## Base URL and authentication
 
-Allow external tools to manage a user's files through a secured API key. Every file action must be limited to the user who owns that key.
-
-The API uses the existing `Files` fields: `filename`, `mime_type`, `size_bytes`, and `storage_path`. The server sets `owner_id`; clients must never choose it.
-
-## API keys
-
-Add an API-key table with:
-
-- `user_id`: the account that owns the key.
-- `key_hash`: a hash of the key. Never store the raw key.
-- `name` and `created_at`.
-- Optional `revoked_at`.
-
-Generate keys with a cryptographically secure random value. Show the raw key once when it is created. A key-creation route should require the user's normal login session. Revoke a key by marking it revoked so it stops working.
-
-Send the key with each API request:
+The API base path is `/api/v1`. Send an API key with every request:
 
 ```http
-X-API-Key: <your-key>
+X-API-Key: <your-api-key>
 ```
 
-## Endpoints
+The key identifies the account that owns the files. The server gets `owner_id` from the key; clients must not choose an owner or send a storage path.
 
-Base path: `/api/v1`
+There is currently no API-key creation or revocation endpoint. Requests require an API key that has already been created and stored in the database. A future key-creation flow should require the user's normal login, return the raw key only once, and store only its hash.
 
-| Method and path | Purpose |
+Use HTTPS for deployed API requests.
+
+## Implemented endpoints
+
+| Method and path | What it does |
 |---|---|
-| `GET /files` | List the key owner's files. |
-| `GET /files/:fileId` | Get one of the owner's files. |
-| `POST /files` | Upload a file and save its metadata. |
-| `PUT /files/:fileId` | Rename one of the owner's files. |
-| `DELETE /files/:fileId` | Delete the owner's file and its stored data. |
+| `GET /api/v1/files` | Lists files owned by the API-key user. |
+| `GET /api/v1/files/:id` | Gets metadata for one file owned by the API-key user. |
+| `POST /api/v1/files` | Uploads one file and stores its metadata. |
+| `PUT /api/v1/files/:id` | Changes the display filename of a file owned by the API-key user. |
+| `DELETE /api/v1/files/:id` | Deletes the user's file and its stored data. |
 
-The key-creation route is additional; these five file endpoints cover the required GET, POST, PUT, and DELETE methods.
+### List files
 
-For `POST /files`, accept a file upload, validate its size and type, generate the storage name on the server, and create the database row. Do not accept `owner_id` or `storage_path` from the client.
+```http
+GET /api/v1/files
+X-API-Key: <your-api-key>
+```
 
-## Protections
+Success response (`200`):
 
-- Reject missing, invalid, and revoked keys.
-- Check file ownership on every request.
-- Validate all request data on the server.
-- Rate-limit requests per API key.
-- Document the endpoints, request formats, and error responses.
-- Use HTTPS for requests from browsers and external clients.
+```json
+{
+  "userFiles": [
+    {
+      "id": 12,
+      "filename": "notes.txt",
+      "mime_type": "text/plain",
+      "size_bytes": 120,
+      "created_at": "2026-10-29T12:00:00.000Z"
+    }
+  ]
+}
+```
 
-Useful status codes:
+The response omits the server's storage path.
+
+### Get one file
+
+```http
+GET /api/v1/files/12
+X-API-Key: <your-api-key>
+```
+
+Success response (`200`) returns the file metadata in a `file` object. It includes `id`, `filename`, `mime_type`, `size_bytes`, and `created_at`. The storage path and owner ID are not returned. A file that does not exist or belongs to another user returns `404`.
+
+### Upload a file
+
+Send one file as `multipart/form-data` with a field named `file`:
+
+```sh
+curl -X POST 'https://<host>/api/v1/files' \
+  -H 'X-API-Key: <your-api-key>' \
+  -F 'file=@notes.txt;type=text/plain'
+```
+
+The server allows one file up to 100 MiB. The current MIME-type allowlist is JPEG, PNG, GIF, WebP, PDF, plain text, CSV, MP4, and WebM. The server assigns a storage name and owner, then saves the original filename and file metadata.
+
+Success response (`201`):
+
+```json
+{
+  "file": {
+    "id": 12,
+    "filename": "notes.txt",
+    "mime_type": "text/plain",
+    "size_bytes": 120,
+    "created_at": "2026-10-29T12:00:00.000Z"
+  }
+}
+```
+
+The upload filter checks the MIME type sent with the request; it does not inspect the file contents.
+
+### Rename a file
+
+This updates the filename shown in the database. The file's random storage name on disk does not change.
+
+```sh
+curl -X PUT 'https://<host>/api/v1/files/12' \
+  -H 'X-API-Key: <your-api-key>' \
+  -H 'Content-Type: application/json' \
+  -d '{"filename":"project-notes.txt"}'
+```
+
+The filename must be a non-empty string. Leading and trailing spaces are removed. The API only changes files owned by the API-key user.
+
+Success response (`200`):
+
+```json
+{
+  "msg": "file changed successfully"
+}
+```
+
+The request cannot change `owner_id` or `storage_path`.
+
+### Delete a file
+
+Use the `id` returned by the upload response or file list:
+
+```http
+DELETE /api/v1/files/12
+X-API-Key: <your-api-key>
+```
+
+The server checks both the file ID and its owner. On success it deletes the stored file and database row, then returns `204 No Content` with an empty body.
+
+## Errors and status codes
 
 | Status | Meaning |
 |---|---|
-| `400` | Invalid input. |
-| `401` | Missing, invalid, or revoked API key. |
-| `404` | File not found or not owned by the API-key user. |
-| `429` | Rate limit reached. |
+| `201` | File uploaded. |
+| `204` | File deleted; response body is empty. |
+| `400` | Request is missing a required field or has invalid input. |
+| `401` | API key is missing, invalid, or revoked. |
+| `404` | File does not exist or is not owned by this API-key user. |
+| `413` | File is larger than 100 MiB. |
+| `415` | File MIME type is not on the allowlist. |
+| `429` | Request rate limit reached. Rate limiting is not currently connected to the public API routes. |
 
-## Suggested build order
+## Current gaps
 
-1. Add the API-key model and database migration.
-2. Add middleware that checks `X-API-Key` and attaches its user to the request.
-3. Implement the five file routes with ownership checks.
-4. Add rate limiting.
-5. Document the API in this file or an OpenAPI file.
-6. Test valid and invalid keys, file ownership, CRUD operations, and rate limits.
+- Rate limiting is not connected to the public API routes yet. The existing backend limiter is configured for five requests per minute, but requests to these routes currently do not receive that limit.
+- Users cannot create or revoke API keys through an application endpoint yet. A valid key must already exist in the database.
+- The upload filter checks the MIME type supplied by the client; it does not inspect the actual file contents.

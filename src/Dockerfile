@@ -9,4 +9,4 @@ COPY backend/authentication/ ./
 
 EXPOSE 8081
 
-ENTRYPOINT ["npm", "run", "dev"]
+ENTRYPOINT ["npm", "run", "dev", "--", "--host", "0.0.0.0"]

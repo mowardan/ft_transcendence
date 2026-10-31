@@ -114,6 +114,20 @@ exports.login = async (req, res) => {
                 msg: 'Please verify your email address before signing in.'
             });
         }
+        if (user.totp_enabled === true) {
+            const challenge = jwt.sign(
+                { sub: user.id, purpose: 'mfa-challenge' },
+                process.env.MFA_CHALLENGE_SECRET,
+                {
+                    expiresIn: '5min'
+                }
+            );
+            return res.status(403).json({
+                code: 'TOTP_ENABLED',
+                msg: 'Please enter your six-digit authenticator code.',
+                challenge
+            });
+        }
         const token = jwt.sign(
             { id: user.id },
             process.env.JWT_SECRET_KEY,
@@ -146,7 +160,7 @@ exports.profile = async (req, res) => {
     try {
         const findUser = await User.findByPk(id);
         if (!findUser) {
-            return res.json(404).json({
+            return res.status(404).json({
                 msg: "User not found"
             });
         }
@@ -218,4 +232,55 @@ exports.LogoutHandler = async (req, res) => {
     return res.status(200).json({
         msg: 'Logged out successfully!'
     });
+}
+
+exports.updatePassword = async (req, res, next) => {
+    const user = req.user;
+    const { currentPassword, newPassword } = req.body;
+    try {
+        const findUser = await User.findOne({ where: { id: user.id } });
+        if (!findUser) {
+            return res.status(404).json({
+                msg: 'User not found.'
+            })
+        }
+        if (!(await bcrypt.compare(currentPassword, findUser.password))) {
+            return res.status(400).json({
+                msg: 'The current password you entered is incorrect.'
+            });
+        }
+        const newPasswordHashed = await bcrypt.hash(newPassword, 12);
+        await user.update({ password: newPasswordHashed });
+        return res.status(200).json({
+            msg: 'Password was updated successfully.'
+        })
+    } catch (err) {
+        return next(err);
+    }
+}
+
+
+exports.updateUserInfo = async (req, res, next) => {
+    const { fullName } = req.body;
+    const user = req.user;
+    try {
+      const findUser = await User.findOne({ where: { id: user.id } });
+      if (!findUser) {
+        return res.status(404).json({
+          msg: 'User not found.'
+        });
+      }
+      if (findUser.username === fullName) {
+        return res.status(400).json({
+            msg: 'new Username is identical to current username.'
+        });
+      }
+      await findUser.update({ username: fullName });
+      return res.status(200).json({
+        msg: 'Data updated successfully.'
+      })
+      
+    } catch (err) {
+      return next(err);
+    }
 }

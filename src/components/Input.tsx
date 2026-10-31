@@ -15,6 +15,9 @@ type InputProps = {
   leftIcon?: React.ReactNode;
   className?: string;
   placeholder?: string;
+  disabled?: boolean;
+  readOnly?: boolean;
+  helperText?: string;
 };
 
 function Input({
@@ -29,6 +32,9 @@ function Input({
   leftIcon,
   className = "",
   placeholder,
+  disabled = false,
+  readOnly = false,
+  helperText,
 }: InputProps) {
   const inputId = id || `input-${label.toLowerCase().replace(/[^a-z0-9]/g, "-")}`;
   const errorId = `${inputId}-error`;
@@ -52,6 +58,8 @@ function Input({
             onChange={onChange}
             required={required}
             placeholder={placeholder}
+            disabled={disabled}
+            readOnly={readOnly}
             aria-invalid={Boolean(error)}
             aria-describedby={
               error ? errorId : undefined
@@ -66,6 +74,8 @@ function Input({
           onChange={onChange}
           required={required}
           placeholder={placeholder}
+          disabled={disabled}
+          readOnly={readOnly}
           aria-invalid={Boolean(error)}
           aria-describedby={
             error ? errorId : undefined
@@ -77,6 +87,12 @@ function Input({
         <p id={errorId} role="alert" className="input-field-error">
           <AlertCircle size={14} />
           <span>{error}</span>
+        </p>
+      )}
+
+      {helperText && !error && (
+        <p className="input-field-helper">
+          <span>{helperText}</span>
         </p>
       )}
     </div>

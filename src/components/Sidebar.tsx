@@ -9,6 +9,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { logout } from "../services/authService";
+import { clearStoredApiKey } from "../services/fileService";
 
 function Sidebar() {
   const { t } = useTranslation();
@@ -29,12 +30,15 @@ function Sidebar() {
       // Continue clearing client session even if API is offline
       console.error(err);
     }
+    clearStoredApiKey();
     localStorage.removeItem("auth_token");
     localStorage.removeItem("user_name");
     localStorage.removeItem("user_email");
+    localStorage.removeItem("user_id");
     localStorage.removeItem("user_avatar");
     localStorage.removeItem("user_photo");
     localStorage.removeItem("user_avatar_customized");
+    localStorage.removeItem("settings_2fa");
     localStorage.removeItem("is_authenticated");
     navigate("/login");
   }

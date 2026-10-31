@@ -19,6 +19,8 @@ services:
     build: ./src
     container_name: backend
     image: backend
+    volumes:
+      - uploaded_files:/app/authentication/uploads
     networks:
       - secure_network
     depends_on:
@@ -66,3 +68,5 @@ networks:
 secrets:
   minio_license:
     file: secrets/minio.license
+volumes:
+  uploaded_files:

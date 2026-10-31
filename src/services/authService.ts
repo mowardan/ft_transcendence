@@ -21,6 +21,16 @@ export function register(data: RegisterRequest) {
   });
 }
 
+export function resendVerification(email: string) {
+  return apiRequest<{ status?: string; msg?: string; message?: string }>(
+    "/api/auth/resend-verification",
+    {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }
+  );
+}
+
 export function logout() {
   return apiRequest<void>("/api/auth/logout", {
     method: "POST",

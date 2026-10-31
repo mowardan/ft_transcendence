@@ -14,6 +14,7 @@ import Input from "../components/Input";
 import Button from "../components/Button";
 import ErrorMessage from "../components/ErrorMessage";
 import { updateProfile, updateAvatar } from "../services/userService";
+import { sanitizeAvatarUrl } from "../utils/avatar";
 
 const AVATAR_OPTIONS = [
   "https://api.dicebear.com/10.x/croodles/svg?seed=ra2m7n3e",
@@ -41,25 +42,21 @@ function Profile() {
     () => localStorage.getItem("user_email") || ""
   );
 
-  // Avatar state: uses backend photo (e.g. Google profile picture or DB picture_url) if available,
-  // or a user-selected avatar, otherwise picks a random avatar.
   const [avatarUrl, setAvatarUrl] = useState<string>(() => {
     const isCustomized =
       localStorage.getItem("user_avatar_customized") === "true";
-    const saved = localStorage.getItem("user_avatar");
+    const saved = sanitizeAvatarUrl(localStorage.getItem("user_avatar"));
     if (isCustomized && saved) {
       return saved;
     }
-    const photo = localStorage.getItem("user_photo");
+    const photo = sanitizeAvatarUrl(localStorage.getItem("user_photo"));
     if (photo) {
       return photo;
     }
     if (saved) {
       return saved;
     }
-    const random = getRandomAvatar();
-    localStorage.setItem("user_avatar", random);
-    return random;
+    return "";
   });
 
   const [allFiles] = useState<File[]>([]);
@@ -109,17 +106,30 @@ function Profile() {
           setEmail(userEmail);
           localStorage.setItem("user_email", userEmail);
         }
-        if (userPhoto) {
-          localStorage.setItem("user_photo", userPhoto);
-          setAvatarUrl(userPhoto);
-          localStorage.setItem("user_avatar", userPhoto);
+        const validPhoto = sanitizeAvatarUrl(userPhoto);
+        if (validPhoto) {
+          localStorage.setItem("user_photo", validPhoto);
+          setAvatarUrl(validPhoto);
+          const isCustomized =
+            localStorage.getItem("user_avatar_customized") === "true";
+          if (!isCustomized) {
+            localStorage.setItem("user_avatar", validPhoto);
+          }
           window.dispatchEvent(new Event("user_avatar_changed"));
+        } else {
+          localStorage.removeItem("user_photo");
+          const isCustomized =
+            localStorage.getItem("user_avatar_customized") === "true";
+          if (!isCustomized) {
+            localStorage.removeItem("user_avatar");
+            setAvatarUrl("");
+          }
         }
       })
       .catch((err) => {
         console.error("Error fetching from /api/auth/me:", err);
       });
-  }, []);
+  }, [navigate]);
 
   function handleSelectAvatar(url: string) {
     setAvatarUrl(url);
@@ -148,6 +158,13 @@ function Profile() {
 
     setError("");
     setSuccess("");
+
+    const trimmedName = fullName.trim();
+    if (!trimmedName || trimmedName.length < 4) {
+      setError(t("profile.nameTooShort", "Username must be at least 4 characters long."));
+      return;
+    }
+
     setIsSaving(true);
 
     try {
@@ -156,16 +173,15 @@ function Profile() {
         localStorage.getItem("auth_token") ||
         "";
 
-      await updateProfile(token, {
-        fullName,
+      const res = await updateProfile(token, {
+        fullName: trimmedName,
         email,
       });
 
-      localStorage.setItem("user_name", fullName);
-      localStorage.setItem("user_email", email);
+      localStorage.setItem("user_name", trimmedName);
       window.dispatchEvent(new Event("user_avatar_changed"));
 
-      setSuccess(t("profile.updateSuccess"));
+      setSuccess(res?.msg || res?.message || t("profile.updateSuccess"));
     } catch (err) {
       setError(
         err instanceof Error ? err.message : t("profile.updateError")
@@ -197,6 +213,12 @@ function Profile() {
                   alt={fullName || "User"}
                   className="profile-avatar-large"
                   referrerPolicy="no-referrer"
+                  onError={() => {
+                    setAvatarUrl("");
+                    localStorage.removeItem("user_avatar");
+                    localStorage.removeItem("user_photo");
+                    window.dispatchEvent(new Event("user_avatar_changed"));
+                  }}
                 />
               ) : (
                 <div className="profile-avatar-fallback">
@@ -278,18 +300,22 @@ function Profile() {
               <div className="profile-form-fields">
                 <Input
                   id="name"
-                  label={t("auth.fullName")}
+                  label={t("auth.fullName", "Full Name")}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Enter your name"
+                  required
                   leftIcon={<UserIcon size={18} className="text-muted" />}
                 />
 
                 <Input
                   id="email"
-                  label={t("auth.email")}
+                  label={t("auth.email", "Email")}
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  readOnly
+                  disabled
+                  helperText={t("profile.emailReadOnly", "Email address cannot be changed.")}
                   leftIcon={<Mail size={18} className="text-muted" />}
                 />
               </div>

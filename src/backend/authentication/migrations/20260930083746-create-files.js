@@ -1,7 +1,7 @@
 'use strict';
 
 const { table } = require('node:console');
-const { DataTypes } = require('sequelize');
+const { DataTypes, DATE } = require('sequelize');
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
@@ -29,14 +29,22 @@ module.exports = {
 			allowNull: false,
 			type: DataTypes.STRING,
 		},
-		storage: {
+		mime_type: {
+			type: DataTypes.STRING,
+			allowNull: false
+		},
+		storage_path: {
 			allowNull: false,
 			type: DataTypes.STRING,
 		},
-		size: {
+		size_bytes: {
 			allowNull: false,
 			type: DataTypes.INTEGER,
 		},
+		created_at: {
+			allowNull: false,
+			type: DataTypes.DATE
+		}
     })
   },
 

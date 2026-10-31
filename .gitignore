@@ -13,6 +13,7 @@ dist-ssr
 *.local
 **/.env
 secrets/
+/src/backend/authentication/uploads/
 
 # Editor directories and files
 .vscode/*
@@ -25,4 +26,4 @@ secrets/
 *.sln
 *.sw?
 
-/home/hounejja/ft_transcendence/src/backend/authentication/init/.env
+/home/hounejja/ft_transcendence/src/backend/authentication/.env

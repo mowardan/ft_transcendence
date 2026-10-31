@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Search,
@@ -8,15 +9,26 @@ import {
   ArrowUpDown,
   FolderOpen,
   AlertCircle,
+  Key,
 } from "lucide-react";
 
 import FileCard from "../components/FileCard";
 import FileUpload from "../components/FileUpload";
 import Modal from "../components/Modal";
+import Input from "../components/Input";
 import { Button } from "../components/Button";
-import { useFiles } from "../hooks/useFiles";
 import { formatFileSize } from "../utils/fileSize";
-import type { FileCategory, SortField, SharePermission } from "../types/files";
+import type { FileCategory, SortField } from "../types/files";
+import type { ApiFile } from "../types/files";
+import {
+  getStoredApiKey,
+  clearStoredApiKey,
+  listPublicFiles,
+  getPublicFile,
+  uploadPublicFile,
+  updatePublicFilename,
+  deletePublicFile,
+} from "../services/fileService";
 
 const CATEGORIES: { key: FileCategory; labelKey: string }[] = [
   { key: "all", labelKey: "files.categoryAll" },
@@ -25,122 +37,298 @@ const CATEGORIES: { key: FileCategory; labelKey: string }[] = [
   { key: "videos", labelKey: "files.categoryVideos" },
 ];
 
-const SORT_OPTIONS: { key: SortField; labelKey: string }[] = [
-  { key: "date", labelKey: "files.sortDate" },
-  { key: "name", labelKey: "files.sortName" },
-  { key: "size", labelKey: "files.sortSize" },
+const SORT_OPTIONS: { key: SortField; backendKey: "created_at" | "filename" | "size_bytes"; labelKey: string }[] = [
+  { key: "date", backendKey: "created_at", labelKey: "files.sortDate" },
+  { key: "name", backendKey: "filename", labelKey: "files.sortName" },
+  { key: "size", backendKey: "size_bytes", labelKey: "files.sortSize" },
 ];
 
 function Files() {
   const { t } = useTranslation();
-  const {
-    files,
-    allFiles,
-    searchQuery,
-    setSearchQuery,
-    category,
-    setCategory,
-    sortField,
-    setSortField,
-    sortDirection,
-    toggleSortDirection,
-    viewMode,
-    setViewMode,
-    isLoading,
-    error,
-    addFile,
-    removeFile,
-  } = useFiles();
+  const navigate = useNavigate();
 
+  // API Key state
+  const [apiKey, setApiKey] = useState<string>(() => getStoredApiKey());
+
+  // File data state
+  const [files, setFiles] = useState<ApiFile[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Filter, sort, view mode
+  const [searchQuery, setSearchQuery] = useState("");
+  const [category, setCategory] = useState<FileCategory>("all");
+  const [sortField, setSortField] = useState<SortField>("date");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+
+  // Pagination state
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+
+  // Modals state
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [showShareModal, setShowShareModal] = useState(false);
-  const [targetFileId, setTargetFileId] = useState<string | null>(null);
-  const [shareEmail, setShareEmail] = useState("");
-  const [sharePermission, setSharePermission] = useState<SharePermission>("view");
-  const [shareError, setShareError] = useState<string | null>(null);
-  const [shareSuccess, setShareSuccess] = useState(false);
+  const [showRenameModal, setShowRenameModal] = useState(false);
+  const [showInfoModal, setShowInfoModal] = useState(false);
 
-  const targetFile = targetFileId
-    ? files.find((f) => f.id === targetFileId) ?? allFiles.find((f) => f.id === targetFileId)
-    : null;
+  const [targetFile, setTargetFile] = useState<ApiFile | null>(null);
+  const [selectedFileMeta, setSelectedFileMeta] = useState<ApiFile | null>(null);
+  const [renameInput, setRenameInput] = useState("");
+  const [isRenaming, setIsRenaming] = useState(false);
+  const [renameError, setRenameError] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
+  // Auth check
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const res = await fetch("/api/auth/me", {
+          method: "GET",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+        });
+        if (res.status === 401) {
+          localStorage.removeItem("auth_token");
+          localStorage.removeItem("is_authenticated");
+          clearStoredApiKey();
+          navigate("/login");
+        } else if (res.ok) {
+          const data = await res.json().catch(() => null);
+          const email = data?.user?.email || data?.email;
+          if (email) {
+            localStorage.setItem("user_email", email);
+          }
+          const id = data?.user?.id || data?.id;
+          if (id) {
+            localStorage.setItem("user_id", String(id));
+          }
+          setApiKey(getStoredApiKey());
+        }
+      } catch (err) {
+        console.error("Auth check error in Files:", err);
+      }
+    };
+    checkAuth();
+  }, [navigate]);
+
+  // Map sort field to backend sort column
+  const backendSortField =
+    SORT_OPTIONS.find((opt) => opt.key === sortField)?.backendKey || "created_at";
+
+  // reload file list
+  const fetchFiles = useCallback(async () => {
+    if (!apiKey) return;
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const res = await listPublicFiles(apiKey, {
+        page,
+        limit: 12,
+        search: searchQuery.trim() || undefined,
+        sort: backendSortField,
+        order: sortDirection,
+      });
+
+      setFiles(res.userFiles || []);
+      if (res.pagination) {
+        setTotalPages(res.pagination.totalPages || 1);
+        setTotalItems(res.pagination.totalItems || 0);
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load files from public API."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [apiKey, page, searchQuery, backendSortField, sortDirection]);
+
+  useEffect(() => {
+    let ignore = false;
+    if (!apiKey) return;
+
+    listPublicFiles(apiKey, {
+      page,
+      limit: 12,
+      search: searchQuery.trim() || undefined,
+      sort: backendSortField,
+      order: sortDirection,
+    })
+      .then((res) => {
+        if (!ignore) {
+          setFiles(res.userFiles || []);
+          if (res.pagination) {
+            setTotalPages(res.pagination.totalPages || 1);
+            setTotalItems(res.pagination.totalItems || 0);
+          }
+          setError(null);
+        }
+      })
+      .catch((err) => {
+        if (!ignore) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load files from public API."
+          );
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [apiKey, page, searchQuery, backendSortField, sortDirection]);
+
+  // Upload file via POST /api/v1/files
   async function handleUpload(file: File) {
-    addFile(file);
-    return { success: true };
+    if (!apiKey) {
+      return {
+        success: false,
+        error: "No active API Key. Please generate or provide an API Key first.",
+      };
+    }
+
+    try {
+      await uploadPublicFile(apiKey, file);
+      fetchFiles();
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : "Upload failed.",
+      };
+    }
   }
 
   function handleUploadSuccess() {
     setTimeout(() => {
       setShowUploadModal(false);
-    }, 2000);
+    }, 1500);
   }
 
-  function handleDownload(id: string) {
-    const stored = allFiles.find((f) => f.id === id);
-    if (!stored) return;
-    const url = URL.createObjectURL(stored.file);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = stored.file.name;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }
+  // Get single file metadata via GET /api/v1/files/:id
+  async function handleViewInfo(file: ApiFile) {
+    setTargetFile(file);
+    setSelectedFileMeta(file);
+    setShowInfoModal(true);
 
-  function handlePreview(id: string) {
-    const stored = allFiles.find((f) => f.id === id);
-    if (!stored) return;
-    const url = URL.createObjectURL(stored.file);
-    window.open(url, "_blank");
-  }
-
-  function handleDeleteConfirm() {
-    if (targetFileId) {
-      removeFile(targetFileId);
+    if (apiKey) {
+      try {
+        const fresh = await getPublicFile(apiKey, file.id);
+        setSelectedFileMeta(fresh);
+      } catch (err) {
+        console.warn("Could not fetch fresh metadata:", err);
+      }
     }
-    setShowDeleteModal(false);
-    setTargetFileId(null);
   }
 
-  function handleShareSubmit() {
-    setShareError(null);
-    if (!shareEmail.trim()) {
-      setShareError(t("files.shareEmailRequired", "Please enter an email address."));
+  // Rename file via PUT /api/v1/files/:id
+  function openRenameModal(file: ApiFile) {
+    setTargetFile(file);
+    setRenameInput(file.filename);
+    setRenameError("");
+    setShowRenameModal(true);
+  }
+
+  async function handleRenameConfirm(e: React.FormEvent) {
+    e.preventDefault();
+    if (!targetFile || !apiKey) return;
+
+    const trimmed = renameInput.trim();
+    if (!trimmed) {
+      setRenameError("Filename cannot be empty.");
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(shareEmail.trim())) {
-      setShareError(t("files.shareEmailInvalid", "Please enter a valid email address."));
-      return;
+
+    setIsRenaming(true);
+    setRenameError("");
+
+    try {
+      await updatePublicFilename(apiKey, targetFile.id, trimmed);
+      setShowRenameModal(false);
+      setTargetFile(null);
+      fetchFiles();
+    } catch (err) {
+      setRenameError(
+        err instanceof Error ? err.message : "Failed to rename file."
+      );
+    } finally {
+      setIsRenaming(false);
     }
-    // In a real app this would call an API
-    setShareSuccess(true);
-    setTimeout(() => {
-      setShowShareModal(false);
-      setShareEmail("");
-      setSharePermission("view");
-      setShareSuccess(false);
-      setTargetFileId(null);
-    }, 2000);
   }
+
+  // Delete file via DELETE /api/v1/files/:id
+  function openDeleteModal(file: ApiFile) {
+    setTargetFile(file);
+    setShowDeleteModal(true);
+  }
+
+  async function handleDeleteConfirm() {
+    if (!targetFile || !apiKey) return;
+
+    setIsDeleting(true);
+    try {
+      await deletePublicFile(apiKey, targetFile.id);
+      setShowDeleteModal(false);
+      setTargetFile(null);
+      fetchFiles();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to delete file."
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
+  // Filter files by category
+  const filteredFiles = files.filter((f) => {
+    if (category === "all") return true;
+    const mime = f.mime_type.toLowerCase();
+    if (category === "documents") {
+      return (
+        mime.includes("pdf") ||
+        mime.includes("document") ||
+        mime.includes("text")
+      );
+    }
+    if (category === "images") {
+      return mime.startsWith("image/");
+    }
+    if (category === "videos") {
+      return mime.startsWith("video/");
+    }
+    return true;
+  });
+
+  const toggleSortDirection = () => {
+    setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
+  };
 
   const hasSearchOrFilter = searchQuery.trim() !== "" || category !== "all";
 
   return (
-    <div className="files-page">
+    <div className="files-page animate-fade-in">
       {/* Header */}
       <header className="files-page-header">
         <div className="files-page-header-text">
-          <h1 className="files-page-title">{t("files.title")}</h1>
+          <h1 className="files-page-title">{t("files.title", "My Files")}</h1>
           <p className="files-page-subtitle">
-            {t("files.subtitle", "Manage and organize your files in one place.")}
+            {t("files.subtitle", "Manage and organize your files via the Public API.")}
           </p>
         </div>
         <Button
           variant="primary"
           size="md"
-          onClick={() => setShowUploadModal(true)}
+          onClick={() => {
+            if (!apiKey) {
+              navigate("/settings");
+            } else {
+              setShowUploadModal(true);
+            }
+          }}
           className="files-upload-btn"
         >
           <Upload size={16} />
@@ -158,7 +346,10 @@ function Files() {
             className="files-search-input"
             placeholder={t("files.searchPlaceholder", "Search files...")}
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setPage(1);
+            }}
             aria-label={t("files.searchPlaceholder", "Search files...")}
           />
         </div>
@@ -170,7 +361,10 @@ function Files() {
               key={cat.key}
               type="button"
               className={`files-category-btn ${category === cat.key ? "active" : ""}`}
-              onClick={() => setCategory(cat.key)}
+              onClick={() => {
+                setCategory(cat.key);
+                setPage(1);
+              }}
             >
               {t(cat.labelKey)}
             </button>
@@ -197,16 +391,7 @@ function Files() {
             type="button"
             className="files-sort-dir-btn"
             onClick={toggleSortDirection}
-            aria-label={
-              sortDirection === "asc"
-                ? t("files.sortAsc", "Ascending")
-                : t("files.sortDesc", "Descending")
-            }
-            title={
-              sortDirection === "asc"
-                ? t("files.sortAsc", "Ascending")
-                : t("files.sortDesc", "Descending")
-            }
+            title={sortDirection === "asc" ? "Ascending" : "Descending"}
           >
             <ArrowUpDown size={16} />
             <span className="files-sort-dir-label">
@@ -220,7 +405,7 @@ function Files() {
               type="button"
               className={`files-view-btn ${viewMode === "grid" ? "active" : ""}`}
               onClick={() => setViewMode("grid")}
-              aria-label={t("files.gridView", "Grid view")}
+              aria-label="Grid view"
             >
               <LayoutGrid size={16} />
             </button>
@@ -228,7 +413,7 @@ function Files() {
               type="button"
               className={`files-view-btn ${viewMode === "list" ? "active" : ""}`}
               onClick={() => setViewMode("list")}
-              aria-label={t("files.listView", "List view")}
+              aria-label="List view"
             >
               <List size={16} />
             </button>
@@ -236,81 +421,89 @@ function Files() {
         </div>
       </div>
 
-      {/* Error */}
+      {/* Error Banner */}
       {error && (
-        <div className="files-error-banner">
+        <div className="files-error-banner animate-fade-in">
           <AlertCircle size={18} />
           <span>{error}</span>
+          <button
+            type="button"
+            className="ml-auto underline text-xs cursor-pointer"
+            onClick={fetchFiles}
+          >
+            Retry
+          </button>
         </div>
       )}
 
-      {/* Loading */}
+      {/* Loading State */}
       {isLoading && (
         <div className="files-loading" role="status" aria-live="polite">
           <div className="files-loading-spinner" />
-          <span>{t("common.loading")}</span>
+          <span>{t("common.loading", "Loading files...")}</span>
         </div>
       )}
 
       {/* Content */}
-      {!isLoading && !error && (
+      {!isLoading && (
         <>
-          {allFiles.length === 0 ? (
-            /* Empty state — no files at all */
+          {!apiKey ? (
+            /* Prompt to create API Key */
             <div className="files-empty-state">
               <div className="files-empty-icon">
-                <FolderOpen size={48} />
+                <Key size={44} />
               </div>
-              <h3 className="files-empty-title">
-                {t("files.emptyTitle", "No files yet")}
-              </h3>
+              <h3 className="files-empty-title">API Key Required</h3>
               <p className="files-empty-desc">
-                {t("files.emptyDesc", "Upload your first file to get started.")}
+                You need an API key to view and upload files. Generate one in Settings to get started.
               </p>
               <Button
                 variant="primary"
                 size="md"
-                onClick={() => setShowUploadModal(true)}
+                onClick={() => navigate("/settings")}
               >
-                <Upload size={16} />
-                <span>{t("files.uploadFile", "Upload File")}</span>
+                <Key size={16} />
+                <span>Generate API Key</span>
               </Button>
             </div>
-          ) : files.length === 0 && hasSearchOrFilter ? (
-            /* No results state */
+          ) : filteredFiles.length === 0 ? (
+            /* Empty state */
             <div className="files-empty-state">
               <div className="files-empty-icon">
-                <Search size={48} />
+                {hasSearchOrFilter ? <Search size={44} /> : <FolderOpen size={44} />}
               </div>
               <h3 className="files-empty-title">
-                {t("files.noResults", "No files found")}
+                {hasSearchOrFilter
+                  ? t("files.noResults", "No files found")
+                  : t("files.emptyTitle", "No files uploaded yet")}
               </h3>
               <p className="files-empty-desc">
-                {t("files.noResultsDesc", "Try adjusting your search or filters.")}
+                {hasSearchOrFilter
+                  ? t("files.noResultsDesc", "Try adjusting your search or category filter.")
+                  : t("files.emptyDesc", "Upload your first file via the public API to get started.")}
               </p>
+              {!hasSearchOrFilter && (
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={() => setShowUploadModal(true)}
+                >
+                  <Upload size={16} />
+                  <span>{t("files.uploadFile", "Upload File")}</span>
+                </Button>
+              )}
             </div>
           ) : viewMode === "grid" ? (
             /* Grid view */
             <div className="files-grid">
-              {files.map((storedFile) => (
+              {filteredFiles.map((file) => (
                 <FileCard
-                  key={storedFile.id}
-                  storedFile={storedFile}
+                  key={file.id}
+                  apiFile={file}
                   variant="grid"
-                  onPreview={() => handlePreview(storedFile.id)}
-                  onDownload={() => handleDownload(storedFile.id)}
-                  onShare={() => {
-                    setTargetFileId(storedFile.id);
-                    setShareEmail("");
-                    setSharePermission("view");
-                    setShareError(null);
-                    setShareSuccess(false);
-                    setShowShareModal(true);
-                  }}
-                  onDelete={() => {
-                    setTargetFileId(storedFile.id);
-                    setShowDeleteModal(true);
-                  }}
+                  onInfo={() => handleViewInfo(file)}
+                  onRename={() => openRenameModal(file)}
+                  onDelete={() => openDeleteModal(file)}
                 />
               ))}
             </div>
@@ -323,30 +516,19 @@ function Files() {
                     <th>{t("files.colName", "Name")}</th>
                     <th>{t("files.colOwner", "Owner")}</th>
                     <th>{t("files.colSize", "Size")}</th>
-                    <th>{t("files.colModified", "Modified")}</th>
-                    <th>{t("common.actions")}</th>
+                    <th>{t("files.colModified", "Uploaded")}</th>
+                    <th>{t("common.actions", "Actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {files.map((storedFile) => (
+                  {filteredFiles.map((file) => (
                     <FileCard
-                      key={storedFile.id}
-                      storedFile={storedFile}
+                      key={file.id}
+                      apiFile={file}
                       variant="list"
-                      onPreview={() => handlePreview(storedFile.id)}
-                      onDownload={() => handleDownload(storedFile.id)}
-                      onShare={() => {
-                        setTargetFileId(storedFile.id);
-                        setShareEmail("");
-                        setSharePermission("view");
-                        setShareError(null);
-                        setShareSuccess(false);
-                        setShowShareModal(true);
-                      }}
-                      onDelete={() => {
-                        setTargetFileId(storedFile.id);
-                        setShowDeleteModal(true);
-                      }}
+                      onInfo={() => handleViewInfo(file)}
+                      onRename={() => openRenameModal(file)}
+                      onDelete={() => openDeleteModal(file)}
                     />
                   ))}
                 </tbody>
@@ -354,33 +536,37 @@ function Files() {
             </div>
           )}
 
-          {/* File count */}
-          {allFiles.length > 0 && (
-            <p className="files-count">
-              {t("files.showingCount", "{{count}} file(s)", {
-                count: files.length,
-              })}
-              {hasSearchOrFilter && files.length !== allFiles.length && (
-                <span className="files-count-total">
-                  {" "}
-                  {t("files.ofTotal", "of {{total}}", {
-                    total: allFiles.length,
-                  })}
-                </span>
-              )}
-              {" · "}
-              {formatFileSize(
-                files.reduce((sum, f) => sum + f.file.size, 0)
-              )}
-            </p>
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="files-pagination">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page <= 1 || isLoading}
+              >
+                Previous
+              </Button>
+              <span className="files-page-indicator">
+                Page {page} of {totalPages} ({totalItems} files)
+              </span>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page >= totalPages || isLoading}
+              >
+                Next
+              </Button>
+            </div>
           )}
         </>
       )}
 
-      {/* Upload Modal */}
+      {/* Upload Modal (POST /api/v1/files) */}
       {showUploadModal && (
         <Modal
-          title={t("files.uploadTitle")}
+          title={t("files.uploadTitle", "Upload File")}
           onClose={() => setShowUploadModal(false)}
         >
           <FileUpload
@@ -395,19 +581,109 @@ function Files() {
         </Modal>
       )}
 
-      {/* Delete Confirmation Modal */}
-      {showDeleteModal && (
+      {/* File Details Modal (GET /api/v1/files/:id) */}
+      {showInfoModal && selectedFileMeta && (
         <Modal
-          title={t("files.deleteTitle")}
+          title="File Metadata (GET /api/v1/files/:id)"
+          onClose={() => {
+            setShowInfoModal(false);
+            setSelectedFileMeta(null);
+          }}
+        >
+          <div className="file-details-list">
+            <div className="file-detail-item">
+              <span className="file-detail-label">File ID:</span>
+              <span className="file-detail-value">#{selectedFileMeta.id}</span>
+            </div>
+            <div className="file-detail-item">
+              <span className="file-detail-label">Filename:</span>
+              <span className="file-detail-value">{selectedFileMeta.filename}</span>
+            </div>
+            <div className="file-detail-item">
+              <span className="file-detail-label">MIME Type:</span>
+              <span className="file-detail-value">{selectedFileMeta.mime_type}</span>
+            </div>
+            <div className="file-detail-item">
+              <span className="file-detail-label">Size:</span>
+              <span className="file-detail-value">
+                {formatFileSize(selectedFileMeta.size_bytes)} ({selectedFileMeta.size_bytes} bytes)
+              </span>
+            </div>
+            <div className="file-detail-item">
+              <span className="file-detail-label">Created At:</span>
+              <span className="file-detail-value">
+                {new Date(selectedFileMeta.created_at).toLocaleString()}
+              </span>
+            </div>
+          </div>
+          <div className="modal-actions">
+            <button
+              type="button"
+              className="modal-btn-cancel"
+              onClick={() => {
+                setShowInfoModal(false);
+                setSelectedFileMeta(null);
+              }}
+            >
+              Close
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {/* Rename Modal (PUT /api/v1/files/:id) */}
+      {showRenameModal && targetFile && (
+        <Modal
+          title="Rename File (PUT /api/v1/files/:id)"
+          onClose={() => {
+            setShowRenameModal(false);
+            setTargetFile(null);
+          }}
+        >
+          <form onSubmit={handleRenameConfirm}>
+            <Input
+              label="New Filename"
+              value={renameInput}
+              onChange={(e) => setRenameInput(e.target.value)}
+              placeholder="e.g. document.pdf"
+              required
+              error={renameError}
+            />
+            <div className="modal-actions mt-4">
+              <button
+                type="button"
+                className="modal-btn-cancel"
+                onClick={() => {
+                  setShowRenameModal(false);
+                  setTargetFile(null);
+                }}
+              >
+                {t("common.cancel", "Cancel")}
+              </button>
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                disabled={isRenaming || !renameInput.trim()}
+              >
+                {isRenaming ? "Saving..." : "Save Changes"}
+              </Button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* Delete Confirmation Modal (DELETE /api/v1/files/:id) */}
+      {showDeleteModal && targetFile && (
+        <Modal
+          title={t("files.deleteTitle", "Delete File")}
           onClose={() => {
             setShowDeleteModal(false);
-            setTargetFileId(null);
+            setTargetFile(null);
           }}
         >
           <p className="modal-message">
-            {targetFile
-              ? t("files.deleteMessage", { name: targetFile.file.name })
-              : t("files.deleteMessageGeneric")}
+            Are you sure you want to delete <strong>"{targetFile.filename}"</strong>? This will permanently remove the file from disk and database.
           </p>
           <div className="modal-actions">
             <button
@@ -415,98 +691,20 @@ function Files() {
               className="modal-btn-cancel"
               onClick={() => {
                 setShowDeleteModal(false);
-                setTargetFileId(null);
+                setTargetFile(null);
               }}
             >
-              {t("common.cancel")}
+              {t("common.cancel", "Cancel")}
             </button>
             <button
               type="button"
               className="modal-btn-danger"
               onClick={handleDeleteConfirm}
+              disabled={isDeleting}
             >
-              {t("common.delete")}
+              {isDeleting ? "Deleting..." : t("common.delete", "Delete")}
             </button>
           </div>
-        </Modal>
-      )}
-
-      {/* Share Modal */}
-      {showShareModal && (
-        <Modal
-          title={t("files.shareTitle", "Share File")}
-          onClose={() => {
-            setShowShareModal(false);
-            setTargetFileId(null);
-          }}
-        >
-          {shareSuccess ? (
-            <div className="share-success-msg">
-              <p>{t("files.shareSuccess", "File shared successfully!")}</p>
-            </div>
-          ) : (
-            <>
-              {targetFile && (
-                <p className="share-file-name">
-                  {targetFile.file.name}
-                </p>
-              )}
-              <div className="share-form">
-                <div className="share-field">
-                  <label htmlFor="share-email">{t("auth.email", "Email")}</label>
-                  <input
-                    id="share-email"
-                    type="email"
-                    value={shareEmail}
-                    onChange={(e) => setShareEmail(e.target.value)}
-                    placeholder={t("files.shareEmailPlaceholder", "Enter email address")}
-                    className="share-input"
-                  />
-                </div>
-                <div className="share-field">
-                  <label htmlFor="share-permission">
-                    {t("files.sharePermission", "Permission")}
-                  </label>
-                  <select
-                    id="share-permission"
-                    value={sharePermission}
-                    onChange={(e) =>
-                      setSharePermission(e.target.value as SharePermission)
-                    }
-                    className="share-select"
-                  >
-                    <option value="view">{t("files.permissionView", "Can view")}</option>
-                    <option value="edit">{t("files.permissionEdit", "Can edit")}</option>
-                  </select>
-                </div>
-                {shareError && (
-                  <p className="share-error">
-                    <AlertCircle size={14} />
-                    <span>{shareError}</span>
-                  </p>
-                )}
-                <div className="modal-actions">
-                  <button
-                    type="button"
-                    className="modal-btn-cancel"
-                    onClick={() => {
-                      setShowShareModal(false);
-                      setTargetFileId(null);
-                    }}
-                  >
-                    {t("common.cancel")}
-                  </button>
-                  <Button
-                    variant="primary"
-                    size="md"
-                    onClick={handleShareSubmit}
-                  >
-                    {t("common.share")}
-                  </Button>
-                </div>
-              </div>
-            </>
-          )}
         </Modal>
       )}
     </div>

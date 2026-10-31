@@ -1,14 +1,24 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Shield, Key, Bell, CheckCircle2, AlertCircle, QrCode } from "lucide-react";
+import { Shield, Key, Bell, CheckCircle2, AlertCircle, Copy, Check, Eye, EyeOff } from "lucide-react";
 
 import Input from "../components/Input";
 import Button from "../components/Button";
 import TwoFactorModal from "../components/TwoFactorModal";
+import TwoFactorDisableModal from "../components/TwoFactorDisableModal";
 import { changePassword } from "../services/userService";
+import {
+  getStoredApiKey,
+  getStoredApiId,
+  clearStoredApiKey,
+  generateApiKey,
+  revokeApiKey,
+} from "../services/fileService";
 
 function Settings() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   const [notifications, setNotifications] = useState(() => {
     const saved = localStorage.getItem("settings_notifications");
@@ -21,20 +31,76 @@ function Settings() {
   });
 
   const [is2FAModalOpen, setIs2FAModalOpen] = useState(false);
+  const [isDisable2FAModalOpen, setIsDisable2FAModalOpen] = useState(false);
+  const [twoFactorSuccessMsg, setTwoFactorSuccessMsg] = useState("");
+
+  // api key
+  const [apiKey, setApiKey] = useState<string>(() => getStoredApiKey());
+  const [apiId, setApiId] = useState<string>(() => getStoredApiId());
+  const [showApiKey, setShowApiKey] = useState(false);
+  const [apiKeyCopied, setApiKeyCopied] = useState(false);
+  const [isGeneratingApiKey, setIsGeneratingApiKey] = useState(false);
+  const [apiKeyMsg, setApiKeyMsg] = useState("");
+  const [apiKeyError, setApiKeyError] = useState("");
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [passwordSuccess, setPasswordSuccess] = useState("");
   const [isChangingPassword, setIsChangingPassword] = useState(false);
 
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const res = await fetch("/api/auth/me", {
+          method: "GET",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+        });
+        if (res.status === 401) {
+          localStorage.removeItem("auth_token");
+          localStorage.removeItem("settings_2fa");
+          localStorage.removeItem("is_authenticated");
+          clearStoredApiKey();
+          navigate("/login");
+        } else if (res.ok) {
+          const data = await res.json().catch(() => null);
+          const email = data?.user?.email || data?.email;
+          if (email) {
+            localStorage.setItem("user_email", email);
+          }
+          const id = data?.user?.id || data?.id;
+          if (id) {
+            localStorage.setItem("user_id", String(id));
+          }
+          // sync api key for this account
+          setApiKey(getStoredApiKey());
+          setApiId(getStoredApiId());
+
+          if (data?.user?.totp_enabled !== undefined) {
+            const isEnabled = Boolean(data.user.totp_enabled);
+            setTwoFactor(isEnabled);
+            localStorage.setItem("settings_2fa", String(isEnabled));
+          } else if (localStorage.getItem("settings_2fa") === null) {
+            setTwoFactor(false);
+            localStorage.setItem("settings_2fa", "false");
+          }
+        }
+      } catch (err) {
+        console.error("Auth check error in Settings:", err);
+      }
+    };
+    checkAuth();
+  }, [navigate]);
+
   function handleToggle2FA(e: React.ChangeEvent<HTMLInputElement>) {
     const checked = e.target.checked;
+    setTwoFactorSuccessMsg("");
     if (checked) {
       setIs2FAModalOpen(true);
     } else {
-      setTwoFactor(false);
-      localStorage.setItem("settings_2fa", "false");
+      setIsDisable2FAModalOpen(true);
     }
   }
 
@@ -42,6 +108,56 @@ function Settings() {
     const checked = e.target.checked;
     setNotifications(checked);
     localStorage.setItem("settings_notifications", String(checked));
+  }
+
+  async function handleGenerateApiKey() {
+    setIsGeneratingApiKey(true);
+    setApiKeyMsg("");
+    setApiKeyError("");
+    try {
+      const res = await generateApiKey("Default API Key");
+      setApiKey(res.randomKey);
+      setApiId(String(res.apiId));
+      setShowApiKey(true);
+      setApiKeyMsg("New API Key generated successfully! Make sure to copy it.");
+    } catch (err) {
+      setApiKeyError(
+        err instanceof Error ? err.message : "Failed to generate API Key."
+      );
+    } finally {
+      setIsGeneratingApiKey(false);
+    }
+  }
+
+  async function handleRevokeApiKey() {
+    if (!apiId) {
+      setApiKey("");
+      setApiId("");
+      setShowApiKey(false);
+      clearStoredApiKey();
+      return;
+    }
+    setApiKeyMsg("");
+    setApiKeyError("");
+    try {
+      await revokeApiKey(apiId);
+      setApiKey("");
+      setApiId("");
+      setShowApiKey(false);
+      clearStoredApiKey();
+      setApiKeyMsg("API Key has been revoked.");
+    } catch (err) {
+      setApiKeyError(
+        err instanceof Error ? err.message : "Failed to revoke API Key."
+      );
+    }
+  }
+
+  function handleCopyApiKey() {
+    if (!apiKey) return;
+    navigator.clipboard.writeText(apiKey);
+    setApiKeyCopied(true);
+    setTimeout(() => setApiKeyCopied(false), 2000);
   }
 
   async function handlePasswordChange(e: React.FormEvent<HTMLFormElement>) {
@@ -57,17 +173,22 @@ function Settings() {
       setPasswordError(t("profile.passwordTooShort"));
       return;
     }
+    if (newPassword !== confirmPassword) {
+      setPasswordError(t("profile.passwordMismatch", "New passwords do not match."));
+      return;
+    }
 
     setIsChangingPassword(true);
     try {
-      const token = localStorage.getItem("auth_token") || "";
-      await changePassword(token, {
+      const token = localStorage.getItem("auth_token") || localStorage.getItem("token") || "";
+      const res = await changePassword(token, {
         currentPassword,
         newPassword,
       });
       setCurrentPassword("");
       setNewPassword("");
-      setPasswordSuccess(t("profile.passwordChanged"));
+      setConfirmPassword("");
+      setPasswordSuccess(res?.msg || res?.message || t("profile.passwordChanged"));
     } catch (err) {
       setPasswordError(
         err instanceof Error ? err.message : t("profile.passwordChangeError")
@@ -76,7 +197,6 @@ function Settings() {
       setIsChangingPassword(false);
     }
   }
-
   return (
     <div className="settings-page animate-fade-in">
       <div className="page-header-row">
@@ -99,15 +219,10 @@ function Settings() {
               <p className="setting-desc">{t("settings.twoFactorDesc")}</p>
               {twoFactor && (
                 <div className="two-factor-active-status">
-                  <span className="two-factor-badge">Active</span>
-                  <button
-                    type="button"
-                    className="settings-link-btn"
-                    onClick={() => setIs2FAModalOpen(true)}
-                  >
-                    <QrCode size={14} className="inline mr-1" />
-                    <span>View QR Code / Key</span>
-                  </button>
+                  <span className="two-factor-status-indicator">
+                    <span className="two-factor-dot" />
+                    <span>{t("common.active", "Active")}</span>
+                  </span>
                 </div>
               )}
             </div>
@@ -120,6 +235,13 @@ function Settings() {
               <span className="toggle-slider" />
             </label>
           </div>
+
+          {twoFactorSuccessMsg && (
+            <div className="feedback-alert success animate-fade-in mt-3">
+              <CheckCircle2 size={18} />
+              <span>{twoFactorSuccessMsg}</span>
+            </div>
+          )}
 
           <div className="settings-divider" />
 
@@ -144,18 +266,28 @@ function Settings() {
 
           <form onSubmit={handlePasswordChange} className="password-form-grid">
             <Input
-              label="Current Password"
+              label={t("profile.currentPassword", "Current Password")}
               type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="••••••••"
+              required
             />
             <Input
-              label="New Password"
+              label={t("profile.newPassword", "New Password")}
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="••••••••"
+              required
+            />
+            <Input
+              label={t("profile.confirmPassword", "Confirm Password")}
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="••••••••"
+              required
             />
             <div className="mt-2">
               <Button
@@ -164,10 +296,100 @@ function Settings() {
                 size="md"
                 disabled={isChangingPassword}
               >
-                {isChangingPassword ? t("common.loading") : "Update Password"}
+                {isChangingPassword ? t("common.loading") : t("profile.changePassword", "Update Password")}
               </Button>
             </div>
           </form>
+        </div>
+
+        <div className="settings-card">
+          <h3 className="settings-section-title">
+            <Key size={20} className="text-emerald" />
+            <span>Public API Keys</span>
+          </h3>
+          <p className="setting-desc mb-4">
+            Generate and manage your API key to access file endpoints.
+          </p>
+
+          {apiKeyMsg && (
+            <div className="feedback-alert success animate-fade-in mb-3">
+              <CheckCircle2 size={18} />
+              <span>{apiKeyMsg}</span>
+            </div>
+          )}
+
+          {apiKeyError && (
+            <div className="feedback-alert error animate-fade-in mb-3">
+              <AlertCircle size={18} />
+              <span>{apiKeyError}</span>
+            </div>
+          )}
+
+          <div className="settings-row">
+            <div>
+              <p className="setting-label">Active API Key</p>
+              {apiKey ? (
+                <div className="mt-2 flex items-center flex-wrap gap-2">
+                  <span
+                    className="api-key-badge font-mono text-sm px-2 py-1 bg-surface border border-border rounded max-w-full break-all select-all"
+                    title={showApiKey ? "API Key (Click to select)" : "Masked API Key"}
+                  >
+                    {showApiKey ? apiKey : "••••••••••••••••••••••••••••••••"}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setShowApiKey((prev) => !prev);
+                    }}
+                    title={showApiKey ? "Hide Key" : "Show Key"}
+                  >
+                    {showApiKey ? <EyeOff size={14} /> : <Eye size={14} />}
+                    <span>{showApiKey ? "Hide" : "Show"}</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleCopyApiKey();
+                    }}
+                    title="Copy Key"
+                  >
+                    {apiKeyCopied ? <Check size={14} className="text-emerald" /> : <Copy size={14} />}
+                    <span>{apiKeyCopied ? "Copied" : "Copy"}</span>
+                  </Button>
+                </div>
+              ) : (
+                <p className="setting-desc mt-1">No API Key generated yet.</p>
+              )}
+            </div>
+
+            <div className="flex gap-2">
+              {apiKey ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleRevokeApiKey}
+                >
+                  Revoke Key
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={handleGenerateApiKey}
+                  disabled={isGeneratingApiKey}
+                >
+                  <Key size={14} />
+                  <span>{isGeneratingApiKey ? "Generating..." : "Generate Key"}</span>
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
 
         <div className="settings-card">
@@ -199,6 +421,23 @@ function Settings() {
         onSuccess={() => {
           setTwoFactor(true);
           localStorage.setItem("settings_2fa", "true");
+          setTwoFactorSuccessMsg(
+            t("settings.twoFactorEnabledSuccess") ||
+              "Two-factor authentication enabled successfully."
+          );
+        }}
+      />
+
+      <TwoFactorDisableModal
+        isOpen={isDisable2FAModalOpen}
+        onClose={() => setIsDisable2FAModalOpen(false)}
+        onSuccess={() => {
+          setTwoFactor(false);
+          localStorage.setItem("settings_2fa", "false");
+          setTwoFactorSuccessMsg(
+            t("settings.twoFactorDisabledSuccess") ||
+              "Two-factor authentication disabled successfully."
+          );
         }}
       />
     </div>

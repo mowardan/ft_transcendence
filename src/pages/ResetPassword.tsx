@@ -13,14 +13,13 @@ function ResetPassword() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isVerifying, setIsVerifying] = useState(true);
+  const [isVerifying, setIsVerifying] = useState(() => Boolean(token && userId));
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
   const isLinkInvalid = !token || !userId;
   useEffect(() => {
     if (!token || !userId) {
-      setIsVerifying(false);
       return;
     }
     const checkToken = async () => {

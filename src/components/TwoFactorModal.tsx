@@ -34,29 +34,29 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
     if (!isOpen) return;
 
     let isMounted = true;
-    setIsLoading(true);
-    setError("");
-    setCode("");
 
     async function loadQRCode() {
       const email = userEmail || localStorage.getItem("user_email") || "user@secureshare.local";
 
       try {
-        const res = await fetch("/api/auth/2fa/setup", {
-          method: "GET",
+        const res = await fetch("/api/auth/2fa/enroll", {
+          method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
+          body: JSON.stringify({ email }),
         });
 
         if (res.ok) {
           const data = await res.json();
           if (isMounted) {
-            if (data.qrCode) {
-              setQrCodeUrl(data.qrCode);
-            } else if (data.uri) {
-              setQrCodeUrl(`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(data.uri)}`);
+            const qr = data.qrCode || data.qr_code || data.qrcode || data.qrCodeUrl;
+            if (qr) {
+              setQrCodeUrl(qr);
+            } else if (data.uri || data.otpauth_url) {
+              const uri = data.uri || data.otpauth_url;
+              setQrCodeUrl(`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(uri)}`);
             }
-            setSecret(data.secret || "");
+            setSecret(data.secret || data.secretKey || "");
             setIsLoading(false);
             return;
           }
@@ -99,9 +99,9 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanCode = code.replace(/\s+/g, "").trim();
+    const uCode = code.replace(/\s+/g, "").trim();
 
-    if (cleanCode.length !== 6 || !/^\d{6}$/.test(cleanCode)) {
+    if (uCode.length !== 6 || !/^\d{6}$/.test(uCode)) {
       setError("Please enter a valid 6-digit code.");
       return;
     }
@@ -110,11 +110,11 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
     setError("");
 
     try {
-      const res = await fetch("/api/auth/2fa/verify", {
+      const res = await fetch("/api/auth/2fa/enable", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ code: cleanCode, secret }),
+        body: JSON.stringify({ code: uCode }),
       });
 
       if (res.ok) {
@@ -123,25 +123,33 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
         return;
       }
 
+      const data = await res.json().catch(() => null);
       if (res.status === 400 || res.status === 401) {
-        const data = await res.json().catch(() => null);
         setError(data?.message || data?.msg || "Invalid code. Please try again.");
-        setIsVerifying(false);
-        return;
+      } else {
+        setError(data?.message || data?.msg || "Internal server error");
       }
+      return;
     } catch {
-      // Allow completion if endpoint is unavailable
+      setError("We couldn't enable two-factor authentication. Check your connection again.");
+      return;
+    } finally {
+      
+      setIsVerifying(false);
     }
+  };
 
-    onSuccess();
+  const handleModalClose = () => {
+    setCode("");
+    setError("");
+    setIsLoading(true);
     onClose();
-    setIsVerifying(false);
   };
 
   if (!isOpen) return null;
 
   return (
-    <Modal title={t("settings.twoFactorSetupTitle") || "Two-Factor Authentication (2FA)"} onClose={onClose}>
+    <Modal title={t("settings.twoFactorSetupTitle") || "Two-Factor Authentication (2FA)"} onClose={handleModalClose}>
       <div className="two-factor-modal-content">
         <div className="two-factor-steps">
           <div className="two-factor-step">
@@ -231,7 +239,7 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
                 )}
 
                 <div className="modal-actions">
-                  <Button type="button" variant="secondary" onClick={onClose} disabled={isVerifying}>
+                  <Button type="button" variant="secondary" onClick={handleModalClose} disabled={isVerifying}>
                     Cancel
                   </Button>
                   <Button type="submit" variant="primary" disabled={code.length !== 6 || isVerifying}>

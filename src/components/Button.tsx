@@ -8,6 +8,7 @@ export type ButtonProps = {
   className?: string;
   variant?: "primary" | "secondary" | "outline" | "ghost" | "danger";
   size?: "sm" | "md" | "lg";
+  title?: string;
 };
 
 export function Button({
@@ -18,6 +19,7 @@ export function Button({
   className = "",
   variant = "primary",
   size = "md",
+  title,
 }: ButtonProps) {
   const variantClass =
     variant === "outline"
@@ -38,6 +40,7 @@ export function Button({
       className={combinedClassName}
       onClick={onClick}
       disabled={disabled}
+      title={title}
     >
       {children}
     </button>

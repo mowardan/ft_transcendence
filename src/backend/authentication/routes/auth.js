@@ -1,21 +1,37 @@
 const { Router } = require("express");
-const 
-  {
-    limiterLogin,
-    limiterRegister
-  }  = require("../middlewares/rateLimiting");
+const path = require('path');
+const {
+  limiterLogin,
+  limiterRegister
+} = require("../middlewares/rateLimiting");
+
+const { generateApiKey, revokeApiKey } = require('../controllers/apiKeyController');
+
 const {
   login,
   register,
   profile,
   resendVerification,
-  LogoutHandler
+  LogoutHandler,
+  updatePassword,
+  updateUserInfo
 } = require("../controllers/authController");
 
 const updateAvatar = require('../middlewares/updateAvatar');
-const { emailVerification } = require('../controllers/emailVerificationController');
+
+const { body } = require('express-validator');
+
 const authenticateJWT = require("../authenticateJWT");
-const { validateRegister, validateLogin, validateResult } = require('../utils/validations');
+
+const { confirmTotpEnrollement, disableTotp, verifyTotpLogin, totpController } = require('../controllers/totpController');
+const { fileUpload, fileUploadMiddleware, deleteFile, fileList } = require('../controllers/fileController');
+const {
+  validateRegister,
+  validateLogin,
+  validateResult,
+  validateChangePassword,
+  validateUserInfo
+} = require('../utils/validations');
 const passport = require('passport');
 const router = Router();
 
@@ -54,16 +70,38 @@ router.get('/google/redirect', (req, res, next) => {
   return res.redirect("http://localhost:5400/dashboard");
 });
 
+router.patch('/users/me', validateUserInfo, validateResult, authenticateJWT, updateUserInfo);
+
 router.patch('/avatar', validateResult, authenticateJWT, updateAvatar);
+
+router.get('/files:id', validateResult, authenticateJWT, fileList);
+
+router.post('/files', authenticateJWT, fileUploadMiddleware, fileUpload);
 
 router.get('/me', authenticateJWT, profile);
 
 router.post('/resend-verification', validateResult, resendVerification);
 
-router.post('/2fa/enroll', validateResult);
+router.post('/2fa/enroll', validateResult, authenticateJWT, totpController);
 
-router.post('/2fa/enable', validateResult);
+router.post('/2fa/enable', validateResult, authenticateJWT, confirmTotpEnrollement);
+
+router.post('/2fa/verify-login', limiterLogin, validateResult, verifyTotpLogin);
+
+router.patch('/update-password',
+  validateChangePassword,
+  validateResult,
+  authenticateJWT,
+  updatePassword)
+
+router.post('/2fa/disable', validateResult, authenticateJWT, disableTotp);
+
+router.post('/api-key/generate', validateResult, authenticateJWT, generateApiKey);
 
 router.post('/logout', validateResult, LogoutHandler);
+
+router.delete('/api-key/revoke/:id', validateResult, authenticateJWT, revokeApiKey)
+
+router.delete('/files/:id', validateResult, authenticateJWT, deleteFile);
 
 module.exports = router;

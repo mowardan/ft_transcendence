@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { User as UserIcon, LogIn } from "lucide-react";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeSwitcher from "./ThemeSwitcher";
 import { useTheme } from "../lib/useTheme";
-import { getProfile } from "../services/userService";
+import { sanitizeAvatarUrl } from "../utils/avatar";
 
 export interface HeaderUser {
   username: string;
@@ -18,6 +18,7 @@ export interface HeaderProps {
 
 function Header({ user: propUser }: HeaderProps = {}) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   // Keep theme applied at the top level
   useTheme();
@@ -26,7 +27,7 @@ function Header({ user: propUser }: HeaderProps = {}) {
     const token = localStorage.getItem("auth_token");
     const isAuth = localStorage.getItem("is_authenticated") === "true";
     const storedUsername = localStorage.getItem("user_name");
-    const storedAvatar = localStorage.getItem("user_avatar");
+    const storedAvatar = sanitizeAvatarUrl(localStorage.getItem("user_avatar"));
 
     if (token || isAuth || storedUsername) {
       return {
@@ -54,8 +55,17 @@ function Header({ user: propUser }: HeaderProps = {}) {
       credentials: 'include',
       headers,
     })
-      .then((res) => res.json())
+      .then((res) => {
+        if (res.status === 401) {
+          localStorage.removeItem("auth_token");
+          localStorage.removeItem("is_authenticated");
+          navigate("/login");
+          return null;
+        }
+        return res.json();
+      })
       .then((data) => {
+        if (!data) return;
         const user = data.user || data;
         const name =
           (typeof user === "string" ? user : null) ||
@@ -68,46 +78,42 @@ function Header({ user: propUser }: HeaderProps = {}) {
         if (name) {
           localStorage.setItem("user_name", name);
         }
-        if (userPhoto) {
-          localStorage.setItem("user_photo", userPhoto);
+        const validPhoto = sanitizeAvatarUrl(userPhoto);
+        if (validPhoto) {
+          localStorage.setItem("user_photo", validPhoto);
           const isCustomized =
             localStorage.getItem("user_avatar_customized") === "true";
           if (!isCustomized) {
-            localStorage.setItem("user_avatar", userPhoto);
+            localStorage.setItem("user_avatar", validPhoto);
+          }
+        } else {
+          localStorage.removeItem("user_photo");
+          const isCustomized =
+            localStorage.getItem("user_avatar_customized") === "true";
+          if (!isCustomized) {
+            localStorage.removeItem("user_avatar");
           }
         }
-        const currentAvatar = localStorage.getItem("user_avatar") || userPhoto;
+        const currentAvatar =
+          sanitizeAvatarUrl(localStorage.getItem("user_avatar")) || validPhoto;
         setLocalUser({
           username: name || "User",
           avatarUrl: currentAvatar || undefined,
         });
       })
-      .catch(() => {
-        getProfile(token)
-          .then((profile) => {
-            if (profile && (profile.fullName || profile.email)) {
-              const name = profile.fullName || profile.email;
-              localStorage.setItem("user_name", name);
-              setLocalUser((prev) => ({
-                username: name,
-                avatarUrl: prev?.avatarUrl,
-              }));
-            }
-          })
-          .catch(() => {
-            // Keep local fallback
-          });
+      .catch((err) => {
+        console.error("Header /api/auth/me error:", err);
       });
-  }, [propUser]);
+  }, [propUser, navigate]);
 
   useEffect(() => {
     const handleSync = () => {
       const storedUsername = localStorage.getItem("user_name");
-      const storedAvatar = localStorage.getItem("user_avatar");
-      if (storedUsername || storedAvatar) {
+      const storedAvatar = sanitizeAvatarUrl(localStorage.getItem("user_avatar"));
+      if (storedUsername || storedAvatar !== undefined) {
         setLocalUser((prev) => ({
           username: storedUsername || prev?.username || "User",
-          avatarUrl: storedAvatar || prev?.avatarUrl,
+          avatarUrl: storedAvatar || undefined,
         }));
       }
     };
@@ -145,10 +151,17 @@ function Header({ user: propUser }: HeaderProps = {}) {
                 alt={user.username}
                 className="header-avatar-img"
                 referrerPolicy="no-referrer"
+                onError={() => {
+                  setLocalUser((prev) =>
+                    prev ? { ...prev, avatarUrl: undefined } : null
+                  );
+                  localStorage.removeItem("user_avatar");
+                  localStorage.removeItem("user_photo");
+                }}
               />
             ) : (
               <div className="header-avatar-placeholder">
-                <UserIcon size={54} />
+                <UserIcon size={18} />
               </div>
             )}
             <span className="header-username">{user.username}</span>

@@ -14,6 +14,11 @@ exports.validateLogin = [
   body('password').notEmpty().withMessage('Oops: Password is required.').trim().escape(),
 ];
 
+exports.validateChangePassword = [
+  body('currentPassword').notEmpty().withMessage('Oops: current password is required.').isLength({ min: 8 }).withMessage('Oops: current password must be at least 8 characters long.').trim().escape(),
+  body('newPassword').notEmpty().withMessage('Oops: new password is required.').isLength({ min: 8 }).withMessage('Oops: new password must be at least 8 characters long.').trim().escape(),
+]
+
 exports.validateResult = (req, res, next) => {
   const errors = validationResult(req);
   
@@ -25,3 +30,6 @@ exports.validateResult = (req, res, next) => {
   next();
 };
 
+exports.validateUserInfo = [
+  body('Fullname').isLength({ min: 4 }).notEmpty().withMessage('Oops: current password is required.').trim().escape()
+]

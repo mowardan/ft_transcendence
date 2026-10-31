@@ -1,3 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-button-bg: var(--button-bg);
+  --color-button-text: var(--button-text);
+  --color-button-hover: var(--button-hover);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+}
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
 /* ========================================
    SecureShare Design System
    Classic Monochrome
@@ -594,6 +618,19 @@ textarea {
   color: var(--danger);
 }
 
+input:disabled,
+input[readonly] {
+  opacity: 0.72;
+  cursor: not-allowed;
+  background: var(--surface-subtle, rgba(255, 255, 255, 0.03));
+}
+
+.input-field-helper {
+  font-size: var(--font-size-xs, 0.8rem);
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
 /* ========================================
    Sidebar & Application Layout
    ======================================== */
@@ -990,6 +1027,39 @@ textarea {
   line-height: 1.5;
 }
 
+.login-resend-wrapper {
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.login-resend-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity 150ms ease, color 150ms ease;
+}
+
+.login-resend-btn:hover:not(:disabled) {
+  opacity: 0.8;
+  color: var(--text-muted);
+}
+
+.login-resend-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
 .login-signup {
   margin: 1.5rem 0 0;
   color: var(--text-muted);
@@ -1055,6 +1125,7 @@ textarea {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -1325,8 +1396,25 @@ a.verify-icon-pending:hover {
 .two-factor-active-status {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  margin-top: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.two-factor-status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.two-factor-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #22c55e;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+  display: inline-block;
 }
 
 .two-factor-badge {
@@ -1506,25 +1594,36 @@ a.verify-icon-pending:hover {
   gap: 0.85rem;
 }
 
-.totp-code-input {
+.totp-code-input,
+.disable-2fa-code-input {
   width: 100%;
   max-width: 240px;
+  display: block;
+  margin: 0.35rem auto;
   text-align: center;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: 0.35em;
-  padding: 0.55rem 0.75rem;
-  background: var(--surface);
+  padding: 0.6rem 0.85rem;
+  background: var(--bg);
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  margin: 0.25rem 0;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: all 150ms ease;
 }
 
-.totp-code-input:focus {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
+.totp-code-input:focus,
+.disable-2fa-code-input:focus {
+  outline: none;
+  border-color: var(--text);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="dark"] .totp-code-input:focus,
+[data-theme="dark"] .disable-2fa-code-input:focus {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
 }
 
 /* ── Dashboard Layout & Stats ────────────────── */
@@ -3368,6 +3467,90 @@ a.verify-icon-pending:hover {
 
 [data-theme="dark"] .share-success-msg p {
   color: #34d399;
+}
+
+/* api key and file modal styles */
+.api-key-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-md);
+}
+
+.api-key-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.api-key-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.api-key-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: var(--space-md);
+}
+
+.file-detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: var(--font-size-sm);
+}
+
+.file-detail-label {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.file-detail-value {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.files-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+  padding: var(--space-sm) 0;
+}
+
+.files-page-indicator {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  font-weight: 500;
 }
 
 /* ── Responsive ───────────────────────────────── */

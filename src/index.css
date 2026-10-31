@@ -618,6 +618,19 @@ textarea {
   color: var(--danger);
 }
 
+input:disabled,
+input[readonly] {
+  opacity: 0.72;
+  cursor: not-allowed;
+  background: var(--surface-subtle, rgba(255, 255, 255, 0.03));
+}
+
+.input-field-helper {
+  font-size: var(--font-size-xs, 0.8rem);
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
 /* ========================================
    Sidebar & Application Layout
    ======================================== */

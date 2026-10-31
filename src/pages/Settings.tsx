@@ -60,6 +60,7 @@ function Settings() {
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [passwordSuccess, setPasswordSuccess] = useState("");
   const [isChangingPassword, setIsChangingPassword] = useState(false);
@@ -80,12 +81,11 @@ function Settings() {
     localStorage.setItem("settings_notifications", String(checked));
   }
 
-  
   async function handlePasswordChange(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setPasswordError("");
     setPasswordSuccess("");
-    
+
     if (!currentPassword) {
       setPasswordError(t("profile.currentPassword") + " is required");
       return;
@@ -94,17 +94,22 @@ function Settings() {
       setPasswordError(t("profile.passwordTooShort"));
       return;
     }
-    
+    if (newPassword !== confirmPassword) {
+      setPasswordError(t("profile.passwordMismatch", "New passwords do not match."));
+      return;
+    }
+
     setIsChangingPassword(true);
     try {
-      const token = localStorage.getItem("auth_token") || "";
-      await changePassword(token, {
+      const token = localStorage.getItem("auth_token") || localStorage.getItem("token") || "";
+      const res = await changePassword(token, {
         currentPassword,
         newPassword,
       });
       setCurrentPassword("");
       setNewPassword("");
-      setPasswordSuccess(t("profile.passwordChanged"));
+      setConfirmPassword("");
+      setPasswordSuccess(res?.msg || res?.message || t("profile.passwordChanged"));
     } catch (err) {
       setPasswordError(
         err instanceof Error ? err.message : t("profile.passwordChangeError")
@@ -112,19 +117,6 @@ function Settings() {
     } finally {
       setIsChangingPassword(false);
     }
-  }
-  
-  async function submitChangePassword(e: React.FormEvent<HTMLFormElement>) {
-    const response = await fetch('/api/auth/update-password', {
-      method: 'PATCH',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-
-      })
-    }); 
   }
   return (
     <div className="settings-page animate-fade-in">
@@ -195,18 +187,28 @@ function Settings() {
 
           <form onSubmit={handlePasswordChange} className="password-form-grid">
             <Input
-              label="Current Password"
+              label={t("profile.currentPassword", "Current Password")}
               type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="••••••••"
+              required
             />
             <Input
-              label="New Password"
+              label={t("profile.newPassword", "New Password")}
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="••••••••"
+              required
+            />
+            <Input
+              label={t("profile.confirmPassword", "Confirm Password")}
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="••••••••"
+              required
             />
             <div className="mt-2">
               <Button
@@ -215,7 +217,7 @@ function Settings() {
                 size="md"
                 disabled={isChangingPassword}
               >
-                {isChangingPassword ? t("common.loading") : "Update Password"}
+                {isChangingPassword ? t("common.loading") : t("profile.changePassword", "Update Password")}
               </Button>
             </div>
           </form>

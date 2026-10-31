@@ -20,6 +20,7 @@ export async function apiRequest<T>(
   }
 
   const response = await fetch(`${API_URL}${endpoint}`, {
+    credentials: "include",
     ...fetchOptions,
     headers,
   });
@@ -32,6 +33,8 @@ export async function apiRequest<T>(
 
       if (data.message || data.msg) {
         message = data.message || data.msg;
+      } else if (Array.isArray(data.errors) && data.errors.length > 0) {
+        message = data.errors[0]?.msg || data.errors[0]?.message || message;
       }
     } catch (err) {
       // Response did not contain JSON.

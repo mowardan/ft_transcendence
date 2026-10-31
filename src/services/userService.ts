@@ -16,10 +16,14 @@ export function updateProfile(
   token: string,
   data: UpdateProfileRequest
 ) {
-  return apiRequest<UserProfile>("/api/users/me", {
+  return apiRequest<{ msg?: string; message?: string }>("/api/auth/users/me", {
     method: "PATCH",
     token,
-    body: JSON.stringify(data),
+    credentials: "include",
+    body: JSON.stringify({
+      fullName: data.fullName,
+      Fullname: data.fullName,
+    }),
   });
 }
 
@@ -27,11 +31,12 @@ export function changePassword(
   token: string,
   data: ChangePasswordRequest
 ) {
-  return apiRequest<{ message: string }>(
+  return apiRequest<{ msg?: string; message?: string }>(
     "/api/auth/update-password",
     {
       method: "PATCH",
       token,
+      credentials: "include",
       body: JSON.stringify(data),
     }
   );

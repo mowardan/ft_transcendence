@@ -125,20 +125,17 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
         onClose();
         return;
       }
-      const data = await res.json();
 
-      if (!res.ok) {
-        setError(data?.message || data?.msg || "Internal server error")
-      }
-
+      const data = await res.json().catch(() => null);
       if (res.status === 400 || res.status === 401) {
         setError(data?.message || data?.msg || "Invalid code. Please try again.");
-        setIsVerifying(false);
-        return;
+      } else {
+        setError(data?.message || data?.msg || "Internal server error");
       }
+      return;
     } catch {
-      setError("We couldn't enable two-factor authentication. Check your connection again.")
-      return ;
+      setError("We couldn't enable two-factor authentication. Check your connection again.");
+      return;
     } finally {
       
       setIsVerifying(false);

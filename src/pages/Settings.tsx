@@ -13,6 +13,27 @@ function Settings() {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
+  const [notifications, setNotifications] = useState(() => {
+    const saved = localStorage.getItem("settings_notifications");
+    return saved !== null ? saved === "true" : true;
+  });
+
+  const [twoFactor, setTwoFactor] = useState(() => {
+    const saved = localStorage.getItem("settings_2fa");
+    return saved !== null ? saved === "true" : false;
+  });
+
+  const [is2FAModalOpen, setIs2FAModalOpen] = useState(false);
+  const [isDisable2FAModalOpen, setIsDisable2FAModalOpen] = useState(false);
+  const [twoFactorSuccessMsg, setTwoFactorSuccessMsg] = useState("");
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSuccess, setPasswordSuccess] = useState("");
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+
   useEffect(() => {
     const checkAuth = async () => {
       try {
@@ -43,27 +64,6 @@ function Settings() {
     };
     checkAuth();
   }, [navigate]);
-
-  const [notifications, setNotifications] = useState(() => {
-    const saved = localStorage.getItem("settings_notifications");
-    return saved !== null ? saved === "true" : true;
-  });
-
-  const [twoFactor, setTwoFactor] = useState(() => {
-    const saved = localStorage.getItem("settings_2fa");
-    return saved !== null ? saved === "true" : false;
-  });
-
-  const [is2FAModalOpen, setIs2FAModalOpen] = useState(false);
-  const [isDisable2FAModalOpen, setIsDisable2FAModalOpen] = useState(false);
-  const [twoFactorSuccessMsg, setTwoFactorSuccessMsg] = useState("");
-
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [passwordError, setPasswordError] = useState("");
-  const [passwordSuccess, setPasswordSuccess] = useState("");
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   function handleToggle2FA(e: React.ChangeEvent<HTMLInputElement>) {
     const checked = e.target.checked;

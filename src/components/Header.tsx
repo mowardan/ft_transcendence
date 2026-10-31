@@ -104,7 +104,7 @@ function Header({ user: propUser }: HeaderProps = {}) {
       .catch((err) => {
         console.error("Header /api/auth/me error:", err);
       });
-  }, [propUser]);
+  }, [propUser, navigate]);
 
   useEffect(() => {
     const handleSync = () => {

@@ -129,7 +129,7 @@ function Profile() {
       .catch((err) => {
         console.error("Error fetching from /api/auth/me:", err);
       });
-  }, []);
+  }, [navigate]);
 
   function handleSelectAvatar(url: string) {
     setAvatarUrl(url);

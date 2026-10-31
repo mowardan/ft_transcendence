@@ -34,9 +34,6 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
     if (!isOpen) return;
 
     let isMounted = true;
-    setIsLoading(true);
-    setError("");
-    setCode("");
 
     async function loadQRCode() {
       const email = userEmail || localStorage.getItem("user_email") || "user@secureshare.local";
@@ -142,10 +139,17 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
     }
   };
 
+  const handleModalClose = () => {
+    setCode("");
+    setError("");
+    setIsLoading(true);
+    onClose();
+  };
+
   if (!isOpen) return null;
 
   return (
-    <Modal title={t("settings.twoFactorSetupTitle") || "Two-Factor Authentication (2FA)"} onClose={onClose}>
+    <Modal title={t("settings.twoFactorSetupTitle") || "Two-Factor Authentication (2FA)"} onClose={handleModalClose}>
       <div className="two-factor-modal-content">
         <div className="two-factor-steps">
           <div className="two-factor-step">
@@ -235,7 +239,7 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
                 )}
 
                 <div className="modal-actions">
-                  <Button type="button" variant="secondary" onClick={onClose} disabled={isVerifying}>
+                  <Button type="button" variant="secondary" onClick={handleModalClose} disabled={isVerifying}>
                     Cancel
                   </Button>
                   <Button type="submit" variant="primary" disabled={code.length !== 6 || isVerifying}>

@@ -14,3 +14,21 @@ export interface StoredFile {
   uploadedAt: Date;
   owner: string;
 }
+
+export interface ApiFile {
+  id: number;
+  filename: string;
+  mime_type: string;
+  size_bytes: number;
+  created_at: string;
+}
+
+export interface ApiFileListResponse {
+  userFiles: ApiFile[];
+  pagination: {
+    page: number;
+    limit: number;
+    totalItems: number;
+    totalPages: number;
+  };
+}

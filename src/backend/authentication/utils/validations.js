@@ -30,3 +30,6 @@ exports.validateResult = (req, res, next) => {
   next();
 };
 
+exports.validateUserInfo = [
+  body('Fullname').isLength({ min: 4 }).notEmpty().withMessage('Oops: current password is required.').trim().escape()
+]

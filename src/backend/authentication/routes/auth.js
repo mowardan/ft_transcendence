@@ -10,7 +10,8 @@ const {
   profile,
   resendVerification,
   LogoutHandler,
-  updatePassword
+  updatePassword,
+  updateUserInfo
 } = require("../controllers/authController");
 
 const updateAvatar = require('../middlewares/updateAvatar');
@@ -20,12 +21,13 @@ const { body } = require('express-validator');
 const authenticateJWT = require("../authenticateJWT");
 
 const { confirmTotpEnrollement, disableTotp, verifyTotpLogin, totpController } = require('../controllers/totpController');
-const { fileUpload, fileUploadMiddleware, deleteFile } = require('../controllers/fileController');
+const { fileUpload, fileUploadMiddleware, deleteFile, fileList } = require('../controllers/fileController');
 const {
   validateRegister,
   validateLogin,
   validateResult,
-  validateChangePassword
+  validateChangePassword,
+  validateUserInfo
 } = require('../utils/validations');
 const passport = require('passport');
 const router = Router();
@@ -64,7 +66,11 @@ router.get('/google/redirect', (req, res, next) => {
   return res.redirect("http://localhost:5400/dashboard");
 });
 
+router.patch('/users/me', validateUserInfo, validateResult, authenticateJWT, updateUserInfo);
+
 router.patch('/avatar', validateResult, authenticateJWT, updateAvatar);
+
+router.get('/files:id', validateResult, authenticateJWT, fileList);
 
 router.post('/files', authenticateJWT, fileUploadMiddleware, fileUpload);
 

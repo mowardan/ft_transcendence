@@ -258,3 +258,29 @@ exports.updatePassword = async (req, res, next) => {
         return next(err);
     }
 }
+
+
+exports.updateUserInfo = async (req, res, next) => {
+    const { fullName } = req.body;
+    const user = req.user;
+    try {
+      const findUser = await User.findOne({ where: { id: user.id } });
+      if (!findUser) {
+        return res.status(404).json({
+          msg: 'User not found.'
+        });
+      }
+      if (findUser.username === fullName) {
+        return res.status(400).json({
+            msg: 'new Username is identical to current username.'
+        });
+      }
+      await findUser.update({ username: fullName });
+      return res.status(200).json({
+        msg: 'Data updated successfully.'
+      })
+      
+    } catch (err) {
+      return next(err);
+    }
+}

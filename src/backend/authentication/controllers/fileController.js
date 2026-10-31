@@ -4,12 +4,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const multer = require('multer');
 const { File } = require('../models');
-const { file } = require('googleapis/build/src/apis/file');
-const { type } = require('node:os');
-const { or, Op } = require('sequelize');
+const { Op } = require('sequelize');
 
 const uploadDirectory = path.resolve(
-    process.env.FILE_UPLOAD_DIR || path.join(__dirname, '..', 'uploads')
+    process.env.FILE_UPLOAD_DIR || path.join(__dirname, '/..', '/uploads')
 );
 
 const maxFileSize = 100 * 1024 * 1024; // 100 MB
@@ -30,7 +28,9 @@ fs.mkdirSync(uploadDirectory, { recursive: true });
 
 const upload = multer({
     storage: multer.diskStorage({
-        destination: uploadDirectory,
+        destination: (_req, _file, callback) => {
+            callback(null, uploadDirectory)
+        },
         filename: (_req, _file, callback) => callback(null, crypto.randomUUID()),
     }),
     limits: { fileSize: maxFileSize, files: 1 },
@@ -80,6 +80,7 @@ exports.fileList = async (req, res, next) => {
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
         return res.status(400).json({ msg: 'Limit must be between 1 and 100.' })
     }
+    console.log(`search: ${search}`);
     if (search !== undefined &&
         (typeof search !== 'string' || !search.trim() || search.length > 100)) {
             return res.status(400).json({ msg: 'search must be 1-100 characters.' })
@@ -146,6 +147,7 @@ exports.fileUpload = async (req, res, next) => {
     }
 
     try {
+        console.log(uploadDirectory);
         // The same upload handler works for API-key users and logged-in app users.
         const { fileTypeFromFile } = await loadEsm('file-type');
         const detected = await fileTypeFromFile(req.file.path);
@@ -177,6 +179,8 @@ exports.fileUpload = async (req, res, next) => {
             created_at: new Date(),
         });
 
+        
+
         return res.status(201).json({
             file: {
                 id: savedFile.id,
@@ -187,6 +191,7 @@ exports.fileUpload = async (req, res, next) => {
             },
         });
     } catch (err) {
+        console.log(err);
         await fs.promises.unlink(req.file.path).catch(() => {});
         return next(err);
     }

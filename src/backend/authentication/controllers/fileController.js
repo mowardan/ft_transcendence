@@ -1,10 +1,12 @@
 const crypto = require('node:crypto');
+const { loadEsm } = require('load-esm');
 const fs = require('node:fs');
 const path = require('node:path');
 const multer = require('multer');
 const { File } = require('../models');
 const { file } = require('googleapis/build/src/apis/file');
 const { type } = require('node:os');
+const { or, Op } = require('sequelize');
 
 const uploadDirectory = path.resolve(
     process.env.FILE_UPLOAD_DIR || path.join(__dirname, '..', 'uploads')
@@ -12,14 +14,14 @@ const uploadDirectory = path.resolve(
 
 const maxFileSize = 100 * 1024 * 1024; // 100 MB
 
+const sortableFields = ['filename', 'size_bytes', 'created_at'];
+
 const allowedMimeTypes = new Set([
     'image/jpeg',
     'image/png',
     'image/gif',
     'image/webp',
     'application/pdf',
-    'text/plain',
-    'text/csv',
     'video/mp4',
     'video/webm'
 ]);
@@ -58,12 +60,57 @@ exports.fileUploadMiddleware = (req, res, next) => {
 
 exports.fileList = async (req, res, next) => {
     const apiUserId = req.apiUserId;
+    const page = Number(req.query.page ?? 1);
+    const limit = Number(req.query.limit ?? 10);
+    const where = { owner_id: apiUserId };
+
+    const search = req.query.search;
+    const mimeType = req.query.mime_type;
+    const sort = req.query.sort ?? 'created_at';
+    const order = req.query.order ?? 'desc'
+    if (search !== undefined && typeof(search) === 'string') {
+        where.filename = { [Op.iLike]: `%${search.trim()}` };
+    }
+    if (mimeType !== undefined) {
+        where.mime_type = mimeType;
+    }
+    if (!Number.isInteger(page) || page < 1) {
+        return res.status(400).json({ msg: 'page must be positive' });
+    }
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+        return res.status(400).json({ msg: 'Limit must be between 1 and 100.' })
+    }
+    if (search !== undefined &&
+        (typeof search !== 'string' || !search.trim() || search.length > 100)) {
+            return res.status(400).json({ msg: 'search must be 1-100 characters.' })
+    }
+    if (mimeType !== undefined &&
+        (typeof mimeType !== 'string' || !allowedMimeTypes.has(mimeType))) {
+            return res.status(400).json({ msg: 'Unsupported mime type.' });
+    }
+    if (typeof sort !== 'string' || !sortableFields.includes(sort)) {
+        return res.status(400).json({ msg: 'Unsupported sort field.' })
+    }
+    if (typeof order !== 'string' || !['asc', 'desc'].includes(order.toLowerCase())) {
+        return res.status(400).json({ msg: 'order must be asc or desc.' })
+    }
     try {
-        const userFiles = await File.findAll({
-            where: { owner_id: apiUserId },
-            attributes: ["id", "filename", "mime_type", "size_bytes", "created_at"]
+        const { count, rows } = await File.findAndCountAll({
+            where,
+            attributes: ["id", "filename", "mime_type", "size_bytes", "created_at"],
+            order: [[sort, order.toUpperCase()]],
+            limit,
+            offset: (page - 1) * limit
         });
-        return res.status(200).json({ userFiles });
+        return res.status(200).json({
+            userFiles: rows,
+            pagination: {
+                page,
+                limit,
+                totalItems: count,
+                totalPages: Math.ceil(count / limit)
+            }
+        });
     } catch (err) {
         next(err);
     }
@@ -100,6 +147,20 @@ exports.fileUpload = async (req, res, next) => {
 
     try {
         // The same upload handler works for API-key users and logged-in app users.
+        const { fileTypeFromFile } = await loadEsm('file-type');
+        const detected = await fileTypeFromFile(req.file.path);
+        if (!detected) {
+            await fs.promises.unlink(req.file.path);
+            return res.status(415).json({
+                msg: 'Unsupported media type'
+            })
+        }
+        if (detected.mime !== req.file.mimetype) {
+            await fs.promises.unlink(req.file.path);
+            return res.status(415).json({
+                msg: 'File content does not match its mime type.'
+            })
+        }
         const ownerId = req?.apiUserId || req.user?.id;
         if (!ownerId) {
             await fs.promises.unlink(req.file.path).catch(() => {});

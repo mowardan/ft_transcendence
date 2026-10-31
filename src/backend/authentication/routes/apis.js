@@ -10,8 +10,12 @@ const authenticateJWT = require('../authenticateJWT');
     
 const router = Router();
 
-router.patch('/users/me', validateResult, authenticateJWT, (req, res) => {
-    res.sendStatus(200);
+router.patch('/users/me', validateResult, authenticateJWT, (req, res, next) => {
+    const { username } = req.body;
+    const user = req.user;
+    try {
+        
+    }
 });
 
 router.post('/forget-password', validateResult, sendPasswordResetEmail);

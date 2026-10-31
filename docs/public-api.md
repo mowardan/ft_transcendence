@@ -1,30 +1,66 @@
 # Secure File Sharing Public API
 
-This guide describes the current public file API and its known unfinished requirements.
+This document describes the implemented API-key and file endpoints, plus the current rate-limiting status.
 
-## Base URL and authentication
+## API keys
 
-The API base path is `/api/v1`. Send an API key with every request:
+API keys are created and revoked through the authenticated application API. These routes require the user's normal login cookie; the `X-API-Key` header is not used for them.
+
+### Generate a key
+
+```http
+POST /api/auth/api-key/generate
+Content-Type: application/json
+Cookie: token=<login-token>
+```
+
+The request may include a display name:
+
+```json
+{
+  "name": "My file API key"
+}
+```
+
+The name is optional; if omitted, the username is used. Success returns `201 Created`:
+
+```json
+{
+  "randomKey": "<show-this-to-the-user-once>",
+  "apiId": 12
+}
+```
+
+The server stores a SHA-256 hash of the key, not the raw key. Save `randomKey` when it is returned; it cannot be retrieved later. Use `apiId` to revoke that key.
+
+### Revoke a key
+
+```http
+DELETE /api/auth/api-key/revoke/12
+Cookie: token=<login-token>
+```
+
+Only the logged-in owner can revoke the key. Success returns `200`; an unknown key or a key belonging to another user returns `400`. A revoked key can no longer call the public file API and receives `401 Unauthorized`.
+
+There is no endpoint to list existing API keys. The generation response is the source of the key's `apiId`.
+
+## Public file API
+
+The public API base path is `/api/v1`. Include the API key with every request:
 
 ```http
 X-API-Key: <your-api-key>
 ```
 
-The key identifies the account that owns the files. The server gets `owner_id` from the key; clients must not choose an owner or send a storage path.
-
-There is currently no API-key creation or revocation endpoint. Requests require an API key that has already been created and stored in the database. A future key-creation flow should require the user's normal login, return the raw key only once, and store only its hash.
-
-Use HTTPS for deployed API requests.
-
-## Implemented endpoints
+The key identifies the owner. The server sets `owner_id` from the key; clients cannot choose an owner or send a storage path. Use HTTPS for deployed requests.
 
 | Method and path | What it does |
 |---|---|
 | `GET /api/v1/files` | Lists files owned by the API-key user. |
-| `GET /api/v1/files/:id` | Gets metadata for one file owned by the API-key user. |
+| `GET /api/v1/files/:id` | Gets metadata for one owned file. |
 | `POST /api/v1/files` | Uploads one file and stores its metadata. |
-| `PUT /api/v1/files/:id` | Changes the display filename of a file owned by the API-key user. |
-| `DELETE /api/v1/files/:id` | Deletes the user's file and its stored data. |
+| `PUT /api/v1/files/:id` | Changes the display filename of one owned file. |
+| `DELETE /api/v1/files/:id` | Deletes one owned file and its stored data. |
 
 ### List files
 
@@ -33,15 +69,15 @@ GET /api/v1/files
 X-API-Key: <your-api-key>
 ```
 
-Success response (`200`):
+Success returns `200 OK`:
 
 ```json
 {
   "userFiles": [
     {
       "id": 12,
-      "filename": "notes.txt",
-      "mime_type": "text/plain",
+      "filename": "image.png",
+      "mime_type": "image/png",
       "size_bytes": 120,
       "created_at": "2026-10-29T12:00:00.000Z"
     }
@@ -49,7 +85,7 @@ Success response (`200`):
 }
 ```
 
-The response omits the server's storage path.
+The response omits the storage path and owner ID. The endpoint currently returns all files for the key owner without pagination.
 
 ### Get one file
 
@@ -58,58 +94,54 @@ GET /api/v1/files/12
 X-API-Key: <your-api-key>
 ```
 
-Success response (`200`) returns the file metadata in a `file` object. It includes `id`, `filename`, `mime_type`, `size_bytes`, and `created_at`. The storage path and owner ID are not returned. A file that does not exist or belongs to another user returns `404`.
+Success returns `200 OK` with metadata in a `file` object: `id`, `filename`, `mime_type`, `size_bytes`, and `created_at`. A missing file or a file owned by someone else returns `404 Not Found`.
 
 ### Upload a file
 
-Send one file as `multipart/form-data` with a field named `file`:
+Send one file as `multipart/form-data` using the field name `file`:
 
 ```sh
 curl -X POST 'https://<host>/api/v1/files' \
   -H 'X-API-Key: <your-api-key>' \
-  -F 'file=@notes.txt;type=text/plain'
+  -F 'file=@image.png;type=image/png'
 ```
 
-The server allows one file up to 100 MiB. The current MIME-type allowlist is JPEG, PNG, GIF, WebP, PDF, plain text, CSV, MP4, and WebM. The server assigns a storage name and owner, then saves the original filename and file metadata.
+The server accepts one file up to 100 MiB. Allowed MIME types are JPEG, PNG, GIF, WebP, PDF, MP4, and WebM. Multer checks the submitted MIME type, then `file-type` checks the file signature; the detected MIME type must match the submitted one. Rejected uploads are removed from disk.
 
-Success response (`201`):
+Success returns `201 Created`:
 
 ```json
 {
   "file": {
     "id": 12,
-    "filename": "notes.txt",
-    "mime_type": "text/plain",
+    "filename": "image.png",
+    "mime_type": "image/png",
     "size_bytes": 120,
     "created_at": "2026-10-29T12:00:00.000Z"
   }
 }
 ```
 
-The upload filter checks the MIME type sent with the request; it does not inspect the file contents.
+The server assigns the storage name and owner. It stores the original filename as display metadata; clients cannot select the disk storage path.
 
 ### Rename a file
 
-This updates the filename shown in the database. The file's random storage name on disk does not change.
+This changes the filename shown to users. It does not rename the random storage name on disk.
 
 ```sh
 curl -X PUT 'https://<host>/api/v1/files/12' \
   -H 'X-API-Key: <your-api-key>' \
   -H 'Content-Type: application/json' \
-  -d '{"filename":"project-notes.txt"}'
+  -d '{"filename":"project-image.png"}'
 ```
 
-The filename must be a non-empty string. Leading and trailing spaces are removed. The API only changes files owned by the API-key user.
-
-Success response (`200`):
+The filename must be a non-empty string; leading and trailing spaces are removed. Only the file owner can rename the file. Success returns `200 OK`:
 
 ```json
 {
   "msg": "file changed successfully"
 }
 ```
-
-The request cannot change `owner_id` or `storage_path`.
 
 ### Delete a file
 
@@ -120,21 +152,19 @@ DELETE /api/v1/files/12
 X-API-Key: <your-api-key>
 ```
 
-The server checks both the file ID and its owner. On success it deletes the stored file and database row, then returns `204 No Content` with an empty body.
+The server checks the file ID and owner, deletes the disk file and database row, and returns `204 No Content` with an empty response body.
 
-## Errors and status codes
+## Errors and rate limiting
 
 | Status | Meaning |
 |---|---|
-| `201` | File uploaded. |
+| `200` | Request succeeded. |
+| `201` | File uploaded or API key generated. |
 | `204` | File deleted; response body is empty. |
-| `400` | Request is missing a required field or has invalid input. |
+| `400` | Required input is missing or invalid; revocation target was not found for this user. |
 | `401` | API key is missing, invalid, or revoked. |
 | `404` | File does not exist or is not owned by this API-key user. |
 | `413` | File is larger than 100 MiB. |
-| `415` | File MIME type is not on the allowlist. |
-| `429` | Request rate limit reached. Rate limiting is not currently connected to the public API routes. |
+| `415` | File MIME type is not allowed, is not recognized, or does not match its contents. |
 
-## Current gaps
-
-- Rate limiting is not connected to the public API routes yet. The existing backend limiter is configured for five requests per minute, but requests to these routes currently do not receive that limit.
+The rate limiter is **not currently connected** to the `/api/v1` routes, so these routes do not currently return `429` for rate limiting. The existing limiter is configured for a maximum of six requests per 60-second window and is used on login and 2FA login verification.

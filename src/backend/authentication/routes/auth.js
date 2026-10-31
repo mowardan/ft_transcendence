@@ -79,8 +79,8 @@ router.post('/2fa/enable', validateResult, authenticateJWT, confirmTotpEnrolleme
 router.post('/2fa/verify-login', limiter, validateResult, verifyTotpLogin);
 
 router.patch('/update-password',
-  validateResult,
   validateChangePassword,
+  validateResult,
   authenticateJWT,
   updatePassword)
 

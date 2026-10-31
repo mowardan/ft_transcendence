@@ -1,8 +1,20 @@
 require('dotenv').config();
 
 const app = require('./app');
+const { ConnectToDB, runMigrations } = require('./utils/umzug');
 
 const port = process.env.PORT || 8081;
 
 
-app.listen(port, () => console.log(`Server listening on port ${port}`));
+async function startServer() {
+	try {
+		await ConnectToDB();
+		await runMigrations();
+		app.listen(port, () => console.log(`Server listening on port ${port}`));
+	} catch (error) {
+		console.error('Backend startup failed:', error);
+		process.exit(1);
+	}
+}
+
+startServer();

@@ -4,7 +4,6 @@ const express = require('express');
 
 const bodyParser = require('body-parser');
 
-const migrate = require('./utils/umzug');
 const authRoutes = require('./routes/auth');
 const publicApis = require('./routes/publicApis');
 const apiRoutes = require('./routes/apis');
@@ -32,18 +31,5 @@ app.use(passport.initialize());
 app.use('/api/auth', authRoutes);
 app.use('/api/v1', publicApis);
 app.use('/api', apiRoutes);
-
-async function startServer() {
-	try
-	{
-		await migrate.ConnectToDB();
-		await migrate.runMigrations();
-	}
-	catch (error) {
-		console.log(error);
-	}
-}
-
-startServer();
 
 module.exports = app;

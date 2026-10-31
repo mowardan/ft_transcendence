@@ -160,7 +160,7 @@ exports.profile = async (req, res) => {
     try {
         const findUser = await User.findByPk(id);
         if (!findUser) {
-            return res.json(404).json({
+            return res.status(404).json({
                 msg: "User not found"
             });
         }

@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const { generalEnrollement, verifyTotp } = require('../services/totpService');
 const { encryptTotpSecret, decryptTotpSecret } = require('../utils/totpCrypto');
 const { User } = require('../models');
+const { path } = require('../app');
 
 
 exports.totpController = async (req, res) => {
@@ -114,7 +115,8 @@ exports.disableTotp = async (req, res, next) => {
 };
 
 exports.verifyTotpLogin = async (req, res, next) => {
-    const { challenge, code } = req.body;
+    const { code } = req.body;
+    const challenge = req.body?.challenge || req.cookies?.mfa_challenge;
 
     if (
         typeof challenge !== 'string' ||
@@ -168,6 +170,11 @@ exports.verifyTotpLogin = async (req, res, next) => {
             });
         }
 
+        res.clearCookie('mfa_challenge', {
+            httpOnly: true,
+            secure: false,
+            path: '/api/auth'
+        });
         // 5. Issue the normal application JWT.
         // Use "id" because your existing Passport strategy
         // reads jwt_payload.id.

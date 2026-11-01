@@ -11,7 +11,7 @@ const {
   resendVerification,
   LogoutHandler,
   updatePassword,
-  updateUserInfo
+  updateUserInfo,
 } = require("../controllers/authController");
 
 const updateAvatar = require('../middlewares/updateAvatar');
@@ -21,7 +21,13 @@ const { body } = require('express-validator');
 const authenticateJWT = require("../authenticateJWT");
 
 const { confirmTotpEnrollement, disableTotp, verifyTotpLogin, totpController } = require('../controllers/totpController');
-const { fileUpload, fileUploadMiddleware, deleteFile, fileList } = require('../controllers/fileController');
+const {
+  fileUpload,
+  fileUploadMiddleware,
+  deleteFile,
+  fileList, 
+  getFilebyId
+} = require('../controllers/fileController');
 const {
   validateRegister,
   validateLogin,
@@ -48,16 +54,27 @@ router.get('/google', passport.authenticate("google", {
 }));
 
 router.get('/google/redirect', (req, res, next) => {
-  passport.authenticate("google", { session: false}, (err, payload) => {
+  passport.authenticate("google", { session: false }, (err, payload, info) => {
     if (err) return res.sendFile(
       path.resolve(
         __dirname,
         '../public/google-account-link-required.html'
       )
     );
-    if (!payload) return res.status(500).json({
-      msg: err.name
-    });
+    if (info?.code === 'TOTP_ENABLED') {
+      res.cookie('mfa_challenge', info.challenge, {
+        httpOnly: true,
+        secure: false,
+        maxAge: 5 * 60 * 1000,
+        path: '/api/auth'
+      });
+      return res.redirect(`${process.env.APP_BASE_URL}/2fa-verify?source=google`);
+    }
+    if (!payload) {
+      return res.status(500).json({
+        msg: err
+      });
+    }
     const token = payload.token;
     res.cookie('token', token, { httpOnly: true, secure: false });
     next();
@@ -70,7 +87,7 @@ router.patch('/users/me', validateUserInfo, validateResult, authenticateJWT, upd
 
 router.patch('/avatar', validateResult, authenticateJWT, updateAvatar);
 
-router.get('/files:id', validateResult, authenticateJWT, fileList);
+router.get('/files/:id', validateResult, authenticateJWT, getFilebyId);
 
 router.post('/files', authenticateJWT, fileUploadMiddleware, fileUpload);
 

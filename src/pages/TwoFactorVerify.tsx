@@ -14,9 +14,10 @@ function TwoFactorVerify() {
   const [code, setCode] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState("");
+  const isGoogleFlow = new URLSearchParams(location.search).get("source") === "google";
 
   useEffect(() => {
-    if (!challenge) {
+    if (!challenge && !isGoogleFlow) {
       navigate("/login", { replace: true });
     }
   }, [challenge, navigate]);
@@ -37,7 +38,6 @@ function TwoFactorVerify() {
 
     setIsVerifying(true);
     setError("");
-
     try {
       const res = await fetch("/api/auth/2fa/verify-login", {
         method: "POST",
@@ -50,7 +50,6 @@ function TwoFactorVerify() {
       });
 
       const data = await res.json().catch(() => null);
-
       if (res.ok) {
         localStorage.setItem("is_authenticated", "true");
         localStorage.setItem("settings_2fa", "true");

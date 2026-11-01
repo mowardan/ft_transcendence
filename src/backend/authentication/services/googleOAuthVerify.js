@@ -39,6 +39,19 @@ async function verifyGoogleOAuth (
                     "OAuth account references nonexistent local user"
                 );
             }
+            if (user.totp_enabled === true) {
+                const challenge = jwt.sign(
+                    { sub: user.id, purpose: 'mfa-challenge' },
+                    process.env.MFA_CHALLENGE_SECRET,
+                    {
+                        expiresIn: '5m'
+                    }
+                );
+                return done(null, false, {
+                    challenge: challenge,
+                    code: 'TOTP_ENABLED'
+                })
+            }
         }
         else {
             const findUser = await User.findOne({

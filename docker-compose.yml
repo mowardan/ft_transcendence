@@ -7,6 +7,8 @@ services:
       - secure_network
     ports:
       - "5400:80"
+    depends_on:
+      - frontend
     restart: unless-stopped
   pg:
     image: postgres:latest

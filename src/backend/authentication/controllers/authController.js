@@ -228,7 +228,7 @@ exports.LogoutHandler = async (req, res) => {
     res.clearCookie('token', {
         httpOnly: true,
         secure: false,
-    }); 
+    });
     return res.status(200).json({
         msg: 'Logged out successfully!'
     });
@@ -272,7 +272,7 @@ exports.updateUserInfo = async (req, res, next) => {
       }
       if (findUser.username === fullName) {
         return res.status(400).json({
-            msg: 'new Username is identical to current username.'
+            msg: 'This username is identical to the current username.'
         });
       }
       await findUser.update({ username: fullName });
@@ -284,3 +284,4 @@ exports.updateUserInfo = async (req, res, next) => {
       return next(err);
     }
 }
+

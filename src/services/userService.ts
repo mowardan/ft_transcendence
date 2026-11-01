@@ -18,11 +18,9 @@ export function updateProfile(
 ) {
   return apiRequest<{ msg?: string; message?: string }>("/api/auth/users/me", {
     method: "PATCH",
-    token,
     credentials: "include",
     body: JSON.stringify({
       fullName: data.fullName,
-      Fullname: data.fullName,
     }),
   });
 }

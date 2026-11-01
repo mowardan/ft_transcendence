@@ -103,13 +103,17 @@ exports.fileList = async (req, res, next) => {
             limit,
             offset: (page - 1) * limit
         });
+        const totalPages = Math.ceil(count / limit);
         return res.status(200).json({
-            userFiles: rows,
+            message: 'Files retrieved successfully.',
+            files: rows,
             pagination: {
-                page,
-                limit,
-                totalItems: count,
-                totalPages: Math.ceil(count / limit)
+                current_page: page,
+                per_page: limit,
+                total_items: count,
+                total_pages: totalPages,
+                has_next_page: page < totalPages,
+                has_previous_page: page > 1
             }
         });
     } catch (err) {

@@ -26,6 +26,7 @@ app.use(cookieParser());
 app.use(express.json());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
+app.set('json spaces', 2);
 app.use(passport.initialize());
 
 app.use('/api/auth', authRoutes);

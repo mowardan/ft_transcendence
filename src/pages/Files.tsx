@@ -119,21 +119,20 @@ function Files() {
 
   // reload file list
   const fetchFiles = useCallback(async () => {
-    if (!apiKey) return;
 
     setIsLoading(true);
     setError(null);
 
     try {
-      const res = await listPublicFiles(apiKey, {
+      console.log('here');
+      const res = await listPublicFiles({
         page,
         limit: 12,
         search: searchQuery.trim() || undefined,
         sort: backendSortField,
         order: sortDirection,
       });
-
-      setFiles(res.userFiles || []);
+      setFiles(res.files || []);
       if (res.pagination) {
         setTotalPages(res.pagination.totalPages || 1);
         setTotalItems(res.pagination.totalItems || 0);
@@ -145,13 +144,12 @@ function Files() {
     } finally {
       setIsLoading(false);
     }
-  }, [apiKey, page, searchQuery, backendSortField, sortDirection]);
+  }, [page, searchQuery, backendSortField, sortDirection]);
 
   useEffect(() => {
     let ignore = false;
-    if (!apiKey) return;
 
-    listPublicFiles(apiKey, {
+    listPublicFiles({
       page,
       limit: 12,
       search: searchQuery.trim() || undefined,
@@ -160,7 +158,7 @@ function Files() {
     })
       .then((res) => {
         if (!ignore) {
-          setFiles(res.userFiles || []);
+          setFiles(res.files || []);
           if (res.pagination) {
             setTotalPages(res.pagination.totalPages || 1);
             setTotalItems(res.pagination.totalItems || 0);
@@ -179,16 +177,10 @@ function Files() {
     return () => {
       ignore = true;
     };
-  }, [apiKey, page, searchQuery, backendSortField, sortDirection]);
+  }, [page, searchQuery, backendSortField, sortDirection]);
 
-  // Upload file via POST /api/v1/files
+  // Upload file via POST /api/auth/files
   async function handleUpload(file: File) {
-    if (!apiKey) {
-      return {
-        success: false,
-        error: "No active API Key. Please generate or provide an API Key first.",
-      };
-    }
 
     try {
       await uploadPublicFile(apiKey, file);
@@ -234,7 +226,7 @@ function Files() {
 
   async function handleRenameConfirm(e: React.FormEvent) {
     e.preventDefault();
-    if (!targetFile || !apiKey) return;
+    if (!targetFile) return;
 
     const trimmed = renameInput.trim();
     if (!trimmed) {
@@ -246,7 +238,7 @@ function Files() {
     setRenameError("");
 
     try {
-      await updatePublicFilename(apiKey, targetFile.id, trimmed);
+      await updatePublicFilename(targetFile.id, trimmed);
       setShowRenameModal(false);
       setTargetFile(null);
       fetchFiles();
@@ -259,7 +251,7 @@ function Files() {
     }
   }
 
-  // Delete file via DELETE /api/v1/files/:id
+  // Delete file via DELETE /api/auth/files/:id
   function openDeleteModal(file: ApiFile) {
     setTargetFile(file);
     setShowDeleteModal(true);
@@ -270,7 +262,7 @@ function Files() {
 
     setIsDeleting(true);
     try {
-      await deletePublicFile(apiKey, targetFile.id);
+      await deletePublicFile(targetFile.id);
       setShowDeleteModal(false);
       setTargetFile(null);
       fetchFiles();
@@ -631,10 +623,10 @@ function Files() {
         </Modal>
       )}
 
-      {/* Rename Modal (PUT /api/v1/files/:id) */}
+      {/* Rename Modal (PUT /api/auth/files/:id) */}
       {showRenameModal && targetFile && (
         <Modal
-          title="Rename File (PUT /api/v1/files/:id)"
+          title="Rename File"
           onClose={() => {
             setShowRenameModal(false);
             setTargetFile(null);

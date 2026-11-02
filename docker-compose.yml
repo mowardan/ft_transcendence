@@ -9,6 +9,7 @@ services:
       - "5400:80"
     depends_on:
       - frontend
+      - backend
     restart: unless-stopped
   pg:
     image: postgres:latest
@@ -27,8 +28,6 @@ services:
       - secure_network
     depends_on:
       - pg
-    ports:
-      - "8081:8081"
     restart: unless-stopped
   frontend:
     build: .
@@ -36,6 +35,8 @@ services:
     image: frontend
     networks:
       - secure_network
+    depends_on:
+      - backend
     restart: unless-stopped
 
 networks:

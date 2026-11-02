@@ -1,7 +1,7 @@
 const { validationResult } = require("express-validator");
 const crypto = require('crypto');
 const jwt = require("jsonwebtoken");
-const { User, Email_verification_token } = require('../models');
+const { User, Email_verification_token, File } = require('../models');
 const { jwtDecode } = require('jwt-decode');
 const bcrypt = require("bcryptjs");
 const { where } = require("sequelize");
@@ -164,10 +164,15 @@ exports.profile = async (req, res) => {
                 msg: "User not found"
             });
         }
+        const { count } = await File.findAndCountAll({
+            where: { owner_id: findUser.id },
+            attributes: ['filename']
+        });
         necessaryUserInfo = {
             username: findUser.username,
             email: findUser.email,
-            photo: findUser.picture_url
+            photo: findUser.picture_url,
+            file_count: count
         };
     } catch (err) {
         return res.status(500).json({

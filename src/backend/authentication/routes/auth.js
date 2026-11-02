@@ -26,7 +26,8 @@ const {
   fileUploadMiddleware,
   deleteFile,
   fileList, 
-  getFilebyId
+  getFilebyId,
+  updateFilename
 } = require('../controllers/fileController');
 const {
   validateRegister,
@@ -87,9 +88,13 @@ router.patch('/users/me', validateUserInfo, validateResult, authenticateJWT, upd
 
 router.patch('/avatar', validateResult, authenticateJWT, updateAvatar);
 
+router.get('/files', validateResult, authenticateJWT, fileList);
+
 router.get('/files/:id', validateResult, authenticateJWT, getFilebyId);
 
-router.post('/files', authenticateJWT, fileUploadMiddleware, fileUpload);
+router.post('/files', validateResult, authenticateJWT, fileUploadMiddleware, fileUpload);
+
+router.patch('/files/:id', validateResult, authenticateJWT, updateFilename);
 
 router.get('/me', authenticateJWT, profile);
 

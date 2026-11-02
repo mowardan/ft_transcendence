@@ -104,9 +104,8 @@ export interface ListFilesParams {
   mime_type?: string;
 }
 
-// GET /api/v1/files - fetch files with filters
+// GET /api/auth/files - fetch files with filters
 export async function listPublicFiles(
-  apiKey: string,
   params: ListFilesParams = {}
 ): Promise<ApiFileListResponse> {
   const query = new URLSearchParams();
@@ -131,13 +130,11 @@ export async function listPublicFiles(
   }
 
   const queryString = query.toString();
-  const endpoint = `/api/v1/files${queryString ? `?${queryString}` : ""}`;
+  const endpoint = `/api/auth/files${queryString ? `?${queryString}` : ""}`;
 
   const res = await fetch(endpoint, {
     method: "GET",
-    headers: {
-      "x-api-key": apiKey.trim(),
-    },
+    credentials: "include",
   });
 
   if (!res.ok) {
@@ -150,16 +147,14 @@ export async function listPublicFiles(
   return res.json();
 }
 
-// GET /api/v1/files/:id - fetch single file metadata
+// GET /api/auth/files/:id - fetch single file metadata
 export async function getPublicFile(
   apiKey: string,
   id: number | string
 ): Promise<ApiFile> {
-  const res = await fetch(`/api/v1/files/${id}`, {
+  const res = await fetch(`/api/auth/files/${id}`, {
     method: "GET",
-    headers: {
-      "x-api-key": apiKey.trim(),
-    },
+    credentials: "include",
   });
 
   if (!res.ok) {
@@ -170,10 +165,10 @@ export async function getPublicFile(
   }
 
   const data = await res.json();
-  return data.file;
+  return data.files;
 }
 
-// POST /api/v1/files - upload file via multipart
+// POST /api/auth/files - upload file via multipart
 export async function uploadPublicFile(
   apiKey: string,
   file: File
@@ -181,11 +176,9 @@ export async function uploadPublicFile(
   const formData = new FormData();
   formData.append("file", file);
 
-  const res = await fetch("/api/v1/files", {
+  const res = await fetch("/api/auth/files", {
     method: "POST",
-    headers: {
-      "x-api-key": apiKey.trim(),
-    },
+    credentials: "include",
     body: formData,
   });
 
@@ -202,16 +195,15 @@ export async function uploadPublicFile(
   return data.file;
 }
 
-// PUT /api/v1/files/:id - rename file
+// PUT /api/auth/files/:id - rename file
 export async function updatePublicFilename(
-  apiKey: string,
   id: number | string,
   filename: string
 ): Promise<{ msg: string }> {
-  const res = await fetch(`/api/v1/files/${id}`, {
-    method: "PUT",
+  const res = await fetch(`/api/auth/files/${id}`, {
+    method: "PATCH",
+    credentials: "include",
     headers: {
-      "x-api-key": apiKey.trim(),
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ filename: filename.trim() }),
@@ -220,23 +212,20 @@ export async function updatePublicFilename(
   if (!res.ok) {
     const errorData = await res.json().catch(() => null);
     throw new Error(
-      errorData?.msg || errorData?.message || `Failed to rename file #${id}`
+      errorData?.msg || errorData?.message || `Failed to rename this file`
     );
   }
 
   return res.json();
 }
 
-// DELETE /api/v1/files/:id - remove file
+// DELETE /api/auth/files/:id - remove file
 export async function deletePublicFile(
-  apiKey: string,
   id: number | string
 ): Promise<void> {
-  const res = await fetch(`/api/v1/files/${id}`, {
+  const res = await fetch(`/api/auth/files/${id}`, {
     method: "DELETE",
-    headers: {
-      "x-api-key": apiKey.trim(),
-    },
+    credentials: "include",
   });
 
   if (!res.ok && res.status !== 204) {

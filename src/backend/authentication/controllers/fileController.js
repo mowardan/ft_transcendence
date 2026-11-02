@@ -4,13 +4,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const multer = require('multer');
 const { File } = require('../models');
-const { Op } = require('sequelize');
+const { Op, QueryTypes } = require('sequelize');
 
 const uploadDirectory = path.resolve(
     process.env.FILE_UPLOAD_DIR || path.join(__dirname, '/..', '/uploads')
 );
 
-const maxFileSize = 100 * 1024 * 1024; // 100 MB
+const maxFileSize = 101 * 1024 * 1024; // 100 MB
 
 const sortableFields = ['filename', 'size_bytes', 'created_at'];
 
@@ -59,7 +59,7 @@ exports.fileUploadMiddleware = (req, res, next) => {
 
 
 exports.fileList = async (req, res, next) => {
-    const apiUserId = req.apiUserId;
+    const apiUserId = req?.apiUserId || req?.user?.id;
     const page = Number(req.query.page ?? 1);
     const limit = Number(req.query.limit ?? 10);
     const where = { owner_id: apiUserId };
@@ -80,7 +80,6 @@ exports.fileList = async (req, res, next) => {
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
         return res.status(400).json({ msg: 'Limit must be between 1 and 100.' })
     }
-    console.log(`search: ${search}`);
     if (search !== undefined &&
         (typeof search !== 'string' || !search.trim() || search.length > 100)) {
             return res.status(400).json({ msg: 'search must be 1-100 characters.' })
@@ -117,6 +116,7 @@ exports.fileList = async (req, res, next) => {
             }
         });
     } catch (err) {
+        console.log(err);
         next(err);
     }
 }
@@ -127,7 +127,7 @@ exports.getFilebyId = async (req, res, next) => {
         return res.status(400).json({ msg: 'File id is required.'})
     }
     try {
-        const ownerId = req.user?.id || req.apiUserId;
+        const ownerId = req.user?.id || req?.apiUserId;
         const file = await File.findOne({
             where: { id: fileId, owner_id: ownerId },
             attributes: ["id", "filename", "mime_type", "size_bytes", "created_at"]
@@ -151,7 +151,6 @@ exports.fileUpload = async (req, res, next) => {
     }
 
     try {
-        console.log(uploadDirectory);
         // The same upload handler works for API-key users and logged-in app users.
         const { fileTypeFromFile } = await loadEsm('file-type');
         const detected = await fileTypeFromFile(req.file.path);
@@ -174,6 +173,17 @@ exports.fileUpload = async (req, res, next) => {
         }
 
         const filename = path.basename(req.file.originalname.replace(/\\/g, '/')).slice(0, 255);
+        const { count } = await File.findAndCountAll({
+            where: { owner_id: ownerId, filename },
+            attributes: ['filename']
+        });
+        if (count !== 0) {
+            return res.status(409).json({
+                code: "FILENAME_ALREADY_EXISTS",
+                msg: 'a file with this name already exists.'
+            });
+        }
+        
         const savedFile = await File.create({
             owner_id: ownerId,
             filename,
@@ -182,7 +192,6 @@ exports.fileUpload = async (req, res, next) => {
             size_bytes: req.file.size,
             created_at: new Date(),
         });
-
         
 
         return res.status(201).json({
@@ -246,7 +255,7 @@ exports.updateFilename = async (req, res, next) => {
         return res.status(400).json({ msg: 'File id is required.' });
     }
     try {
-        const ownerId = req.user?.id || req?.apiUserId;
+        const ownerId = req?.user.id || req?.apiUserId;
         if (!ownerId) {
             return res.status(400).json({
                 msg: 'Invalid input.'
@@ -260,6 +269,17 @@ exports.updateFilename = async (req, res, next) => {
                 msg: 'File not found'
             });
         }
+        const { count } = await File.findAndCountAll({
+            where: { owner_id: ownerId, filename: trimmedFilename },
+            attributes: ['filename'],
+        });
+        if (count !== 1) {
+            return res.status(409).json({
+                code: "FILENAME_ALREADY_EXISTS",
+                msg: 'a file with this name already exists.'
+            })
+        }
+        console.log(dupFilename);
         await file.update({ filename: trimmedFilename });
         return res.status(200).json({
             msg: 'file changed successfully'

@@ -59,7 +59,7 @@ function Profile() {
     return "";
   });
 
-  const [allFiles, setAllFiles] = useState<Number>();
+  const [allFiles, setAllFiles] = useState<number>(0);
   const sharedCount = 0;
 
   const [error, setError] = useState("");

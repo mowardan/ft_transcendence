@@ -13,7 +13,7 @@ export function getProfile(token: string) {
 }
 
 export function updateProfile(
-  token: string,
+  _token: string,
   data: UpdateProfileRequest
 ) {
   return apiRequest<{ msg?: string; message?: string }>("/api/auth/users/me", {

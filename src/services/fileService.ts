@@ -149,7 +149,6 @@ export async function listPublicFiles(
 
 // GET /api/auth/files/:id - fetch single file metadata
 export async function getPublicFile(
-  apiKey: string,
   id: number | string
 ): Promise<ApiFile> {
   const res = await fetch(`/api/auth/files/${id}`, {
@@ -170,7 +169,6 @@ export async function getPublicFile(
 
 // POST /api/auth/files - upload file via multipart
 export async function uploadPublicFile(
-  apiKey: string,
   file: File
 ): Promise<ApiFile> {
   const formData = new FormData();

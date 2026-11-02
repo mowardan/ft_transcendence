@@ -104,9 +104,8 @@ export interface ListFilesParams {
   mime_type?: string;
 }
 
-// GET /api/v1/files - fetch files with filters
-export async function listPublicFiles(
-  apiKey: string,
+// GET /api/auth/files - fetch files with filters
+export async function listFiles(
   params: ListFilesParams = {}
 ): Promise<ApiFileListResponse> {
   const query = new URLSearchParams();
@@ -131,13 +130,11 @@ export async function listPublicFiles(
   }
 
   const queryString = query.toString();
-  const endpoint = `/api/v1/files${queryString ? `?${queryString}` : ""}`;
+  const endpoint = `/api/auth/files${queryString ? `?${queryString}` : ""}`;
 
   const res = await fetch(endpoint, {
     method: "GET",
-    headers: {
-      "x-api-key": apiKey.trim(),
-    },
+    credentials: "include",
   });
 
   if (!res.ok) {
@@ -150,16 +147,13 @@ export async function listPublicFiles(
   return res.json();
 }
 
-// GET /api/v1/files/:id - fetch single file metadata
-export async function getPublicFile(
-  apiKey: string,
+// GET /api/auth/files/:id - fetch single file metadata
+export async function getFile(
   id: number | string
 ): Promise<ApiFile> {
-  const res = await fetch(`/api/v1/files/${id}`, {
+  const res = await fetch(`/api/auth/files/${id}`, {
     method: "GET",
-    headers: {
-      "x-api-key": apiKey.trim(),
-    },
+    credentials: "include",
   });
 
   if (!res.ok) {
@@ -170,22 +164,19 @@ export async function getPublicFile(
   }
 
   const data = await res.json();
-  return data.file;
+  return data.file || data.files;
 }
 
-// POST /api/v1/files - upload file via multipart
-export async function uploadPublicFile(
-  apiKey: string,
+// POST /api/auth/files - upload file via multipart
+export async function uploadFile(
   file: File
 ): Promise<ApiFile> {
   const formData = new FormData();
   formData.append("file", file);
 
-  const res = await fetch("/api/v1/files", {
+  const res = await fetch("/api/auth/files", {
     method: "POST",
-    headers: {
-      "x-api-key": apiKey.trim(),
-    },
+    credentials: "include",
     body: formData,
   });
 
@@ -193,8 +184,8 @@ export async function uploadPublicFile(
     const errorData = await res.json().catch(() => null);
     throw new Error(
       errorData?.msg ||
-        errorData?.message ||
-        `Upload failed with status ${res.status}`
+      errorData?.message ||
+      `Upload failed with status ${res.status}`
     );
   }
 
@@ -202,16 +193,15 @@ export async function uploadPublicFile(
   return data.file;
 }
 
-// PUT /api/v1/files/:id - rename file
-export async function updatePublicFilename(
-  apiKey: string,
+// PATCH /api/auth/files/:id - rename file
+export async function updateFilename(
   id: number | string,
   filename: string
 ): Promise<{ msg: string }> {
-  const res = await fetch(`/api/v1/files/${id}`, {
-    method: "PUT",
+  const res = await fetch(`/api/auth/files/${id}`, {
+    method: "PATCH",
+    credentials: "include",
     headers: {
-      "x-api-key": apiKey.trim(),
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ filename: filename.trim() }),
@@ -227,16 +217,13 @@ export async function updatePublicFilename(
   return res.json();
 }
 
-// DELETE /api/v1/files/:id - remove file
-export async function deletePublicFile(
-  apiKey: string,
+// DELETE /api/auth/files/:id - remove file
+export async function deleteFile(
   id: number | string
 ): Promise<void> {
-  const res = await fetch(`/api/v1/files/${id}`, {
+  const res = await fetch(`/api/auth/files/${id}`, {
     method: "DELETE",
-    headers: {
-      "x-api-key": apiKey.trim(),
-    },
+    credentials: "include",
   });
 
   if (!res.ok && res.status !== 204) {
@@ -246,3 +233,5 @@ export async function deletePublicFile(
     );
   }
 }
+
+export const getFileById = getFile;

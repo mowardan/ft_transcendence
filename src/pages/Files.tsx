@@ -9,7 +9,6 @@ import {
   ArrowUpDown,
   FolderOpen,
   AlertCircle,
-  Key,
 } from "lucide-react";
 
 import FileCard from "../components/FileCard";
@@ -21,13 +20,11 @@ import { formatFileSize } from "../utils/fileSize";
 import type { FileCategory, SortField } from "../types/files";
 import type { ApiFile } from "../types/files";
 import {
-  getStoredApiKey,
-  clearStoredApiKey,
-  listPublicFiles,
-  getPublicFile,
-  uploadPublicFile,
-  updatePublicFilename,
-  deletePublicFile,
+  listFiles,
+  getFile,
+  uploadFile,
+  updateFilename,
+  deleteFile,
 } from "../services/fileService";
 
 const CATEGORIES: { key: FileCategory; labelKey: string }[] = [
@@ -46,9 +43,6 @@ const SORT_OPTIONS: { key: SortField; backendKey: "created_at" | "filename" | "s
 function Files() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-
-  // API Key state
-  const [apiKey, setApiKey] = useState<string>(() => getStoredApiKey());
 
   // File data state
   const [files, setFiles] = useState<ApiFile[]>([]);
@@ -92,7 +86,6 @@ function Files() {
         if (res.status === 401) {
           localStorage.removeItem("auth_token");
           localStorage.removeItem("is_authenticated");
-          clearStoredApiKey();
           navigate("/login");
         } else if (res.ok) {
           const data = await res.json().catch(() => null);
@@ -104,7 +97,6 @@ function Files() {
           if (id) {
             localStorage.setItem("user_id", String(id));
           }
-          setApiKey(getStoredApiKey());
         }
       } catch (err) {
         console.error("Auth check error in Files:", err);
@@ -119,13 +111,11 @@ function Files() {
 
   // reload file list
   const fetchFiles = useCallback(async () => {
-    if (!apiKey) return;
-
     setIsLoading(true);
     setError(null);
 
     try {
-      const res = await listPublicFiles(apiKey, {
+      const res = await listFiles({
         page,
         limit: 12,
         search: searchQuery.trim() || undefined,
@@ -133,25 +123,24 @@ function Files() {
         order: sortDirection,
       });
 
-      setFiles(res.userFiles || []);
+      setFiles(res.files || res.userFiles || []);
       if (res.pagination) {
         setTotalPages(res.pagination.totalPages || 1);
         setTotalItems(res.pagination.totalItems || 0);
       }
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to load files from public API."
+        err instanceof Error ? err.message : "Failed to load files."
       );
     } finally {
       setIsLoading(false);
     }
-  }, [apiKey, page, searchQuery, backendSortField, sortDirection]);
+  }, [page, searchQuery, backendSortField, sortDirection]);
 
   useEffect(() => {
     let ignore = false;
-    if (!apiKey) return;
 
-    listPublicFiles(apiKey, {
+    listFiles({
       page,
       limit: 12,
       search: searchQuery.trim() || undefined,
@@ -160,7 +149,7 @@ function Files() {
     })
       .then((res) => {
         if (!ignore) {
-          setFiles(res.userFiles || []);
+          setFiles(res.files || res.userFiles || []);
           if (res.pagination) {
             setTotalPages(res.pagination.totalPages || 1);
             setTotalItems(res.pagination.totalItems || 0);
@@ -171,7 +160,7 @@ function Files() {
       .catch((err) => {
         if (!ignore) {
           setError(
-            err instanceof Error ? err.message : "Failed to load files from public API."
+            err instanceof Error ? err.message : "Failed to load files."
           );
         }
       });
@@ -179,19 +168,12 @@ function Files() {
     return () => {
       ignore = true;
     };
-  }, [apiKey, page, searchQuery, backendSortField, sortDirection]);
+  }, [page, searchQuery, backendSortField, sortDirection]);
 
-  // Upload file via POST /api/v1/files
+  // Upload file via POST /api/auth/files
   async function handleUpload(file: File) {
-    if (!apiKey) {
-      return {
-        success: false,
-        error: "No active API Key. Please generate or provide an API Key first.",
-      };
-    }
-
     try {
-      await uploadPublicFile(apiKey, file);
+      await uploadFile(file);
       fetchFiles();
       return { success: true };
     } catch (err) {
@@ -208,23 +190,21 @@ function Files() {
     }, 1500);
   }
 
-  // Get single file metadata via GET /api/v1/files/:id
+  // Get single file metadata via GET /api/auth/files/:id
   async function handleViewInfo(file: ApiFile) {
     setTargetFile(file);
     setSelectedFileMeta(file);
     setShowInfoModal(true);
 
-    if (apiKey) {
-      try {
-        const fresh = await getPublicFile(apiKey, file.id);
-        setSelectedFileMeta(fresh);
-      } catch (err) {
-        console.warn("Could not fetch fresh metadata:", err);
-      }
+    try {
+      const fresh = await getFile(file.id);
+      setSelectedFileMeta(fresh);
+    } catch (err) {
+      console.warn("Could not fetch fresh metadata:", err);
     }
   }
 
-  // Rename file via PUT /api/v1/files/:id
+  // Rename file via PATCH /api/auth/files/:id
   function openRenameModal(file: ApiFile) {
     setTargetFile(file);
     setRenameInput(file.filename);
@@ -234,7 +214,7 @@ function Files() {
 
   async function handleRenameConfirm(e: React.FormEvent) {
     e.preventDefault();
-    if (!targetFile || !apiKey) return;
+    if (!targetFile) return;
 
     const trimmed = renameInput.trim();
     if (!trimmed) {
@@ -246,7 +226,7 @@ function Files() {
     setRenameError("");
 
     try {
-      await updatePublicFilename(apiKey, targetFile.id, trimmed);
+      await updateFilename(targetFile.id, trimmed);
       setShowRenameModal(false);
       setTargetFile(null);
       fetchFiles();
@@ -259,18 +239,18 @@ function Files() {
     }
   }
 
-  // Delete file via DELETE /api/v1/files/:id
+  // Delete file via DELETE /api/auth/files/:id
   function openDeleteModal(file: ApiFile) {
     setTargetFile(file);
     setShowDeleteModal(true);
   }
 
   async function handleDeleteConfirm() {
-    if (!targetFile || !apiKey) return;
+    if (!targetFile) return;
 
     setIsDeleting(true);
     try {
-      await deletePublicFile(apiKey, targetFile.id);
+      await deleteFile(targetFile.id);
       setShowDeleteModal(false);
       setTargetFile(null);
       fetchFiles();
@@ -316,19 +296,13 @@ function Files() {
         <div className="files-page-header-text">
           <h1 className="files-page-title">{t("files.title", "My Files")}</h1>
           <p className="files-page-subtitle">
-            {t("files.subtitle", "Manage and organize your files via the Public API.")}
+            {t("files.subtitle", "Manage and organize your files.")}
           </p>
         </div>
         <Button
           variant="primary"
           size="md"
-          onClick={() => {
-            if (!apiKey) {
-              navigate("/settings");
-            } else {
-              setShowUploadModal(true);
-            }
-          }}
+          onClick={() => setShowUploadModal(true)}
           className="files-upload-btn"
         >
           <Upload size={16} />
@@ -447,26 +421,7 @@ function Files() {
       {/* Content */}
       {!isLoading && (
         <>
-          {!apiKey ? (
-            /* Prompt to create API Key */
-            <div className="files-empty-state">
-              <div className="files-empty-icon">
-                <Key size={44} />
-              </div>
-              <h3 className="files-empty-title">API Key Required</h3>
-              <p className="files-empty-desc">
-                You need an API key to view and upload files. Generate one in Settings to get started.
-              </p>
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => navigate("/settings")}
-              >
-                <Key size={16} />
-                <span>Generate API Key</span>
-              </Button>
-            </div>
-          ) : filteredFiles.length === 0 ? (
+          {filteredFiles.length === 0 ? (
             /* Empty state */
             <div className="files-empty-state">
               <div className="files-empty-icon">
@@ -480,7 +435,7 @@ function Files() {
               <p className="files-empty-desc">
                 {hasSearchOrFilter
                   ? t("files.noResultsDesc", "Try adjusting your search or category filter.")
-                  : t("files.emptyDesc", "Upload your first file via the public API to get started.")}
+                  : t("files.emptyDesc", "Upload your first file to get started.")}
               </p>
               {!hasSearchOrFilter && (
                 <Button
@@ -581,10 +536,10 @@ function Files() {
         </Modal>
       )}
 
-      {/* File Details Modal (GET /api/v1/files/:id) */}
+      {/* File Details Modal */}
       {showInfoModal && selectedFileMeta && (
         <Modal
-          title="File Metadata (GET /api/v1/files/:id)"
+          title="File Details"
           onClose={() => {
             setShowInfoModal(false);
             setSelectedFileMeta(null);

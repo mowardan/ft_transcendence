@@ -24,11 +24,14 @@ export interface ApiFile {
 }
 
 export interface ApiFileListResponse {
-  userFiles: ApiFile[];
+  files?: ApiFile[];
+  userFiles?: ApiFile[];
   pagination: {
     page: number;
     limit: number;
     totalItems: number;
     totalPages: number;
+    has_next_page?: boolean;
+    has_previous_page?: boolean;
   };
 }

@@ -42,6 +42,9 @@ function Register() {
           password
         })
       });
+
+      const data = await response.json().catch(() => null);
+
       if (response.status == 201) {
         localStorage.setItem("settings_2fa", "false");
         navigate("/verify-email", { state: { email: email.trim(), fromRegister: true } });
@@ -49,7 +52,7 @@ function Register() {
       }
 
       if (response.status === 400) {
-        const firstError = data.errors?.[0]?.msg ?? data.msg ?? t("auth.fillAllFields");
+        const firstError = data?.errors?.[0]?.msg ?? data?.msg ?? t("auth.fillAllFields");
         setError(firstError);
         return;
       }
@@ -64,7 +67,7 @@ function Register() {
         return;
       }
 
-      setError(data.msg ?? t("auth.serverError"));
+      setError(data?.msg ?? t("auth.serverError"));
     } catch {
       setError(t("auth.serverError"));
     }

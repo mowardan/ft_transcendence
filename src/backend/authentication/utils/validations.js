@@ -4,19 +4,23 @@ const { validationResult } = require('express-validator');
 
 
 exports.validateRegister = [
-  body('fullName').isLength({ min: 4 }).notEmpty().withMessage('oops: Name is required.').trim().escape(),
-  body('email').isEmail().notEmpty().withMessage('oops: Email is required.').trim().escape(),
-  body('password').isLength({ min: 8 }).withMessage('oops: Passowrd must be at least 8 characters long.').trim().escape(),
+  body('fullName').isString().withMessage('Name must be text.').bail().trim().notEmpty().withMessage('Name is required.').bail().isLength({ min: 4 }).withMessage('Name must be at least 4 characters long.').escape(),
+  body('email').isString().withMessage('Email must be text.').bail().trim().notEmpty().withMessage('Email is required.').bail().isEmail().withMessage('Enter a valid email address.').escape(),
+  body('password').isString().withMessage('Password must be text.').bail().trim().notEmpty().withMessage('Password is required.').bail().isLength({ min: 8 }).withMessage('Password must be at least 8 characters long.').escape(),
 ];
 
 exports.validateLogin = [
-  body('email').isEmail().notEmpty().withMessage('Oops: Email is required.').trim().escape(),
-  body('password').notEmpty().withMessage('Oops: Password is required.').trim().escape(),
+  body('email').isString().withMessage('Email must be text.').bail().trim().notEmpty().withMessage('Email is required.').bail().isEmail().withMessage('Enter a valid email address.').escape(),
+  body('password').isString().withMessage('Password must be text.').bail().trim().notEmpty().withMessage('Password is required.').escape(),
 ];
 
+exports.passwordValidator = [
+  body('newPassword').isString().withMessage('Password must be text.').bail().trim().notEmpty().withMessage('Password is required.').bail().isLength({ min: 8 }).withMessage('Password must be at least 8 characters long.').escape()
+]
+
 exports.validateChangePassword = [
-  body('currentPassword').notEmpty().withMessage('Oops: current password is required.').isLength({ min: 8 }).withMessage('Oops: current password must be at least 8 characters long.').trim().escape(),
-  body('newPassword').notEmpty().withMessage('Oops: new password is required.').isLength({ min: 8 }).withMessage('Oops: new password must be at least 8 characters long.').trim().escape(),
+  body('currentPassword').isString().withMessage('Current password must be text.').bail().trim().notEmpty().withMessage('Current password is required.').bail().isLength({ min: 8 }).withMessage('Current password must be at least 8 characters long.').escape(),
+  body('newPassword').isString().withMessage('Password must be text.').bail().trim().notEmpty().withMessage('Password is required.').bail().isLength({ min: 8 }).withMessage('Password must be at least 8 characters long.').escape(),
 ]
 
 exports.validateResult = (req, res, next) => {
@@ -30,6 +34,10 @@ exports.validateResult = (req, res, next) => {
   next();
 };
 
+exports.validateEmail = [
+  body('email').isString().withMessage('Email must be text.').bail().trim().notEmpty().withMessage('Email is required.').bail().isEmail().withMessage('Enter a valid email address.').escape()
+]
+
 exports.validateUserInfo = [
-  body('fullName').isLength({ min: 4 }).notEmpty().withMessage('Oops: current password is required.').trim().escape()
+  body('fullName').isString().withMessage('Name must be text.').bail().trim().notEmpty().withMessage('Name is required.').bail().isLength({ min: 4 }).withMessage('Name must be at least 4 characters long.').escape()
 ]

@@ -18,7 +18,7 @@ require('./strategies/google-auth');
 require('./strategies/passwordReset');
 
 app.use(cors({
-  origin: "http://localhost:5173",
+  origin: `${process.env.APP_BASE_URL}`,
   credentials: true
 }));
 

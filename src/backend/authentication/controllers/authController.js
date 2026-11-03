@@ -1,7 +1,7 @@
 const { validationResult } = require("express-validator");
 const crypto = require('crypto');
 const jwt = require("jsonwebtoken");
-const { User, Email_verification_token, File } = require('../models');
+const { User, Email_verification_token, File, sequelize } = require('../models');
 const { jwtDecode } = require('jwt-decode');
 const bcrypt = require("bcryptjs");
 const { where } = require("sequelize");
@@ -39,37 +39,49 @@ exports.register = async (req, res) => {
             });
         }
         const hashedPassword = await bcrypt.hash(password, 12);
-        const newUser = await User.create({
-            username: fullName,
-            email,
-            password: hashedPassword,
-            email_verified: false,
-        }, {
-            fields: ['username', 'email', 'password', 'email_verified']
-        }
-        );
-        const token = crypto.randomBytes(32).toString('hex');
-
-        const hashedToken = crypto
-            .createHash('sha256')
-            .update(token)
-            .digest('hex');
         
-        await Email_verification_token.create({
-            user_id: newUser.id,
-            token_hash: hashedToken,
-            expires_at: new Date(Date.now() + 15 * 60 * 1000),
-        }, {
-            fields: ['user_id', 'token_hash', 'expires_at']
+        const { newUser, token} = await sequelize.transaction(async (transaction) => {
+            const newUser = await User.create({
+                username: fullName,
+                email,
+                password: hashedPassword,
+                email_verified: false,
+            }, {
+                fields: ['username', 'email', 'password', 'email_verified'],
+                transaction
+            }
+            );
+            const token = crypto.randomBytes(32).toString('hex');
+            
+            const hashedToken = crypto
+                    .createHash('sha256')
+                    .update(token)
+                    .digest('hex');
+            await Email_verification_token.create({
+                    user_id: newUser.id,
+                    token_hash: hashedToken,
+                    expires_at: new Date(Date.now() + 15 * 60 * 1000),
+                }, {
+                    fields: ['user_id', 'token_hash', 'expires_at'],
+                    transaction
+            });
+            return { newUser, token };
         });
-        await sendVerificationEmail(email, newUser.id, token, fullName);
+        try {
+            await sendVerificationEmail(email, newUser.id, token, fullName);
+        } catch (err) {
+            return res.status(201).json({
+                status: 'success',
+                msg: 'Account created, but the verification email could not be sent, Please request another verification email.'
+            });
+        }
         return res.status(201).json({
             status: 'success',
             msg: 'Registration successful. Check your email to verify your account.',
         });
     } catch (error) {
         if (error.name === 'SequelizeUniqueConstraintError') {
-            return res.status(500).json({
+            return res.status(409).json({
                 status: 'error',
                 msg: 'This email has already been used.'
             });
@@ -115,13 +127,15 @@ exports.login = async (req, res) => {
             });
         }
         if (user.totp_enabled === true) {
+            const jti = crypto.randomUUID();
             const challenge = jwt.sign(
-                { sub: user.id, purpose: 'mfa-challenge' },
+                { sub: user.id, purpose: 'mfa-challenge', jti },
                 process.env.MFA_CHALLENGE_SECRET,
                 {
                     expiresIn: '5min'
                 }
             );
+            await user.update({ mfa_challenge_jti: jti });
             return res.status(403).json({
                 code: 'TOTP_ENABLED',
                 msg: 'Please enter your six-digit authenticator code.',
@@ -135,7 +149,7 @@ exports.login = async (req, res) => {
                 expiresIn: process.env.JWT_EXPIRATION_TIME,
             }
         );
-        res.cookie('token', token, { httpOnly: true, secure: false });
+        res.cookie('token', token, { httpOnly: true, secure: false, sameSite: 'strict', path: '/api/auth' });
         return res.status(200).json({
             status: 'Success',
             msg: 'Logged in successfully',
@@ -172,7 +186,8 @@ exports.profile = async (req, res) => {
             username: findUser.username,
             email: findUser.email,
             photo: findUser.picture_url,
-            file_count: count
+            file_count: count,
+            totp_status: findUser.totp_enabled,
         };
     } catch (err) {
         return res.status(500).json({
@@ -233,6 +248,8 @@ exports.LogoutHandler = async (req, res) => {
     res.clearCookie('token', {
         httpOnly: true,
         secure: false,
+        sameSite: 'strict',
+        path: '/api/auth'
     });
     return res.status(200).json({
         msg: 'Logged out successfully!'

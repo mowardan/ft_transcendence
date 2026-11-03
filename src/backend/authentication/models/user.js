@@ -43,7 +43,19 @@ module.exports = (sequelize, DataTypes) => {
         totp_secret_encrypted: {
             type: DataTypes.STRING,
             allowNull: true
-        }
+        },
+        mfa_challenge_jti: {
+            allowNull: true,
+            type: DataTypes.STRING,
+        },
+        createdAt: {
+            allowNull: false,
+            type: DataTypes.DATE,
+        },
+        updatedAt: {
+            allowNull: false,
+            type: DataTypes.DATE,
+        },
         
     }, {
         sequelize,

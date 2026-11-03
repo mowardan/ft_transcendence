@@ -116,7 +116,6 @@ function Files() {
     setError(null);
 
     try {
-      console.log('here');
       const res = await listPublicFiles({
         page,
         limit: 12,
@@ -519,7 +518,7 @@ function Files() {
         </>
       )}
 
-      {/* Upload Modal (POST /api/v1/files) */}
+      {/* Upload Modal (POST /api/auth/files) */}
       {showUploadModal && (
         <Modal
           title={t("files.uploadTitle", "Upload File")}
@@ -629,7 +628,7 @@ function Files() {
         </Modal>
       )}
 
-      {/* Delete Confirmation Modal (DELETE /api/v1/files/:id) */}
+      {/* Delete Confirmation Modal (DELETE /api/auth/files/:id) */}
       {showDeleteModal && targetFile && (
         <Modal
           title={t("files.deleteTitle", "Delete File")}

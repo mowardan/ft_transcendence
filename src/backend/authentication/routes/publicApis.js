@@ -21,7 +21,7 @@ router.get('/files/:id', validateResult, apiKeyValidate, getFilebyId);
 
 router.post('/files', validateResult, apiKeyValidate, fileUploadMiddleware, fileUpload);
 
-router.put('/files/:id', validateResult, apiKeyValidate, updateFilename);
+router.patch('/files/:id', validateResult, apiKeyValidate, updateFilename);
 
 router.delete('/files/:id', validateResult, apiKeyValidate, deleteFile);
 

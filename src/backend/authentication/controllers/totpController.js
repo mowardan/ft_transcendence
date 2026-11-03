@@ -2,7 +2,6 @@ const jwt = require('jsonwebtoken');
 const { generalEnrollement, verifyTotp } = require('../services/totpService');
 const { encryptTotpSecret, decryptTotpSecret } = require('../utils/totpCrypto');
 const { User } = require('../models');
-const { path } = require('../app');
 
 
 exports.totpController = async (req, res) => {
@@ -136,38 +135,43 @@ exports.verifyTotpLogin = async (req, res, next) => {
 
         if (
             payload.purpose !== 'mfa-challenge' ||
-            !payload.sub
+            !payload.sub || !payload.jti
         ) {
             return res.status(401).json({
                 msg: 'Invalid or expired login challenge.'
             });
         }
 
-        // 2. Find the user associated with the challenge.
         const user = await User.findByPk(payload.sub);
-
-        if (
-            !user ||
-            !user.totp_enabled ||
-            !user.totp_secret_encrypted
-        ) {
+        if (!user || !user.totp_enabled || !user.totp_secret_encrypted) {
             return res.status(401).json({
                 msg: 'Unable to complete authentication.'
             });
         }
-
-        // 3. Decrypt the stored TOTP secret.
         const secret = decryptTotpSecret(
             user.totp_secret_encrypted
         );
 
-        // 4. Verify the code submitted by the user.
         const isValid = await verifyTotp(secret, code);
 
         if (!isValid) {
             return res.status(401).json({
                 msg: 'Invalid authenticator code.'
             });
+        }
+        const [consumed] = await User.update(
+            { mfa_challenge_jti: null },
+            {
+                where: {
+                    id: user.id,
+                    mfa_challenge_jti: payload.jti,
+                    totp_enabled: true
+                },
+            }
+        );
+
+        if (consumed !== 1) {
+            return res.status(401).json({ msg: 'Challenge is invalid or already used.' });
         }
 
         res.clearCookie('mfa_challenge', {
@@ -187,7 +191,8 @@ exports.verifyTotpLogin = async (req, res, next) => {
         res.cookie('token', token, {
             httpOnly: true,
             secure: false,
-            maxAge: 2 * 60 * 60 * 1000
+            maxAge: 5 * 60 * 60 * 1000,
+            path: '/api/auth'
         });
 
         return res.status(200).json({

@@ -178,6 +178,7 @@ exports.fileUpload = async (req, res, next) => {
             attributes: ['filename']
         });
         if (count !== 0) {
+            await fs.promises.unlink(req.file.path);
             return res.status(409).json({
                 code: "FILENAME_ALREADY_EXISTS",
                 msg: 'a file with this name already exists.'
@@ -255,7 +256,7 @@ exports.updateFilename = async (req, res, next) => {
         return res.status(400).json({ msg: 'File id is required.' });
     }
     try {
-        const ownerId = req?.user.id || req?.apiUserId;
+        const ownerId = req?.user?.id || req?.apiUserId;
         if (!ownerId) {
             return res.status(400).json({
                 msg: 'Invalid input.'
@@ -273,19 +274,20 @@ exports.updateFilename = async (req, res, next) => {
             where: { owner_id: ownerId, filename: trimmedFilename },
             attributes: ['filename'],
         });
-        if (count !== 1) {
+        console.log(count);
+        if (count >= 1) {
             return res.status(409).json({
                 code: "FILENAME_ALREADY_EXISTS",
                 msg: 'a file with this name already exists.'
             })
         }
-        console.log(dupFilename);
         await file.update({ filename: trimmedFilename });
         return res.status(200).json({
             msg: 'file changed successfully'
         })
 
     } catch (err) {
+        console.log(err);
         return next(err);
     }
 }

@@ -34,19 +34,20 @@ const {
   validateLogin,
   validateResult,
   validateChangePassword,
-  validateUserInfo
+  validateUserInfo,
+  validateEmail
 } = require('../utils/validations');
 const passport = require('passport');
 const router = Router();
 
 
 
-router.post('/register', validateResult, validateRegister, register);
+router.post('/register', validateRegister, validateResult, register);
 
 router.post('/login',
     limiter,
-	  validateResult,
     validateLogin,
+	  validateResult,
     login,
   );
 
@@ -77,7 +78,7 @@ router.get('/google/redirect', (req, res, next) => {
       });
     }
     const token = payload.token;
-    res.cookie('token', token, { httpOnly: true, secure: false });
+    res.cookie('token', token, { httpOnly: true, secure: false, path: '/api/auth', sameSite: 'strict' });
     next();
   })(req, res, next);
 }, (req, res) => {
@@ -98,7 +99,7 @@ router.patch('/files/:id', validateResult, authenticateJWT, updateFilename);
 
 router.get('/me', authenticateJWT, profile);
 
-router.post('/resend-verification', validateResult, resendVerification);
+router.post('/resend-verification', validateEmail, validateResult, resendVerification);
 
 router.post('/2fa/enroll', validateResult, authenticateJWT, totpController);
 

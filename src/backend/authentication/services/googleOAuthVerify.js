@@ -1,6 +1,8 @@
 
 const jwt = require('jsonwebtoken');
 
+const crypto = require('crypto');
+
 const { User, oauth_account } = require('../models');
 
 const oauthUser = oauth_account;
@@ -40,13 +42,15 @@ async function verifyGoogleOAuth (
                 );
             }
             if (user.totp_enabled === true) {
+                const jti = crypto.randomUUID();
                 const challenge = jwt.sign(
-                    { sub: user.id, purpose: 'mfa-challenge' },
+                    { sub: user.id, purpose: 'mfa-challenge', jti },
                     process.env.MFA_CHALLENGE_SECRET,
                     {
                         expiresIn: '5m'
                     }
                 );
+                await user.update({ mfa_challenge_jti: jti });
                 return done(null, false, {
                     challenge: challenge,
                     code: 'TOTP_ENABLED'

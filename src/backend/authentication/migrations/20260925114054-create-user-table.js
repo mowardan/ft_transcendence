@@ -34,6 +34,10 @@ module.exports = {
                 type: DataTypes.BOOLEAN,
                 defaultValue: false,
             },
+            mfa_challenge_jti: {
+                allowNull: true,
+                type: DataTypes.STRING,
+            },
             createdAt: {
                 allowNull: false,
                 type: DataTypes.DATE,

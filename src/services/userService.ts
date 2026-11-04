@@ -51,3 +51,21 @@ export function updateAvatar(token: string, avatarUrl: string) {
   );
 }
 
+export function updateEmailNotification(
+  token: string,
+  email_notification: boolean
+) {
+  return apiRequest<{ msg?: string; message?: string; email_notification?: boolean }>(
+    "/api/auth/email-notif",
+    {
+      method: "PATCH",
+      token,
+      credentials: "include",
+      body: JSON.stringify({
+        email_notification,
+        emailNotifStatus: email_notification,
+      }),
+    }
+  );
+}
+

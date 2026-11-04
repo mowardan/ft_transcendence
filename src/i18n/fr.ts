@@ -246,8 +246,6 @@ const fr = {
       languageEnglish: "Anglais",
       languageFrench: "Français",
       languageArabic: "Arabe",
-      themeLight: "Mode clair",
-      themeDark: "Mode sombre",
       notifications: "Notifications par e-mail",
       notificationsDesc: "Recevez des alertes par e-mail sur les partages et mises à jour.",
       twoFactor: "Authentification à deux facteurs",
@@ -263,10 +261,6 @@ const fr = {
       twoFactorDisabledSuccess: "Authentification à deux facteurs désactivée avec succès.",
       saveSettings: "Enregistrer les paramètres",
       savedMessage: "Paramètres enregistrés avec succès !",
-    },
-
-    accessibility: {
-      skipToMain: "Aller au contenu principal",
     },
   },
 };

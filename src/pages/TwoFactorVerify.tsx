@@ -20,7 +20,7 @@ function TwoFactorVerify() {
     if (!challenge && !isGoogleFlow) {
       navigate("/login", { replace: true });
     }
-  }, [challenge, navigate]);
+  }, [challenge, navigate, isGoogleFlow]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

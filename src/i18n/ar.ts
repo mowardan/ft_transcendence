@@ -246,8 +246,6 @@ const ar = {
       languageEnglish: "الإنجليزية",
       languageFrench: "الفرنسية",
       languageArabic: "العربية",
-      themeLight: "الوضع الفاتح",
-      themeDark: "الوضع الداكن",
       notifications: "إشعارات البريد الإلكتروني",
       notificationsDesc: "تلقي تنبيهات بالبريد الإلكتروني حول مشاركة الملفات والتحديثات.",
       twoFactor: "المصادقة الثنائية",
@@ -263,10 +261,6 @@ const ar = {
       twoFactorDisabledSuccess: "تم تعطيل المصادقة الثنائية بنجاح.",
       saveSettings: "حفظ الإعدادات",
       savedMessage: "تم حفظ الإعدادات بنجاح!",
-    },
-
-    accessibility: {
-      skipToMain: "الانتقال إلى المحتوى الرئيسي",
     },
   },
 };

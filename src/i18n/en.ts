@@ -246,8 +246,6 @@ const en = {
       languageEnglish: "English",
       languageFrench: "French",
       languageArabic: "Arabic",
-      themeLight: "Light mode",
-      themeDark: "Dark mode",
       notifications: "Email Notifications",
       notificationsDesc: "Receive email alerts about file shares and updates.",
       twoFactor: "Two-Factor Authentication",
@@ -263,10 +261,6 @@ const en = {
       twoFactorDisabledSuccess: "Two-factor authentication disabled successfully.",
       saveSettings: "Save Settings",
       savedMessage: "Settings saved successfully!",
-    },
-
-    accessibility: {
-      skipToMain: "Skip to main content",
     },
   },
 };

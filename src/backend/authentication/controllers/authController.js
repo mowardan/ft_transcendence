@@ -272,8 +272,7 @@ exports.updatePassword = async (req, res, next) => {
         const newPasswordHashed = await bcrypt.hash(newPassword, 12);
         await user.update({ password: newPasswordHashed });
         if (user.email_notification === true) {
-            await sendNotification({
-                findUser,
+            await sendNotification(findUser, {
                 event: "password_changed"
             });
         }
@@ -303,8 +302,7 @@ exports.updateUserInfo = async (req, res, next) => {
       }
       await findUser.update({ username: fullName });
       if (findUser.email_notification === true) {
-        await sendNotification({
-            findUser,
+        await sendNotification(findUser, {
             event: "profile_name_updated",
             details: { new_username: fullName }
         });

@@ -58,7 +58,6 @@ module.exports = {
         await queryInterface.addColumn('Users', 'email_notification', {
             allowNull: true,
             type: DataTypes.BOOLEAN,
-            defaultValue: true
         })
     },
 

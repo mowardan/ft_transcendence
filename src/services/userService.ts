@@ -45,7 +45,7 @@ export function updateAvatar(token: string, avatarUrl: string) {
     "/api/auth/avatar",
     {
       method: "PATCH",
-      token,
+      credentials: "include",
       body: JSON.stringify({ avatarUrl }),
     }
   );
@@ -59,11 +59,9 @@ export function updateEmailNotification(
     "/api/auth/email-notif",
     {
       method: "PATCH",
-      token,
       credentials: "include",
       body: JSON.stringify({
         email_notification,
-        emailNotifStatus: email_notification,
       }),
     }
   );

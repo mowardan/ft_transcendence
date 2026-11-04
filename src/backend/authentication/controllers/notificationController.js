@@ -3,7 +3,7 @@ const { User } = require('../models');
 
 exports.updateNotifStatus = async (req, res, next) => {
     const user = req.user;
-    const emailNotifStatus = req.body;
+    const emailNotifStatus = req.body.email_notification;
 
     try {
         const findUser = await User.findOne({ where: { id: user.id } });
@@ -12,12 +12,10 @@ exports.updateNotifStatus = async (req, res, next) => {
                 msg: 'User not found.'
             });
         }
-        const [affectedRows] = await user.update({ email_notification: emailNotifStatus });
-        if (affectedRows !== 1) {
-            return res.status(400).json({
-                msg: 'the email notification has not been activated, Please try again.'
-            });
-        }
+        await findUser.update({ email_notification: emailNotifStatus });
+        return res.status(200).json({
+            status: 'success'
+        });
     } catch (err) {
         console.log(err);
         return next(err);

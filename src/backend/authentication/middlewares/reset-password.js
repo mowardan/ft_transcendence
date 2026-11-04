@@ -1,8 +1,7 @@
 const bcrypt = require('bcryptjs');
 const { User } = require('../models');
 const jwt = require('jsonwebtoken');
-const { decode } = require('node:punycode');
-const { where } = require('sequelize');
+
 const sendNotification = require('../services/notificationService');
 
 const resetPassword = async (req, res) => {
@@ -40,8 +39,7 @@ const resetPassword = async (req, res) => {
         }
         if (findUser.email_notification === true) {
             try {
-                await sendNotification({
-                    findUser,
+                await sendNotification(findUser, {
                     event: "password_reset"
                 })
             } catch (err) {

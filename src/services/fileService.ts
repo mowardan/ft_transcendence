@@ -179,21 +179,20 @@ export async function uploadPublicFile(
     credentials: "include",
     body: formData,
   });
-
   if (!res.ok) {
     const errorData = await res.json().catch(() => null);
     throw new Error(
       errorData?.msg ||
-        errorData?.message ||
-        `Upload failed with status ${res.status}`
+      errorData?.message ||
+      `Upload failed with status ${res.status}`
     );
   }
-
+  
   const data = await res.json();
   return data.file;
 }
 
-// PUT /api/auth/files/:id - rename file
+// PATCH /api/auth/files/:id - rename file
 export async function updatePublicFilename(
   id: number | string,
   filename: string

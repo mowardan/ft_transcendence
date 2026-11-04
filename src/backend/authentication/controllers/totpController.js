@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const { generalEnrollement, verifyTotp } = require('../services/totpService');
 const { encryptTotpSecret, decryptTotpSecret } = require('../utils/totpCrypto');
 const { User } = require('../models');
+const sendNotification = require('../services/notificationService');
 
 
 exports.totpController = async (req, res) => {
@@ -63,10 +64,14 @@ exports.confirmTotpEnrollement = async (req, res, next) => {
                 msg: 'Invalid authenticator code. Please try again.'
             })
         }
-
         await user.update({
             totp_enabled: true
         });
+        if (user.email_notification === true) {
+            await sendNotification(user, {
+                event: "totp_enabled",
+            });
+        }
         return res.status(200).json({
             msg: 'Two-factor authentication enabled successfully.'
         })
@@ -105,6 +110,11 @@ exports.disableTotp = async (req, res, next) => {
             totp_enabled: false,
             totp_secret_encrypted: null
         });
+        if (user.email_notification === true) {
+            await sendNotification(user, {
+                event: "totp_disabled"
+            });
+        }
         return res.status(200).json({
             msg: 'Two-factor authentication disabled.'
         });

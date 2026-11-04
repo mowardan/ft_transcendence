@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { Api_key } = require('../models');
+const sendNotification = require('../services/notificationService');
 
 
 exports.generateApiKey = async (req, res, next) => {
@@ -17,6 +18,12 @@ exports.generateApiKey = async (req, res, next) => {
         }, {
             fields: ['user_id', 'key_hash', 'name']
         });
+        if (user.email_notification === true) {
+            await sendNotification(user, {
+                event: "api_key_created",
+                details: { name: "My Api key" }
+            });
+        }
         return res.status(201).json({
             randomKey,
             apiId: apiKey.id
@@ -40,6 +47,12 @@ exports.revokeApiKey = async (req, res, next) => {
             });
         }
         await apiUser.update({ revoked_at: new Date() });
+        if (user.email_notification === true) {
+            await sendNotification(user, {
+                event: "api_key_revoked",
+                details: { name: "My Api key" }
+            })
+        }
         return res.status(200).json({
             msg: 'Api key was revoked.'
         });

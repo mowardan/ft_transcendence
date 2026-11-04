@@ -4,15 +4,15 @@ const isUtf8TextFile = require('../utils/fileUploadUtils');
 const fs = require('node:fs');
 const path = require('node:path');
 const multer = require('multer');
-const { File } = require('../models');
-const { Op, QueryTypes } = require('sequelize');
-const file = require('../models/file');
+const { File, User } = require('../models');
+const { Op } = require('sequelize');
+const sendNotification = require('../services/notificationService');
 
 const uploadDirectory = path.resolve(
     process.env.FILE_UPLOAD_DIR || path.join(__dirname, '/..', '/uploads')
 );
 
-const maxFileSize = 101 * 1024 * 1024; // 100 MB
+const maxFileSize = 500 * 1024 * 1024; // 100 MB
 
 const sortableFields = ['filename', 'size_bytes', 'created_at'];
 
@@ -24,7 +24,7 @@ const allowedMimeTypes = new Set([
     'application/pdf',
     'video/mp4',
     'video/webm',
-    'text/plain'
+    'text/plain',
 ]);
 
 fs.mkdirSync(uploadDirectory, { recursive: true });
@@ -34,7 +34,9 @@ const upload = multer({
         destination: (_req, _file, callback) => {
             callback(null, uploadDirectory)
         },
-        filename: (_req, _file, callback) => callback(null, crypto.randomUUID()),
+        filename: (_req, _file, callback) => {
+            callback(null, crypto.randomUUID());
+        }
     }),
     limits: { fileSize: maxFileSize, files: 1 },
     fileFilter: (_req, file, callback) => {
@@ -173,13 +175,13 @@ exports.fileUpload = async (req, res, next) => {
                 })
             }
         }
-        if (!await isUtf8TextFile(req.file.path)) {
+        if (req.file.mimetype === 'text/plain' && !await isUtf8TextFile(req.file.path)) {
             await fs.promises.unlink(req.file.path);
             return res.status(415).json({
                 msg: 'File content does not match its mime type.'
             })
         }
-        const ownerId = req?.apiUserId || req.user?.id;
+        const ownerId = req?.apiUserId || req?.user?.id;
         if (!ownerId) {
             await fs.promises.unlink(req.file.path).catch(() => {});
             return res.status(401).json({ message: 'Authentication is required.' });
@@ -206,7 +208,19 @@ exports.fileUpload = async (req, res, next) => {
             size_bytes: req.file.size,
             created_at: new Date(),
         });
-        
+
+        const findUser = await User.findOne({ where: { id: ownerId } });
+        if (!findUser) {
+            return res.status(404).json({
+                msg: 'User not found'
+            });
+        }
+        if (findUser.email_notification === true) {
+            await sendNotification(findUser, {
+                event: "file_uploaded",
+                details: { filename }
+            });
+        }
 
         return res.status(201).json({
             file: {
@@ -238,7 +252,7 @@ exports.deleteFile = async (req, res, next) => {
     }
 
     try {
-        const ownerId = req?.apiUserId || req.user?.id;
+        const ownerId = req?.apiUserId || req?.user?.id;
         if (!ownerId) {
             return res.status(400).json({
                 msg: 'Authentication is required'
@@ -251,12 +265,25 @@ exports.deleteFile = async (req, res, next) => {
                 msg: 'File not found'
             });
         }
+        const filename = file.filename;
         try {
             await fs.promises.unlink(file.storage_path);
         } catch (error) {
             if (error.code !== 'ENOENT') throw error;
         }
         await file.destroy();
+        const findUser = await User.findOne({ where: { id: ownerId } });
+        if (!findUser) {
+            return res.status(404).json({
+                msg: 'User not found.'
+            });
+        }
+        if (findUser.email_notification === true) {
+            await sendNotification(findUser, {
+                event: "file_deleted",
+                details: { filename }
+            });
+        }
         return res.sendStatus(204);
     } catch (err) {
         return next(err);
@@ -290,6 +317,7 @@ exports.updateFilename = async (req, res, next) => {
                 msg: 'File not found'
             });
         }
+        const oldFilename = file.filename;
         const { count } = await File.findAndCountAll({
             where: { owner_id: ownerId, filename: trimmedFilename },
             attributes: ['filename'],
@@ -301,6 +329,18 @@ exports.updateFilename = async (req, res, next) => {
             })
         }
         await file.update({ filename: trimmedFilename });
+        const findUser = await User.findOne({ where: { id: ownerId } });
+        if (!findUser) {
+            return res.status(404).json({
+                msg: 'User not found.'
+            });
+        }
+        if (findUser.email_notification === true) {
+            await sendNotification(findUser, {
+                event: "file_renamed",
+                details: { oldFilename, trimmedFilename }
+            });
+        }
         return res.status(200).json({
             msg: 'file changed successfully'
         })

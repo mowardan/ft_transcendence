@@ -55,20 +55,15 @@ const templates = {
     subject: "API key revoked",
     message: `An API key${name ? ` named "${name}"` : ""} was revoked for your account.`,
   }),
-
-  email_verified: () => ({
-    subject: "Email address verified",
-    message: "Your email address has been verified.",
-  }),
 };
 
-async function sendNotification({ user, event, details }) {
-    const template = templates[event];
+async function sendNotification(user, { event, details }) {
+    const template = templates[event](details);
     if (!template) {
-        throw new Error(`Unkown notification event: ${event}`);
+      throw new Error(`Unkown notification event: ${event}`);
     }
-
-    const { subject, message } = template[details];
+    
+    const { subject, message } = template;
 
     await transporter.sendMail({
         to: user.email,

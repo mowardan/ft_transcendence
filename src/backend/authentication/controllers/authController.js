@@ -2,13 +2,9 @@ const { validationResult } = require("express-validator");
 const crypto = require('crypto');
 const jwt = require("jsonwebtoken");
 const { User, Email_verification_token, File, sequelize } = require('../models');
-const { jwtDecode } = require('jwt-decode');
 const bcrypt = require("bcryptjs");
-const { where } = require("sequelize");
-const { use } = require("passport");
-const { stat } = require("fs");
 const { sendVerificationEmail } = require('../services/sendVerificationEmail');
-const { send } = require("process");
+const sendNotification = require("../services/notificationService");
 
 require("dotenv").config({
     quiet: true,
@@ -70,6 +66,7 @@ exports.register = async (req, res) => {
         try {
             await sendVerificationEmail(email, newUser.id, token, fullName);
         } catch (err) {
+            console.error(err);
             return res.status(201).json({
                 status: 'success',
                 msg: 'Account created, but the verification email could not be sent, Please request another verification email.'
@@ -188,6 +185,7 @@ exports.profile = async (req, res) => {
             photo: findUser.picture_url,
             file_count: count,
             totp_status: findUser.totp_enabled,
+            email_notification: findUser.email_notification
         };
     } catch (err) {
         return res.status(500).json({
@@ -273,6 +271,12 @@ exports.updatePassword = async (req, res, next) => {
         }
         const newPasswordHashed = await bcrypt.hash(newPassword, 12);
         await user.update({ password: newPasswordHashed });
+        if (user.email_notification === true) {
+            await sendNotification({
+                findUser,
+                event: "password_changed"
+            });
+        }
         return res.status(200).json({
             msg: 'Password was updated successfully.'
         })
@@ -298,6 +302,14 @@ exports.updateUserInfo = async (req, res, next) => {
         });
       }
       await findUser.update({ username: fullName });
+      if (findUser.email_notification === true) {
+        await sendNotification({
+            findUser,
+            event: "profile_name_updated",
+            details: { new_username: fullName }
+        });
+
+      }
       return res.status(200).json({
         msg: 'Data updated successfully.'
       })

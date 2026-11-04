@@ -28,7 +28,7 @@ module.exports = {
             picture_url: {
                 type: DataTypes.STRING,
                 allowNull: true,
-                defaultValue: 'null',
+                defaultValue: null
             },
             email_verified: {
                 type: DataTypes.BOOLEAN,
@@ -55,7 +55,11 @@ module.exports = {
             type: DataTypes.STRING,
             allowNull: true
         });
-        // await queryInterface.addColumn('Users', 'totp_pending_secret_encrypted')
+        await queryInterface.addColumn('Users', 'email_notification', {
+            allowNull: true,
+            type: DataTypes.BOOLEAN,
+            defaultValue: true
+        })
     },
 
     async down({ context: queryInterface }) {

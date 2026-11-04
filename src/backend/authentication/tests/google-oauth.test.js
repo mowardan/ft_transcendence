@@ -204,11 +204,11 @@ describe("Google OAuth verification", () => {
 
         expect(done).toHaveBeenCalledTimes(1);
 
-        const [error, payload] = done.mock.calls[0];
+        const [error, payload, info] = done.mock.calls[0];
 
-        expect(error).toBeInstanceOf(Error);
-        expect(error.message).toMatch(/account with this email already exists/i);
+        expect(error).toBeNull();
         expect(payload).toBeFalsy();
+        expect(info).toEqual({ code: 'GOOGLE_ACCOUNT_LINK_REQUIRED' });
 
         expect(User.create).not.toHaveBeenCalled();
         expect(oauthUser.create).not.toHaveBeenCalled();

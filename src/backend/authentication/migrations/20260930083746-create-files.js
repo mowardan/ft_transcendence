@@ -45,7 +45,15 @@ module.exports = {
 			allowNull: false,
 			type: DataTypes.DATE
 		}
-    })
+    });
+	await queryInterface.addIndex(
+      "Files",
+      ["owner_id", "filename"],
+      {
+        unique: true,
+        name: "owner_id_and_filename_pair"
+      }
+    )
   },
 
   async down ({ context: queryInterface }) {

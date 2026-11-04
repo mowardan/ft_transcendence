@@ -54,6 +54,13 @@ module.exports = (sequelize, DataTypes) => {
 		sequelize,
 		timestamps: false,
 		modelName: 'File',
+		indexes: [
+			{
+				name: "owner_id_and_filename_pair",
+				unique: true,
+				fields: ["owner_id", "filename"]
+			}
+		]
 	});
 	return File;
 };

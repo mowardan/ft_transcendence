@@ -1,10 +1,12 @@
 const crypto = require('node:crypto');
 const { loadEsm } = require('load-esm');
+const isUtf8TextFile = require('../utils/fileUploadUtils');
 const fs = require('node:fs');
 const path = require('node:path');
 const multer = require('multer');
 const { File } = require('../models');
 const { Op, QueryTypes } = require('sequelize');
+const file = require('../models/file');
 
 const uploadDirectory = path.resolve(
     process.env.FILE_UPLOAD_DIR || path.join(__dirname, '/..', '/uploads')
@@ -21,7 +23,8 @@ const allowedMimeTypes = new Set([
     'image/webp',
     'application/pdf',
     'video/mp4',
-    'video/webm'
+    'video/webm',
+    'text/plain'
 ]);
 
 fs.mkdirSync(uploadDirectory, { recursive: true });
@@ -55,6 +58,7 @@ exports.fileUploadMiddleware = (req, res, next) => {
         }
         return res.status(400).json({ message: 'Could not read the uploaded file.' });
     });
+    console.log(upload.storage.getFilename);
 };
 
 
@@ -69,7 +73,7 @@ exports.fileList = async (req, res, next) => {
     const sort = req.query.sort ?? 'created_at';
     const order = req.query.order ?? 'desc'
     if (search !== undefined && typeof(search) === 'string') {
-        where.filename = { [Op.iLike]: `%${search.trim()}` };
+        where.filename = { [Op.iLike]: `%${search.trim()}%` };
     }
     if (mimeType !== undefined) {
         where.mime_type = mimeType;
@@ -153,14 +157,23 @@ exports.fileUpload = async (req, res, next) => {
     try {
         // The same upload handler works for API-key users and logged-in app users.
         const { fileTypeFromFile } = await loadEsm('file-type');
-        const detected = await fileTypeFromFile(req.file.path);
-        if (!detected) {
-            await fs.promises.unlink(req.file.path);
-            return res.status(415).json({
-                msg: 'Unsupported media type'
-            })
+        if (req.file.mimetype !== 'text/plain') {
+            
+            const detected = await fileTypeFromFile(req.file.path);
+            if (!detected) {
+                await fs.promises.unlink(req.file.path);
+                return res.status(415).json({
+                    msg: 'Unsupported media type'
+                })
+            }
+            if (detected.mime !== req.file.mimetype) {
+                await fs.promises.unlink(req.file.path);
+                return res.status(415).json({
+                    msg: 'File content does not match its mime type.'
+                })
+            }
         }
-        if (detected.mime !== req.file.mimetype) {
+        if (!await isUtf8TextFile(req.file.path)) {
             await fs.promises.unlink(req.file.path);
             return res.status(415).json({
                 msg: 'File content does not match its mime type.'
@@ -206,6 +219,13 @@ exports.fileUpload = async (req, res, next) => {
         });
     } catch (err) {
         console.log(err);
+        if (err.name === 'SequelizeUniqueConstraintError') {
+            await fs.promises.unlink(req.file.path);
+            return res.status(409).json({
+                code: 'FILENAME_ALREADY_EXISTS',
+                msg: 'a file with this name already exists'
+            })
+        }
         await fs.promises.unlink(req.file.path).catch(() => {});
         return next(err);
     }
@@ -274,8 +294,7 @@ exports.updateFilename = async (req, res, next) => {
             where: { owner_id: ownerId, filename: trimmedFilename },
             attributes: ['filename'],
         });
-        console.log(count);
-        if (count >= 1) {
+        if (count > 1) {
             return res.status(409).json({
                 code: "FILENAME_ALREADY_EXISTS",
                 msg: 'a file with this name already exists.'

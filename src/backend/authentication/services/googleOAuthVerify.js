@@ -62,10 +62,9 @@ async function verifyGoogleOAuth (
                 where: { email: profile._json.email }
             });
             if (findUser) {
-                return done(new Error(
-                    "An account with this email already exists. " +
-                    "Authenticate to that account before linking Google."),
-                    false);
+                return done(null, false, {
+                    code: 'GOOGLE_ACCOUNT_LINK_REQUIRED'
+                });
             }
             const result = await User.sequelize.transaction(async (transaction) => {
                 const newUser = await User.create({

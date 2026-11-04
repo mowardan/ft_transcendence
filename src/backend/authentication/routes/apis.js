@@ -10,7 +10,7 @@ const router = Router();
 
 router.post('/forget-password', validateEmail, validateResult, sendPasswordResetEmail);
 
-router.get('/reset-password', validateResult, LinkVerification, (req, res) => {
+router.get('/reset-password', LinkVerification, (req, res) => {
     res.sendStatus(200);
 });
 
@@ -25,6 +25,6 @@ router.get('/reset-password/failed', (req, res) => {
     );
 });
 
-router.post('/verify-email', validateResult, emailVerification);
+router.post('/verify-email', emailVerification);
 
 module.exports = router;

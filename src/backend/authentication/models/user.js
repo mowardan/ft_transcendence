@@ -30,7 +30,7 @@ module.exports = (sequelize, DataTypes) => {
         picture_url: {
             type: DataTypes.STRING,
             allowNull: true,
-            defaultValue: 'null',
+            defaultValue: null,
         },
         email_verified: {
             type: DataTypes.BOOLEAN,
@@ -43,6 +43,11 @@ module.exports = (sequelize, DataTypes) => {
         totp_secret_encrypted: {
             type: DataTypes.STRING,
             allowNull: true
+        },
+        email_notification: {
+            allowNull: true,
+            type: DataTypes.BOOLEAN,
+            defaultValue: true,
         },
         mfa_challenge_jti: {
             allowNull: true,

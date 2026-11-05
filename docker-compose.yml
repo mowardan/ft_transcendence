@@ -17,17 +17,33 @@ services:
     env_file: ./src/backend/authentication/.env
     networks:
       - secure_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\" -h 127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     restart: unless-stopped
   backend:
     build: ./src
     container_name: backend
     image: backend
+    env_file: ./src/backend/authentication/.env
+    environment:
+      BACKEND_PORT: ${BACKEND_PORT:-8081}
     volumes:
       - uploaded_files:/app/authentication/uploads
     networks:
       - secure_network
     depends_on:
-      - pg
+      pg:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"const http=require('http'); const port=process.env.BACKEND_PORT || '8081'; const req=http.get({host:'127.0.0.1', port, path:'/health/ready'}, res => { process.exit(res.statusCode === 200 ? 0 : 1); }); req.on('error', () => process.exit(1));\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     restart: unless-stopped
   frontend:
     build: .

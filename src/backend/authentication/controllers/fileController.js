@@ -133,7 +133,7 @@ exports.getFilebyId = async (req, res, next) => {
         return res.status(400).json({ msg: 'File id is required.'})
     }
     try {
-        const ownerId = req.user?.id || req?.apiUserId;
+        const ownerId = req?.user?.id || req?.apiUserId;
         const file = await File.findOne({
             where: { id: fileId, owner_id: ownerId },
             attributes: ["id", "filename", "mime_type", "size_bytes", "created_at"]
@@ -335,6 +335,11 @@ exports.updateFilename = async (req, res, next) => {
             });
         }
         const oldFilename = file.filename;
+        if (oldFilename === trimmedFilename) {
+            return res.status(200).json({
+                msg: 'Filename is unchanged.'
+            });
+        }
         const { count } = await File.findAndCountAll({
             where: { owner_id: ownerId, filename: trimmedFilename },
             attributes: ['filename'],

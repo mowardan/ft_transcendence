@@ -175,10 +175,11 @@ exports.profile = async (req, res) => {
                 msg: "User not found"
             });
         }
-        const { count } = await File.findAndCountAll({
+        const count = await File.findAndCountAll({
             where: { owner_id: findUser.id },
             attributes: ['filename']
         });
+        console.log(count);
         necessaryUserInfo = {
             username: findUser.username,
             email: findUser.email,

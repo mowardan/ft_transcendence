@@ -130,7 +130,7 @@ jobs:
           DB_PORT=5432
           JWT_SECRET_KEY=test-secret-for-ci
           JWT_EXPIRATION_TIME=5h
-          PORT=8081
+          BACKEND_PORT=8081
           SERVER_PORT=5400
           NODE_ENV=test
           TEST_USERNAME=ci-user

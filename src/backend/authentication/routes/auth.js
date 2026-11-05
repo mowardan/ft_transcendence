@@ -37,6 +37,7 @@ const {
   validateUserInfo,
   validateEmail,
   validateAvatarUrl,
+  validateFilenamePatch,
   validateIdParameter,
   validate2FACode
 } = require('../utils/validations');
@@ -103,7 +104,7 @@ router.get('/files/:id', authenticateJWT, validateIdParameter, validateResult, g
 
 router.post('/files', authenticateJWT, fileUploadMiddleware, fileUpload);
 
-router.patch('/files/:id', authenticateJWT, validateIdParameter, validateResult, updateFilename);
+router.patch('/files/:id', authenticateJWT, validateFilenamePatch, validateResult, updateFilename);
 
 router.get('/me', authenticateJWT, profile);
 

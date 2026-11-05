@@ -1,6 +1,10 @@
 const transporter = require('../config/mailer');
 
 const templates = {
+  google_account_created: () => ({
+    subject: "Your account is ready",
+    message: "Your account was created using Google sign-in. You can now sign in with Google.",
+  }),
   file_uploaded: ({ filename } = {}) => ({
     subject: "File uploaded",
     message: `Your file "${filename ?? "file"}" was uploaded.`,
@@ -58,18 +62,26 @@ const templates = {
 };
 
 async function sendNotification(user, { event, details }) {
-    const template = templates[event](details);
-    if (!template) {
-      throw new Error(`Unkown notification event: ${event}`);
+    const template = templates[event];
+    if (typeof template !== "function") {
+      throw new Error(`Unknown notification event: ${event}`);
     }
     
-    const { subject, message } = template;
+    const { subject, message } = template(details);
+
+    const escapeHtml = (text) =>
+      String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
 
     await transporter.sendMail({
         to: user.email,
         subject,
         text: `${message}\n\nIf you didn't make this change, contact support.`,
-        html: `<p>${message}</p><p>If you didn't make this change, contact support</p>`
+        html: `<p>${escapeHtml(message)}</p><p>If you didn't make this change, contact support</p>`
     });
 }
 

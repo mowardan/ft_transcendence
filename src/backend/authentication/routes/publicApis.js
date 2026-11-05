@@ -1,7 +1,7 @@
 const { Router } = require('express');
 
 const { apiKeyValidate } = require('../middlewares/apiKeyChecker');
-const { validateResult, validateIdParameter } = require('../utils/validations');
+const { validateResult, validateFilenamePatch, validateIdParameter } = require('../utils/validations');
 const {
     fileList,
     fileUpload,
@@ -21,7 +21,7 @@ router.get('/files/:id', validateIdParameter, validateResult, apiKeyValidate, ge
 
 router.post('/files', validateResult, apiKeyValidate, fileUploadMiddleware, fileUpload);
 
-router.patch('/files/:id', validateIdParameter, validateResult, apiKeyValidate, updateFilename);
+router.patch('/files/:id', validateFilenamePatch, validateResult, apiKeyValidate, updateFilename);
 
 router.delete('/files/:id', validateIdParameter, validateResult, apiKeyValidate, deleteFile);
 

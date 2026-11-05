@@ -52,8 +52,30 @@ exports.validateUserInfo = [
 ]
 
 exports.validateIdParameter = [
-  param('id').isInt({ min: 1 }).withMessage('ID must be positive integer.')
+  param("id")
+    .isInt({ min: 1 })
+    .withMessage("ID must be a positive integer."),
 ]
+
+exports.validateFilenamePatch = [
+  param("id")
+    .isInt({ min: 1 })
+    .withMessage("ID must be a positive integer."),
+
+  body("filename")
+    .isString()
+    .withMessage("Filename must be text.")
+    .bail()
+    .trim()
+    .notEmpty()
+    .withMessage("Filename is required.")
+    .bail()
+    .isLength({ max: 255 })
+    .withMessage("Filename must be 255 characters or fewer.")
+    .bail()
+    .custom((filename) => !/[\/\\\u0000-\u001F\u007F]/.test(filename))
+    .withMessage("Filename cannot contain path separators or control characters."),
+];
 
 exports.validate2FACode = [
   body('code').isString().bail().matches(/^\d{6}$/).withMessage('code must be six digits.')

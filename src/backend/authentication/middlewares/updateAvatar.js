@@ -22,7 +22,11 @@ const updateAvatar = async (req, res, next) => {
             }
         );
         if (user.email_notification === true) {
-            await sendNotification(user, { event: "avatar_updated" });
+            try {
+                await sendNotification(user, { event: "avatar_updated" });
+            } catch (err) {
+                console.error(err);
+            }
         }
         return res.status(200).json({
             msg: 'Avatar updated successfully!'

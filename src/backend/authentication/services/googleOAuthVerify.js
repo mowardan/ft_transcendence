@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 
 const { User, oauth_account } = require('../models');
+const sendNotification = require('./notificationService');
 
 const oauthUser = oauth_account;
 
@@ -85,7 +86,7 @@ async function verifyGoogleOAuth (
                     fields: ["user_id", "provider", "provider_user_id", "granted_scopes"],
                     transaction
                 });
-    
+
                 return {
                     newUser,
                     oauthAccount: newOauthAccount
@@ -93,6 +94,13 @@ async function verifyGoogleOAuth (
             });
             user = result.newUser;
             AuthenticatedUser = result.newOauthAccount;
+            try {
+                await sendNotification(user, {
+                event: "google_account_created",
+                });
+            } catch (err) {
+                console.error(err);
+            }
         }
 
         const token = jwt.sign(

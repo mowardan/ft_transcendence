@@ -272,13 +272,20 @@ exports.updatePassword = async (req, res, next) => {
         const newPasswordHashed = await bcrypt.hash(newPassword, 12);
         await user.update({ password: newPasswordHashed });
         if (user.email_notification === true) {
-            await sendNotification(findUser, {
-                event: "password_changed"
-            });
+            try {
+                await sendNotification(findUser, {
+                    event: "password_changed"
+                });
+            } catch (err) {
+                console.error(err);
+                return res.status(200).json({
+                    msg: 'Password was updated successfully.'
+                });
+            }
         }
         return res.status(200).json({
             msg: 'Password was updated successfully.'
-        })
+        });
     } catch (err) {
         return next(err);
     }
@@ -302,15 +309,19 @@ exports.updateUserInfo = async (req, res, next) => {
       }
       await findUser.update({ username: fullName });
       if (findUser.email_notification === true) {
-        await sendNotification(findUser, {
-            event: "profile_name_updated",
-            details: { new_username: fullName }
-        });
+        try {
+            await sendNotification(findUser, {
+                event: "profile_name_updated",
+                details: { new_username: fullName }
+            });
+        } catch (err) {
+            console.error(err);
+        }
 
       }
       return res.status(200).json({
         msg: 'Data updated successfully.'
-      })
+      });
       
     } catch (err) {
       return next(err);

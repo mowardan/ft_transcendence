@@ -68,13 +68,20 @@ exports.confirmTotpEnrollement = async (req, res, next) => {
             totp_enabled: true
         });
         if (user.email_notification === true) {
-            await sendNotification(user, {
-                event: "totp_enabled",
-            });
+            try {
+                await sendNotification(user, {
+                    event: "totp_enabled",
+                });
+            } catch (err) {
+                console.error(err);
+                return res.status(200).json({
+                    msg: 'Two-factor authentication enabled successfully.'
+                });        
+            }
         }
         return res.status(200).json({
             msg: 'Two-factor authentication enabled successfully.'
-        })
+        });
         
     } catch (err) {
         return next(err);
@@ -111,9 +118,16 @@ exports.disableTotp = async (req, res, next) => {
             totp_secret_encrypted: null
         });
         if (user.email_notification === true) {
-            await sendNotification(user, {
-                event: "totp_disabled"
-            });
+            try {
+                await sendNotification(user, {
+                    event: "totp_disabled"
+                });
+            } catch (err) {
+                console.error(err);
+                return res.status(200).json({
+                    msg: 'Two-factor authentication disabled.'
+                });
+            }
         }
         return res.status(200).json({
             msg: 'Two-factor authentication disabled.'
@@ -187,11 +201,10 @@ exports.verifyTotpLogin = async (req, res, next) => {
         res.clearCookie('mfa_challenge', {
             httpOnly: true,
             secure: false,
+            sameSite: 'strict',
             path: '/api/auth'
         });
-        // 5. Issue the normal application JWT.
-        // Use "id" because your existing Passport strategy
-        // reads jwt_payload.id.
+
         const token = jwt.sign(
             { id: user.id },
             process.env.JWT_SECRET_KEY,

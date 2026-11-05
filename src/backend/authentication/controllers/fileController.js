@@ -4,7 +4,7 @@ const isUtf8TextFile = require('../utils/fileUploadUtils');
 const fs = require('node:fs');
 const path = require('node:path');
 const multer = require('multer');
-const { File, User } = require('../models');
+const { File, User, sequelize } = require('../models');
 const { Op } = require('sequelize');
 const sendNotification = require('../services/notificationService');
 
@@ -216,10 +216,14 @@ exports.fileUpload = async (req, res, next) => {
             });
         }
         if (findUser.email_notification === true) {
-            await sendNotification(findUser, {
-                event: "file_uploaded",
-                details: { filename }
-            });
+            try {
+                await sendNotification(findUser, {
+                    event: "file_uploaded",
+                    details: { filename }
+                });
+            } catch (err) {
+                console.error(err);
+            }
         }
 
         return res.status(201).json({
@@ -265,27 +269,40 @@ exports.deleteFile = async (req, res, next) => {
                 msg: 'File not found'
             });
         }
+        const storagePath = file.storage_path;
         const filename = file.filename;
-        try {
-            await fs.promises.unlink(file.storage_path);
-        } catch (error) {
-            if (error.code !== 'ENOENT') throw error;
-        }
-        await file.destroy();
         const findUser = await User.findOne({ where: { id: ownerId } });
         if (!findUser) {
             return res.status(404).json({
                 msg: 'User not found.'
             });
         }
+        await file.destroy();
+        try {
+            await fs.promises.unlink(storagePath);
+        } catch (error) {
+            if (error.code !== 'ENOENT') {
+                console.error("Could not remove uploaded file", error);
+            }
+        }
         if (findUser.email_notification === true) {
-            await sendNotification(findUser, {
-                event: "file_deleted",
-                details: { filename }
-            });
+            try {
+                await sendNotification(findUser, {
+                    event: "file_deleted",
+                    details: { filename }
+                });
+            } catch (err) {
+                console.error(err);
+            }
         }
         return res.sendStatus(204);
     } catch (err) {
+        console.error(err);
+        if (err.name === 'SequelizeUniqueConstraintError') {
+            return res.status(409).json({
+                msg: 'a file with this name already exists'
+            });
+        }
         return next(err);
     }
 }
@@ -336,17 +353,31 @@ exports.updateFilename = async (req, res, next) => {
             });
         }
         if (findUser.email_notification === true) {
-            await sendNotification(findUser, {
-                event: "file_renamed",
-                details: { oldFilename, trimmedFilename }
+            try {
+                await sendNotification(findUser, {
+                    event: "file_renamed",
+                    details: { oldName: oldFilename, newName: trimmedFilename }
+                });
+            } catch (err) {
+                console.error(err);
+
+            }
+            return res.status(200).json({
+                msg: 'file changed successfully'
             });
         }
         return res.status(200).json({
             msg: 'file changed successfully'
-        })
+        });
 
     } catch (err) {
         console.log(err);
+        if (err.name === 'SequelizeUniqueConstraintError') {
+            return res.status(409).json({
+                code: 'FILENAME_ALREADY_EXISTS',
+                msg: 'a file with this name already exists.'
+            })
+        }
         return next(err);
     }
 }

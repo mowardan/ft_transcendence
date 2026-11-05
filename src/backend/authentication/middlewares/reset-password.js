@@ -43,12 +43,15 @@ const resetPassword = async (req, res) => {
                     event: "password_reset"
                 })
             } catch (err) {
-                throw err;
+                console.error(err);
+                return res.status(200).json({
+                    msg: 'Password updated successfully!'
+                });
             }
         }
         return res.status(200).json({
             msg: 'Password updated successfully!'
-        })
+        });
     } catch (err) {
         console.log(err);
         return res.status(500).json({

@@ -7,6 +7,7 @@ const bodyParser = require('body-parser');
 const authRoutes = require('./routes/auth');
 const publicApis = require('./routes/publicApis');
 const apiRoutes = require('./routes/apis');
+const healthRoutes = require('./routes/health');
 const passport = require('passport');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
@@ -29,6 +30,7 @@ app.use(bodyParser.json());
 app.set('json spaces', 2);
 app.use(passport.initialize());
 
+app.use('/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/v1', publicApis);
 app.use('/api', apiRoutes);

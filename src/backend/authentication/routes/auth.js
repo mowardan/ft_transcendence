@@ -127,7 +127,7 @@ router.post('/api-key/generate', authenticateJWT, generateApiKey);
 
 router.post('/logout', LogoutHandler);
 
-router.delete('/api-key/revoke/:id', authenticateJWT, validateIdParameter, validateResult, revokeApiKey)
+router.delete('/api-key/revoke/:id', authenticateJWT, validateIdParameter, validateResult, revokeApiKey);
 
 router.delete('/files/:id', authenticateJWT, validateIdParameter, validateResult, deleteFile);
 

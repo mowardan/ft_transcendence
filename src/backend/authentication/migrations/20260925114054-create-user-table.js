@@ -63,6 +63,8 @@ module.exports = {
 
     async down({ context: queryInterface }) {
         await queryInterface.removeColumn('Users', 'totp_enabled'); 
+        await queryInterface.removeColumn('Users', 'totp_secret_encrypted'); 
+        await queryInterface.removeColumn('Users', 'email_notification'); 
         await queryInterface.dropTable("Users");
     }
 };

@@ -25,6 +25,7 @@ const allowedMimeTypes = new Set([
     'video/mp4',
     'video/webm',
     'text/plain',
+    'text/markdown'
 ]);
 
 fs.mkdirSync(uploadDirectory, { recursive: true });
@@ -60,7 +61,6 @@ exports.fileUploadMiddleware = (req, res, next) => {
         }
         return res.status(400).json({ message: 'Could not read the uploaded file.' });
     });
-    console.log(upload.storage.getFilename);
 };
 
 

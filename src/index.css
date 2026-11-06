@@ -1615,7 +1615,8 @@ a.verify-icon-pending:hover {
 }
 
 /* ── Dashboard Layout & Stats ────────────────── */
-.dashboard-page {
+.dashboard-page,
+.status-page {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
@@ -1683,6 +1684,11 @@ a.verify-icon-pending:hover {
   color: #10b981;
 }
 
+.bg-red-light {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+
 .stat-content {
   display: flex;
   flex-direction: column;
@@ -1736,6 +1742,99 @@ a.verify-icon-pending:hover {
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--text);
+}
+
+.status-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+}
+
+.status-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.status-panel-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.status-row span:first-child {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 92px;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+}
+
+.status-badge.success {
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+}
+
+.status-badge.danger {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+
+.status-badge.warning {
+  background: rgba(245, 158, 11, 0.12);
+  color: #d97706;
+}
+
+.status-badge.neutral {
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-muted);
+}
+
+.status-detail-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.9rem 0.1rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.status-detail-label {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.status-detail-value {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text);
+  line-height: 1.5;
 }
 
 .dashboard-left-col .file-upload-wrapper {

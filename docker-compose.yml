@@ -30,6 +30,7 @@ services:
     image: backend
     env_file: ./src/backend/authentication/.env
     environment:
+      NODE_ENV: development
       BACKEND_PORT: ${BACKEND_PORT:-8081}
     volumes:
       - uploaded_files:/app/authentication/uploads

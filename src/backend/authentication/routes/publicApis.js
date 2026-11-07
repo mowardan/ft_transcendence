@@ -1,5 +1,5 @@
 const { Router } = require('express');
-
+const {limiterPublicApi} = require ('../middlewares/rateLimiting');
 const { apiKeyValidate } = require('../middlewares/apiKeyChecker');
 const { validateResult } = require('../utils/validations');
 const {
@@ -14,6 +14,7 @@ const {
 const router = Router();
 
 
+router.use(limiterPublicApi);
 
 router.get('/files', validateResult, apiKeyValidate, fileList);
 

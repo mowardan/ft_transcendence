@@ -9,7 +9,7 @@ const { emailVerification } = require('../controllers/emailVerificationControlle
     
 const router = Router();
 
-router.post('/forget-password', validateEmail, validateResult, sendPasswordResetEmail);
+router.post('/forget-password', limiterForgotPassword,validateEmail, validateResult, sendPasswordResetEmail);
 
 router.get('/reset-password', LinkVerification, (req, res) => {
     res.sendStatus(200);

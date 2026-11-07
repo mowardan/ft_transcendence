@@ -1,6 +1,9 @@
 const { Router } = require("express");
 const path = require('path');
-const limiter  = require("../middlewares/rateLimiting");
+const {
+  limiterRegister,
+  limiterLogin
+}  = require("../middlewares/rateLimiting");
 
 const { generateApiKey, revokeApiKey } = require('../controllers/apiKeyController');
 
@@ -46,10 +49,10 @@ const router = Router();
 
 
 
-router.post('/register', validateRegister, validateResult, register);
+router.post('/register', limiterRegister,validateRegister, validateResult, register);
 
 router.post('/login',
-    limiter,
+    limiterLogin,
     validateLogin,
 	  validateResult,
     login,

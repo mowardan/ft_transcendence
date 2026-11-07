@@ -26,4 +26,5 @@ secrets/
 *.sln
 *.sw?
 
-/home/hounejja/ft_transcendence/src/backend/authentication/.env
+/src/backend/authentication/.env
+/src/backend/authentication/node_modules

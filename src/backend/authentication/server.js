@@ -3,7 +3,7 @@ require('dotenv').config();
 const app = require('./app');
 const { ConnectToDB, runMigrations } = require('./utils/umzug');
 
-const port = process.env.PORT || 8081;
+const port = process.env.BACKEND_PORT || 8081;
 
 
 async function startServer() {

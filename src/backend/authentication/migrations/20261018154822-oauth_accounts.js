@@ -5,7 +5,7 @@ const { DataTypes } = require('sequelize');
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up ({ context: queryInterface }) {
-    queryInterface.createTable('Oauth_accounts', {
+    await queryInterface.createTable('Oauth_accounts', {
       id: {
         primaryKey: true,
         type: DataTypes.INTEGER,
@@ -40,7 +40,7 @@ module.exports = {
         type: DataTypes.DATE,
       },
     });
-    queryInterface.addIndex(
+    await queryInterface.addIndex(
       "Oauth_accounts",
       ["provider", "provider_user_id"],
       {

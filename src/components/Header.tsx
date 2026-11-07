@@ -3,8 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { User as UserIcon, LogIn } from "lucide-react";
 import LanguageSwitcher from "./LanguageSwitcher";
-import ThemeSwitcher from "./ThemeSwitcher";
-import { useTheme } from "../lib/useTheme";
 import { sanitizeAvatarUrl } from "../utils/avatar";
 
 export interface HeaderUser {
@@ -20,8 +18,6 @@ function Header({ user: propUser }: HeaderProps = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  // Keep theme applied at the top level
-  useTheme();
 
   const [localUser, setLocalUser] = useState<HeaderUser | null>(() => {
     const token = localStorage.getItem("auth_token");
@@ -136,8 +132,6 @@ function Header({ user: propUser }: HeaderProps = {}) {
 
       <div className="app-header-actions">
         <LanguageSwitcher />
-
-        <ThemeSwitcher />
 
         {user ? (
           <Link

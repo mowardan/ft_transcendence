@@ -39,7 +39,7 @@ passport.use('password-reset', new CustomStrategy(async (req, done) => {
                     message: 'Reset link is invalid, expired, or already used'
                 });
             }
-            done(err);
+            return done(err, null);
         }
         if (verified.id !== user.id ||
             verified.purpose !== 'reset-password'
@@ -48,9 +48,9 @@ passport.use('password-reset', new CustomStrategy(async (req, done) => {
                 msg: 'Reset token invalid or expired'
             })
         }
-        done(null, user)
+        return done(null, user)
 
     } catch (err) {
-        done(err, null);
+        return done(err, null);
     }
 }));

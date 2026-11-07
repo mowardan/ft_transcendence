@@ -1,6 +1,7 @@
 jest.mock('../models', () => ({
     User: {
-        findByPk: jest.fn()
+        findByPk: jest.fn(),
+        update: jest.fn()
     }
 }));
 
@@ -27,7 +28,8 @@ const {
 const response = () => ({
     status: jest.fn().mockReturnThis(),
     json: jest.fn().mockReturnThis(),
-    cookie: jest.fn().mockReturnThis()
+    cookie: jest.fn().mockReturnThis(),
+    clearCookie: jest.fn().mockReturnThis()
 });
 
 describe('TOTP authentication', () => {
@@ -43,9 +45,11 @@ describe('TOTP authentication', () => {
             email: 'user@example.com',
             totp_enabled: true,
             totp_secret_encrypted: 'encrypted-secret',
+            mfa_challenge_jti: 'test-jti',
             update: jest.fn().mockResolvedValue(undefined)
         };
         User.findByPk.mockResolvedValue(user);
+        User.update.mockResolvedValue([1]);
         verifyTotp.mockResolvedValue(true);
         decryptTotpSecret.mockReturnValue('test-totp-secret');
         encryptTotpSecret.mockReturnValue('encrypted-secret');
@@ -53,7 +57,7 @@ describe('TOTP authentication', () => {
 
     test('uses the application JWT secret after a successful 2FA login', async () => {
         const challenge = jwt.sign(
-            { sub: user.id, purpose: 'mfa-challenge' },
+            { sub: user.id, purpose: 'mfa-challenge', jti: user.mfa_challenge_jti },
             process.env.MFA_CHALLENGE_SECRET,
             { expiresIn: '5m' }
         );
@@ -64,6 +68,16 @@ describe('TOTP authentication', () => {
         });
 
         expect(res.status).toHaveBeenCalledWith(200);
+        expect(User.update).toHaveBeenCalledWith(
+            { mfa_challenge_jti: null },
+            {
+                where: {
+                    id: user.id,
+                    mfa_challenge_jti: user.mfa_challenge_jti,
+                    totp_enabled: true
+                }
+            }
+        );
         const token = res.cookie.mock.calls[0][1];
         expect(jwt.verify(token, process.env.JWT_SECRET_KEY).id).toBe(user.id);
     });

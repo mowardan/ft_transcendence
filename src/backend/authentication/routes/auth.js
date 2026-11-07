@@ -1,11 +1,10 @@
 const { Router } = require("express");
 const path = require('path');
-const {
-  limiterLogin,
-  limiterRegister
-} = require("../middlewares/rateLimiting");
+const limiter  = require("../middlewares/rateLimiting");
 
 const { generateApiKey, revokeApiKey } = require('../controllers/apiKeyController');
+
+const { updateNotifStatus } = require('../controllers/notificationController');
 
 const {
   login,
@@ -14,37 +13,45 @@ const {
   resendVerification,
   LogoutHandler,
   updatePassword,
-  updateUserInfo
+  updateUserInfo,
 } = require("../controllers/authController");
 
 const updateAvatar = require('../middlewares/updateAvatar');
 
-const { body } = require('express-validator');
-
 const authenticateJWT = require("../authenticateJWT");
 
 const { confirmTotpEnrollement, disableTotp, verifyTotpLogin, totpController } = require('../controllers/totpController');
-const { fileUpload, fileUploadMiddleware, deleteFile, fileList } = require('../controllers/fileController');
+const {
+  fileUpload,
+  fileUploadMiddleware,
+  deleteFile,
+  fileList, 
+  getFilebyId,
+  updateFilename
+} = require('../controllers/fileController');
 const {
   validateRegister,
   validateLogin,
   validateResult,
   validateChangePassword,
-  validateUserInfo
+  validateUserInfo,
+  validateEmail,
+  validateAvatarUrl,
+  validateFilenamePatch,
+  validateIdParameter,
+  validate2FACode
 } = require('../utils/validations');
 const passport = require('passport');
-const {downloadFile} = require("../controllers/fileController");
 const router = Router();
 
 
 
-
-router.post('/register', limiterRegister, validateResult, validateRegister, register);
+router.post('/register', validateRegister, validateResult, register);
 
 router.post('/login',
-    limiterLogin,
-	  validateResult,
+    limiter,
     validateLogin,
+	  validateResult,
     login,
   );
 
@@ -53,43 +60,61 @@ router.get('/google', passport.authenticate("google", {
 }));
 
 router.get('/google/redirect', (req, res, next) => {
-  passport.authenticate("google", { session: false}, (err, payload) => {
-    if (err) return res.sendFile(
-      path.resolve(
-        __dirname,
-        '../public/google-account-link-required.html'
-      )
-    );
-    if (!payload) return res.status(500).json({
-      msg: err.name
-    });
+  passport.authenticate("google", { session: false }, (err, payload, info) => {
+    if (info?.code === 'GOOGLE_ACCOUNT_LINK_REQUIRED') {
+      return res.sendFile(
+        path.resolve(
+          __dirname,
+          '../public/google-account-link-required.html'
+        ));
+      }
+      if (err) {
+        console.error('Google OAuth failed:', err);
+        return res.redirect(`${process.env.APP_BASE_URL}/login?error=oauth_failed`);
+      }
+        if (info?.code === 'TOTP_ENABLED') {
+          res.cookie('mfa_challenge', info.challenge, {
+            httpOnly: true,
+            secure: false,
+            maxAge: 5 * 60 * 1000,
+            path: '/api/auth'
+          });
+          return res.redirect(`${process.env.APP_BASE_URL}/2fa-verify?source=google`);
+      }
+    if (!payload) {
+      return res.redirect(`${process.env.APP_BASE_URL}/login?error=invalid_token`);
+    }
     const token = payload.token;
-    res.cookie('token', token, { httpOnly: true, secure: false });
+    res.cookie('token', token, { httpOnly: true, secure: false, path: '/api/auth', sameSite: 'strict' });
     next();
   })(req, res, next);
 }, (req, res) => {
-  return res.redirect("http://localhost:5400/dashboard");
+  return res.redirect(`${process.env.APP_BASE_URL}/dashboard`);
 });
 
-router.get('/files/:id/download',authenticateJWT, downloadFile);
+router.patch('/users/me', authenticateJWT, validateUserInfo, validateResult, updateUserInfo);
 
-router.patch('/users/me', validateUserInfo, validateResult, authenticateJWT, updateUserInfo);
+router.patch('/avatar', authenticateJWT, validateAvatarUrl, validateResult, updateAvatar);
 
-router.patch('/avatar', validateResult, authenticateJWT, updateAvatar);
+router.patch('/email-notif', authenticateJWT, updateNotifStatus);
 
-router.get('/files:id', validateResult, authenticateJWT, fileList);
+router.get('/files', authenticateJWT, fileList);
+
+router.get('/files/:id', authenticateJWT, validateIdParameter, validateResult, getFilebyId);
 
 router.post('/files', authenticateJWT, fileUploadMiddleware, fileUpload);
 
+router.patch('/files/:id', authenticateJWT, validateFilenamePatch, validateResult, updateFilename);
+
 router.get('/me', authenticateJWT, profile);
 
-router.post('/resend-verification', validateResult, resendVerification);
+router.post('/resend-verification', validateEmail, validateResult, resendVerification);
 
-router.post('/2fa/enroll', validateResult, authenticateJWT, totpController);
+router.post('/2fa/enroll', authenticateJWT, totpController);
 
-router.post('/2fa/enable', validateResult, authenticateJWT, confirmTotpEnrollement);
+router.post('/2fa/enable', authenticateJWT, confirmTotpEnrollement);
 
-router.post('/2fa/verify-login', limiterLogin, validateResult, verifyTotpLogin);
+router.post('/2fa/verify-login', limiter, validate2FACode, validateResult, verifyTotpLogin);
 
 router.patch('/update-password',
   validateChangePassword,
@@ -97,14 +122,14 @@ router.patch('/update-password',
   authenticateJWT,
   updatePassword)
 
-router.post('/2fa/disable', validateResult, authenticateJWT, disableTotp);
+router.post('/2fa/disable', authenticateJWT, disableTotp);
 
-router.post('/api-key/generate', validateResult, authenticateJWT, generateApiKey);
+router.post('/api-key/generate', authenticateJWT, generateApiKey);
 
-router.post('/logout', validateResult, LogoutHandler);
+router.post('/logout', LogoutHandler);
 
-router.delete('/api-key/revoke/:id', validateResult, authenticateJWT, revokeApiKey)
+router.delete('/api-key/revoke/:id', authenticateJWT, validateIdParameter, validateResult, revokeApiKey);
 
-router.delete('/files/:id', validateResult, authenticateJWT, deleteFile);
+router.delete('/files/:id', authenticateJWT, validateIdParameter, validateResult, deleteFile);
 
 module.exports = router;

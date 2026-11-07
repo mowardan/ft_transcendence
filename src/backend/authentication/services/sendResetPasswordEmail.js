@@ -79,7 +79,7 @@ const sendPasswordResetEmail = async (req, res) => {
                 `
             };
             
-            const result = await transporter.sendMail(mailOptions);
+            await transporter.sendMail(mailOptions);
             return res.status(200).json({
                 msg: 'If an eligible account exists, instructions will be sent.',
             });

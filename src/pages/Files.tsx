@@ -20,11 +20,11 @@ import { formatFileSize } from "../utils/fileSize";
 import type { FileCategory, SortField } from "../types/files";
 import type { ApiFile } from "../types/files";
 import {
-  listFiles,
-  getFile,
-  uploadFile,
-  updateFilename,
-  deleteFile,
+  listPublicFiles,
+  getPublicFile,
+  uploadPublicFile,
+  updatePublicFilename,
+  deletePublicFile,
 } from "../services/fileService";
 
 const CATEGORIES: { key: FileCategory; labelKey: string }[] = [
@@ -111,26 +111,26 @@ function Files() {
 
   // reload file list
   const fetchFiles = useCallback(async () => {
+
     setIsLoading(true);
     setError(null);
 
     try {
-      const res = await listFiles({
+      const res = await listPublicFiles({
         page,
         limit: 12,
         search: searchQuery.trim() || undefined,
         sort: backendSortField,
         order: sortDirection,
       });
-
-      setFiles(res.files || res.userFiles || []);
+      setFiles(res.files || []);
       if (res.pagination) {
         setTotalPages(res.pagination.totalPages || 1);
         setTotalItems(res.pagination.totalItems || 0);
       }
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to load files."
+        err instanceof Error ? err.message : "Failed to load files from public API."
       );
     } finally {
       setIsLoading(false);
@@ -140,7 +140,7 @@ function Files() {
   useEffect(() => {
     let ignore = false;
 
-    listFiles({
+    listPublicFiles({
       page,
       limit: 12,
       search: searchQuery.trim() || undefined,
@@ -149,7 +149,7 @@ function Files() {
     })
       .then((res) => {
         if (!ignore) {
-          setFiles(res.files || res.userFiles || []);
+          setFiles(res.files || []);
           if (res.pagination) {
             setTotalPages(res.pagination.totalPages || 1);
             setTotalItems(res.pagination.totalItems || 0);
@@ -160,7 +160,7 @@ function Files() {
       .catch((err) => {
         if (!ignore) {
           setError(
-            err instanceof Error ? err.message : "Failed to load files."
+            err instanceof Error ? err.message : "Failed to load files from public API."
           );
         }
       });
@@ -173,7 +173,7 @@ function Files() {
   // Upload file via POST /api/auth/files
   async function handleUpload(file: File) {
     try {
-      await uploadFile(file);
+      await uploadPublicFile(file);
       fetchFiles();
       return { success: true };
     } catch (err) {
@@ -197,7 +197,7 @@ function Files() {
     setShowInfoModal(true);
 
     try {
-      const fresh = await getFile(file.id);
+      const fresh = await getPublicFile(file.id);
       setSelectedFileMeta(fresh);
     } catch (err) {
       console.warn("Could not fetch fresh metadata:", err);
@@ -226,7 +226,7 @@ function Files() {
     setRenameError("");
 
     try {
-      await updateFilename(targetFile.id, trimmed);
+      await updatePublicFilename(targetFile.id, trimmed);
       setShowRenameModal(false);
       setTargetFile(null);
       fetchFiles();
@@ -250,7 +250,7 @@ function Files() {
 
     setIsDeleting(true);
     try {
-      await deleteFile(targetFile.id);
+      await deletePublicFile(targetFile.id);
       setShowDeleteModal(false);
       setTargetFile(null);
       fetchFiles();
@@ -518,7 +518,7 @@ function Files() {
         </>
       )}
 
-      {/* Upload Modal (POST /api/v1/files) */}
+      {/* Upload Modal (POST /api/auth/files) */}
       {showUploadModal && (
         <Modal
           title={t("files.uploadTitle", "Upload File")}
@@ -586,10 +586,10 @@ function Files() {
         </Modal>
       )}
 
-      {/* Rename Modal (PUT /api/v1/files/:id) */}
+      {/* Rename Modal (PUT /api/auth/files/:id) */}
       {showRenameModal && targetFile && (
         <Modal
-          title="Rename File (PUT /api/v1/files/:id)"
+          title="Rename File"
           onClose={() => {
             setShowRenameModal(false);
             setTargetFile(null);
@@ -628,7 +628,7 @@ function Files() {
         </Modal>
       )}
 
-      {/* Delete Confirmation Modal (DELETE /api/v1/files/:id) */}
+      {/* Delete Confirmation Modal (DELETE /api/auth/files/:id) */}
       {showDeleteModal && targetFile && (
         <Modal
           title={t("files.deleteTitle", "Delete File")}

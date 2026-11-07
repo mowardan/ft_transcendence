@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   LayoutDashboard,
+  Activity,
   FolderOpen,
   Users,
   User,
@@ -17,6 +18,7 @@ function Sidebar() {
 
   const navItems = [
     { to: "/dashboard", label: t("navigation.dashboard"), icon: <LayoutDashboard size={20} /> },
+    { to: "/status", label: t("navigation.status"), icon: <Activity size={20} /> },
     { to: "/files", label: t("navigation.files"), icon: <FolderOpen size={20} /> },
     { to: "/shared", label: t("navigation.shared"), icon: <Users size={20} /> },
     { to: "/profile", label: t("navigation.profile"), icon: <User size={20} /> },

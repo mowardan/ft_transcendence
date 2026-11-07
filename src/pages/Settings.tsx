@@ -7,7 +7,7 @@ import Input from "../components/Input";
 import Button from "../components/Button";
 import TwoFactorModal from "../components/TwoFactorModal";
 import TwoFactorDisableModal from "../components/TwoFactorDisableModal";
-import { changePassword } from "../services/userService";
+import { changePassword, updateEmailNotification } from "../services/userService";
 import {
   getStoredApiKey,
   getStoredApiId,
@@ -29,6 +29,10 @@ function Settings() {
     const saved = localStorage.getItem("settings_2fa");
     return saved !== null ? saved === "true" : false;
   });
+
+  const [isUpdatingNotifications, setIsUpdatingNotifications] = useState(false);
+  const [notificationsSuccessMsg, setNotificationsSuccessMsg] = useState("");
+  const [notificationsErrorMsg, setNotificationsErrorMsg] = useState("");
 
   const [is2FAModalOpen, setIs2FAModalOpen] = useState(false);
   const [isDisable2FAModalOpen, setIsDisable2FAModalOpen] = useState(false);
@@ -86,6 +90,12 @@ function Settings() {
             setTwoFactor(false);
             localStorage.setItem("settings_2fa", "false");
           }
+
+          if (data?.user?.email_notification !== undefined) {
+            const isEmailNotif = Boolean(data.user.email_notification);
+            setNotifications(isEmailNotif);
+            localStorage.setItem("settings_notifications", String(isEmailNotif));
+          }
         }
       } catch (err) {
         console.error("Auth check error in Settings:", err);
@@ -104,10 +114,37 @@ function Settings() {
     }
   }
 
-  function handleToggleNotifications(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleToggleNotifications(e: React.ChangeEvent<HTMLInputElement>) {
     const checked = e.target.checked;
     setNotifications(checked);
-    localStorage.setItem("settings_notifications", String(checked));
+    setIsUpdatingNotifications(true);
+    setNotificationsSuccessMsg("");
+    setNotificationsErrorMsg("");
+
+    try {
+      const token = localStorage.getItem("auth_token") || "";
+      const res = await updateEmailNotification(token, checked);
+      localStorage.setItem("settings_notifications", String(checked));
+      setNotificationsSuccessMsg(
+        res?.msg ||
+          res?.message ||
+          (checked
+            ? t("settings.notificationsEnabled") || "Email notifications enabled successfully."
+            : t("settings.notificationsDisabled") || "Email notifications disabled successfully.")
+      );
+      setTimeout(() => setNotificationsSuccessMsg(""), 4000);
+    } catch (err) {
+      setNotifications(!checked);
+      localStorage.setItem("settings_notifications", String(!checked));
+      setNotificationsErrorMsg(
+        err instanceof Error
+          ? err.message
+          : t("settings.notificationsFailed") || "Failed to update notification settings."
+      );
+      setTimeout(() => setNotificationsErrorMsg(""), 5000);
+    } finally {
+      setIsUpdatingNotifications(false);
+    }
   }
 
   async function handleGenerateApiKey() {
@@ -402,11 +439,24 @@ function Settings() {
             <div>
               <p className="setting-label">{t("settings.notifications")}</p>
               <p className="setting-desc">{t("settings.notificationsDesc")}</p>
+              {notificationsSuccessMsg && (
+                <p style={{ fontSize: "0.825rem", marginTop: "6px", color: "#16a34a", display: "flex", alignItems: "center", gap: "4px" }}>
+                  <CheckCircle2 size={14} />
+                  <span>{notificationsSuccessMsg}</span>
+                </p>
+              )}
+              {notificationsErrorMsg && (
+                <p style={{ fontSize: "0.825rem", marginTop: "6px", color: "var(--danger)", display: "flex", alignItems: "center", gap: "4px" }}>
+                  <AlertCircle size={14} />
+                  <span>{notificationsErrorMsg}</span>
+                </p>
+              )}
             </div>
             <label className="toggle-switch">
               <input
                 type="checkbox"
                 checked={notifications}
+                disabled={isUpdatingNotifications}
                 onChange={handleToggleNotifications}
               />
               <span className="toggle-slider" />

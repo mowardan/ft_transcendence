@@ -7,3 +7,5 @@ nginx
 Readme.md
 src/backend
 src/Dockerfile
+src/.dockerignore
+Makefile

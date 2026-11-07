@@ -85,7 +85,7 @@ Success returns `200 OK`:
 }
 ```
 
-The response omits the storage path and owner ID. The endpoint currently returns all files for the key owner without pagination.
+The response omits the storage path and owner ID. The endpoint currently returns all files for the key owner with pagination.
 
 ### Get one file
 

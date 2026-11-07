@@ -14,12 +14,13 @@ function TwoFactorVerify() {
   const [code, setCode] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState("");
+  const isGoogleFlow = new URLSearchParams(location.search).get("source") === "google";
 
   useEffect(() => {
-    if (!challenge) {
+    if (!challenge && !isGoogleFlow) {
       navigate("/login", { replace: true });
     }
-  }, [challenge, navigate]);
+  }, [challenge, navigate, isGoogleFlow]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -30,27 +31,20 @@ function TwoFactorVerify() {
       return;
     }
 
-    if (!challenge) {
-      setError(t("auth.invalidTwoFactorCode") || "Invalid or expired login challenge.");
-      return;
-    }
-
     setIsVerifying(true);
     setError("");
-
     try {
       const res = await fetch("/api/auth/2fa/verify-login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          challenge,
+          challenge: (isGoogleFlow === false) ? challenge : undefined,
           code: uCode,
         }),
       });
 
       const data = await res.json().catch(() => null);
-
       if (res.ok) {
         localStorage.setItem("is_authenticated", "true");
         localStorage.setItem("settings_2fa", "true");

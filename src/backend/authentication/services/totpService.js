@@ -1,7 +1,7 @@
 const QRCode = require('qrcode');
 const otplibPromise = import('otplib');
 
-async function verifyTotp(secret, code) {
+async function  verifyTotp(secret, code) {
     const { verify } = await otplibPromise;
 
     const result = await verify({

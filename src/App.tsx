@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 import Layout from "./components/Layout";
 
@@ -13,10 +13,12 @@ import Files from "./pages/Files";
 import SharedFiles from "./pages/SharedFiles";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
+import Status from "./pages/Status";
 
 function App() {
   return (
     <Routes>
+      {/* <Route path="/" element={<Navigate to="/dashboard" replace />} /> */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -28,11 +30,14 @@ function App() {
 
       <Route element={<Layout />}>
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/status" element={<Status />} />
         <Route path="/files" element={<Files />} />
         <Route path="/shared" element={<SharedFiles />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
       </Route>
+
+      {/* <Route path="*" element={<Navigate to="/dashboard" replace />} /> */}
     </Routes>
   );
 }

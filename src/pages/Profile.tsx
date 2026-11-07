@@ -59,7 +59,7 @@ function Profile() {
     return "";
   });
 
-  const [allFiles] = useState<File[]>([]);
+  const [allFiles, setAllFiles] = useState<number>(0);
   const sharedCount = 0;
 
   const [error, setError] = useState("");
@@ -97,6 +97,7 @@ function Profile() {
           (typeof user === "string" ? user : null);
         const userEmail = user.email;
         const userPhoto = user.photo || user.picture;
+        setAllFiles(user.file_count);
 
         if (name) {
           setFullName(name);
@@ -266,7 +267,7 @@ function Profile() {
                   <FolderOpen size={18} className="text-blue" />
                   <span>{t("profile.totalFiles") || "Total Files"}</span>
                 </div>
-                <span className="font-semibold">{allFiles.length}</span>
+                <span className="font-semibold">{allFiles}</span>
               </div>
 
               <div className="profile-stat-row">

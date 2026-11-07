@@ -1,7 +1,10 @@
 
 const jwt = require('jsonwebtoken');
 
+const crypto = require('crypto');
+
 const { User, oauth_account } = require('../models');
+const sendNotification = require('./notificationService');
 
 const oauthUser = oauth_account;
 
@@ -39,16 +42,30 @@ async function verifyGoogleOAuth (
                     "OAuth account references nonexistent local user"
                 );
             }
+            if (user.totp_enabled === true) {
+                const jti = crypto.randomUUID();
+                const challenge = jwt.sign(
+                    { sub: user.id, purpose: 'mfa-challenge', jti },
+                    process.env.MFA_CHALLENGE_SECRET,
+                    {
+                        expiresIn: '5m'
+                    }
+                );
+                await user.update({ mfa_challenge_jti: jti });
+                return done(null, false, {
+                    challenge: challenge,
+                    code: 'TOTP_ENABLED'
+                })
+            }
         }
         else {
             const findUser = await User.findOne({
                 where: { email: profile._json.email }
             });
             if (findUser) {
-                return done(new Error(
-                    "An account with this email already exists. " +
-                    "Authenticate to that account before linking Google."),
-                    false);
+                return done(null, false, {
+                    code: 'GOOGLE_ACCOUNT_LINK_REQUIRED'
+                });
             }
             const result = await User.sequelize.transaction(async (transaction) => {
                 const newUser = await User.create({
@@ -69,7 +86,7 @@ async function verifyGoogleOAuth (
                     fields: ["user_id", "provider", "provider_user_id", "granted_scopes"],
                     transaction
                 });
-    
+
                 return {
                     newUser,
                     oauthAccount: newOauthAccount
@@ -77,6 +94,13 @@ async function verifyGoogleOAuth (
             });
             user = result.newUser;
             AuthenticatedUser = result.newOauthAccount;
+            try {
+                await sendNotification(user, {
+                event: "google_account_created",
+                });
+            } catch (err) {
+                console.error(err);
+            }
         }
 
         const token = jwt.sign(

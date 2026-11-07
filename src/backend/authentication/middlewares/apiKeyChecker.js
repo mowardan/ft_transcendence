@@ -13,7 +13,7 @@ exports.apiKeyValidate = async (req, res, next) => {
         const apiKeyUser = await Api_key.findOne({ where: { key_hash: hashedApiKey } });
         if (!apiKeyUser) {
             return res.status(401).json({
-                msg: 'Invalid input'
+                msg: 'Invalid input.'
             });
         }
         if (apiKeyUser.revoked_at) {

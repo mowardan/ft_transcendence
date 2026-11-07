@@ -105,7 +105,7 @@ export interface ListFilesParams {
 }
 
 // GET /api/auth/files - fetch files with filters
-export async function listFiles(
+export async function listPublicFiles(
   params: ListFilesParams = {}
 ): Promise<ApiFileListResponse> {
   const query = new URLSearchParams();
@@ -148,7 +148,7 @@ export async function listFiles(
 }
 
 // GET /api/auth/files/:id - fetch single file metadata
-export async function getFile(
+export async function getPublicFile(
   id: number | string
 ): Promise<ApiFile> {
   const res = await fetch(`/api/auth/files/${id}`, {
@@ -164,11 +164,11 @@ export async function getFile(
   }
 
   const data = await res.json();
-  return data.file || data.files;
+  return data.files;
 }
 
 // POST /api/auth/files - upload file via multipart
-export async function uploadFile(
+export async function uploadPublicFile(
   file: File
 ): Promise<ApiFile> {
   const formData = new FormData();
@@ -179,7 +179,6 @@ export async function uploadFile(
     credentials: "include",
     body: formData,
   });
-
   if (!res.ok) {
     const errorData = await res.json().catch(() => null);
     throw new Error(
@@ -188,13 +187,13 @@ export async function uploadFile(
       `Upload failed with status ${res.status}`
     );
   }
-
+  
   const data = await res.json();
   return data.file;
 }
 
 // PATCH /api/auth/files/:id - rename file
-export async function updateFilename(
+export async function updatePublicFilename(
   id: number | string,
   filename: string
 ): Promise<{ msg: string }> {
@@ -210,7 +209,7 @@ export async function updateFilename(
   if (!res.ok) {
     const errorData = await res.json().catch(() => null);
     throw new Error(
-      errorData?.msg || errorData?.message || `Failed to rename file #${id}`
+      errorData?.msg || errorData?.message || `Failed to rename this file`
     );
   }
 
@@ -218,7 +217,7 @@ export async function updateFilename(
 }
 
 // DELETE /api/auth/files/:id - remove file
-export async function deleteFile(
+export async function deletePublicFile(
   id: number | string
 ): Promise<void> {
   const res = await fetch(`/api/auth/files/${id}`, {
@@ -233,5 +232,3 @@ export async function deleteFile(
     );
   }
 }
-
-export const getFileById = getFile;

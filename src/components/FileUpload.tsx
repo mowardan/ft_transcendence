@@ -13,7 +13,7 @@ export interface FileUploadProps {
 export const FileUpload: React.FC<FileUploadProps> = ({
   onUpload,
   onFileSelect,
-  maxSizeBytes = 100 * 1024 * 1024,
+  maxSizeBytes = 500 * 1024 * 1024,
   acceptedTypes,
 }) => {
   const { t } = useI18n();

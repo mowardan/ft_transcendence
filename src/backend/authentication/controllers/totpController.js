@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const { generalEnrollement, verifyTotp } = require('../services/totpService');
 const { encryptTotpSecret, decryptTotpSecret } = require('../utils/totpCrypto');
 const { User } = require('../models');
+const sendNotification = require('../services/notificationService');
 
 
 exports.totpController = async (req, res) => {
@@ -63,13 +64,24 @@ exports.confirmTotpEnrollement = async (req, res, next) => {
                 msg: 'Invalid authenticator code. Please try again.'
             })
         }
-
         await user.update({
             totp_enabled: true
         });
+        if (user.email_notification === true) {
+            try {
+                await sendNotification(user, {
+                    event: "totp_enabled",
+                });
+            } catch (err) {
+                console.error(err);
+                return res.status(200).json({
+                    msg: 'Two-factor authentication enabled successfully.'
+                });        
+            }
+        }
         return res.status(200).json({
             msg: 'Two-factor authentication enabled successfully.'
-        })
+        });
         
     } catch (err) {
         return next(err);
@@ -105,6 +117,18 @@ exports.disableTotp = async (req, res, next) => {
             totp_enabled: false,
             totp_secret_encrypted: null
         });
+        if (user.email_notification === true) {
+            try {
+                await sendNotification(user, {
+                    event: "totp_disabled"
+                });
+            } catch (err) {
+                console.error(err);
+                return res.status(200).json({
+                    msg: 'Two-factor authentication disabled.'
+                });
+            }
+        }
         return res.status(200).json({
             msg: 'Two-factor authentication disabled.'
         });
@@ -114,7 +138,8 @@ exports.disableTotp = async (req, res, next) => {
 };
 
 exports.verifyTotpLogin = async (req, res, next) => {
-    const { challenge, code } = req.body;
+    const { code } = req.body;
+    const challenge = req.body?.challenge || req.cookies?.mfa_challenge;
 
     if (
         typeof challenge !== 'string' ||
@@ -134,32 +159,23 @@ exports.verifyTotpLogin = async (req, res, next) => {
 
         if (
             payload.purpose !== 'mfa-challenge' ||
-            !payload.sub
+            !payload.sub || !payload.jti
         ) {
             return res.status(401).json({
                 msg: 'Invalid or expired login challenge.'
             });
         }
 
-        // 2. Find the user associated with the challenge.
         const user = await User.findByPk(payload.sub);
-
-        if (
-            !user ||
-            !user.totp_enabled ||
-            !user.totp_secret_encrypted
-        ) {
+        if (!user || !user.totp_enabled || !user.totp_secret_encrypted) {
             return res.status(401).json({
                 msg: 'Unable to complete authentication.'
             });
         }
-
-        // 3. Decrypt the stored TOTP secret.
         const secret = decryptTotpSecret(
             user.totp_secret_encrypted
         );
 
-        // 4. Verify the code submitted by the user.
         const isValid = await verifyTotp(secret, code);
 
         if (!isValid) {
@@ -167,10 +183,28 @@ exports.verifyTotpLogin = async (req, res, next) => {
                 msg: 'Invalid authenticator code.'
             });
         }
+        const [consumed] = await User.update(
+            { mfa_challenge_jti: null },
+            {
+                where: {
+                    id: user.id,
+                    mfa_challenge_jti: payload.jti,
+                    totp_enabled: true
+                },
+            }
+        );
 
-        // 5. Issue the normal application JWT.
-        // Use "id" because your existing Passport strategy
-        // reads jwt_payload.id.
+        if (consumed !== 1) {
+            return res.status(401).json({ msg: 'Challenge is invalid or already used.' });
+        }
+
+        res.clearCookie('mfa_challenge', {
+            httpOnly: true,
+            secure: false,
+            sameSite: 'strict',
+            path: '/api/auth'
+        });
+
         const token = jwt.sign(
             { id: user.id },
             process.env.JWT_SECRET_KEY,
@@ -180,7 +214,8 @@ exports.verifyTotpLogin = async (req, res, next) => {
         res.cookie('token', token, {
             httpOnly: true,
             secure: false,
-            maxAge: 2 * 60 * 60 * 1000
+            maxAge: 5 * 60 * 60 * 1000,
+            path: '/api/auth'
         });
 
         return res.status(200).json({

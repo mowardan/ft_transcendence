@@ -1,7 +1,7 @@
 const { Router } = require('express');
 const {limiterPublicApi} = require ('../middlewares/rateLimiting');
 const { apiKeyValidate } = require('../middlewares/apiKeyChecker');
-const { validateResult } = require('../utils/validations');
+const { validateResult, validateFilenamePatch, validateIdParameter } = require('../utils/validations');
 const {
     fileList,
     fileUpload,
@@ -18,12 +18,12 @@ router.use(limiterPublicApi);
 
 router.get('/files', validateResult, apiKeyValidate, fileList);
 
-router.get('/files/:id', validateResult, apiKeyValidate, getFilebyId);
+router.get('/files/:id', validateIdParameter, validateResult, apiKeyValidate, getFilebyId);
 
 router.post('/files', validateResult, apiKeyValidate, fileUploadMiddleware, fileUpload);
 
-router.put('/files/:id', validateResult, apiKeyValidate, updateFilename);
+router.patch('/files/:id', validateFilenamePatch, validateResult, apiKeyValidate, updateFilename);
 
-router.delete('/files/:id', validateResult, apiKeyValidate, deleteFile);
+router.delete('/files/:id', validateIdParameter, validateResult, apiKeyValidate, deleteFile);
 
 module.exports = router;

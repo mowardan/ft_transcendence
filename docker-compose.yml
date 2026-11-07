@@ -27,6 +27,8 @@ services:
       - pg
     ports:
       - "8081:8081"
+    env_file:
+      - ./src/backend/authentication/.env
     restart: unless-stopped
   aistor-server:
     image: quay.io/minio/aistor/minio:latest

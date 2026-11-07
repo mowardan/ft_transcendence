@@ -265,3 +265,58 @@ exports.updateFilename = async (req, res, next) => {
         return next(err);
     }
 }
+
+exports.downloadFile = async (req, res, next)=>
+{
+    const fileId =  req.params.id;
+    if(!fileId)
+    {
+        return res.status(400).json(
+            {
+                msg: 'file id is require'
+            }
+        );
+    }
+    try{
+            const userId = req.user?.id || req.apiUserId;
+            if (!userId)
+            {
+                return res.status(401).json({
+                    msg: 'Authentication is require'
+                });
+            }
+        const file = await File.findOne(
+            {
+                where:
+                {
+                    id: fileId, 
+                    owner_id: userId
+                }
+            }
+        );
+        if (!file)
+        {
+            return res.status(404).json(
+                {
+                    msg: 'File not found'
+                }
+            );
+        }
+        return res.download(
+            file.storage_path,
+            file.filename,
+            (error)=>
+            {
+                if (!error)
+                {
+                    return ;
+                }
+                return next(error);
+            }
+        );
+        
+    }
+    catch(error){
+        return next(error);
+    }
+}

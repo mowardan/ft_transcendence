@@ -33,6 +33,7 @@ const {
   validateUserInfo
 } = require('../utils/validations');
 const passport = require('passport');
+const {downloadFile} = require("../controllers/fileController");
 const router = Router();
 
 
@@ -69,6 +70,8 @@ router.get('/google/redirect', (req, res, next) => {
 }, (req, res) => {
   return res.redirect("http://localhost:5400/dashboard");
 });
+
+router.get('/files/:id/download',authenticateJWT, downloadFile);
 
 router.patch('/users/me', validateUserInfo, validateResult, authenticateJWT, updateUserInfo);
 

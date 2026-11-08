@@ -4,8 +4,6 @@ import { useTranslation } from "react-i18next";
 import {
   Search,
   Upload,
-  LayoutGrid,
-  List,
   ArrowUpDown,
   FolderOpen,
   AlertCircle,
@@ -16,12 +14,12 @@ import FileUpload from "../components/FileUpload";
 import Modal from "../components/Modal";
 import Input from "../components/Input";
 import { Button } from "../components/Button";
+import { useFiles } from "../hooks/useFiles";
 import { formatFileSize } from "../utils/fileSize";
 import type { FileCategory, SortField } from "../types/files";
 import type { ApiFile } from "../types/files";
 import {
   listPublicFiles,
-  getPublicFile,
   uploadPublicFile,
   updatePublicFilename,
   deletePublicFile,
@@ -43,18 +41,18 @@ const SORT_OPTIONS: { key: SortField; backendKey: "created_at" | "filename" | "s
 function Files() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { allFiles, addFile } = useFiles();
 
   // File data state
   const [files, setFiles] = useState<ApiFile[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Filter, sort, view mode
+  // Filter, sort
   const [searchQuery, setSearchQuery] = useState("");
   const [category, setCategory] = useState<FileCategory>("all");
   const [sortField, setSortField] = useState<SortField>("date");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   // Pagination state
   const [page, setPage] = useState(1);
@@ -65,10 +63,8 @@ function Files() {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showRenameModal, setShowRenameModal] = useState(false);
-  const [showInfoModal, setShowInfoModal] = useState(false);
 
   const [targetFile, setTargetFile] = useState<ApiFile | null>(null);
-  const [selectedFileMeta, setSelectedFileMeta] = useState<ApiFile | null>(null);
   const [renameInput, setRenameInput] = useState("");
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameError, setRenameError] = useState("");
@@ -173,6 +169,7 @@ function Files() {
   // Upload file via POST /api/auth/files
   async function handleUpload(file: File) {
     try {
+      addFile(file);
       await uploadPublicFile(file);
       fetchFiles();
       return { success: true };
@@ -190,18 +187,34 @@ function Files() {
     }, 1500);
   }
 
-  // Get single file metadata via GET /api/auth/files/:id
-  async function handleViewInfo(file: ApiFile) {
-    setTargetFile(file);
-    setSelectedFileMeta(file);
-    setShowInfoModal(true);
-
-    try {
-      const fresh = await getPublicFile(file.id);
-      setSelectedFileMeta(fresh);
-    } catch (err) {
-      console.warn("Could not fetch fresh metadata:", err);
+  function getFileBlobUrl(file: ApiFile): { url: string; revoke: () => void } {
+    const stored = allFiles.find((f) => f.file.name === file.filename);
+    if (stored) {
+      const url = URL.createObjectURL(stored.file);
+      return { url, revoke: () => URL.revokeObjectURL(url) };
     }
+    const fallback = new Blob(
+      [`File: ${file.filename}\nType: ${file.mime_type}\nSize: ${formatFileSize(file.size_bytes)}`],
+      { type: file.mime_type || "text/plain" }
+    );
+    const url = URL.createObjectURL(fallback);
+    return { url, revoke: () => URL.revokeObjectURL(url) };
+  }
+
+  function handlePreview(file: ApiFile) {
+    const { url } = getFileBlobUrl(file);
+    window.open(url, "_blank");
+  }
+
+  function handleDownload(file: ApiFile) {
+    const { url, revoke } = getFileBlobUrl(file);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(revoke, 1000);
   }
 
   // Rename file via PATCH /api/auth/files/:id
@@ -328,68 +341,48 @@ function Files() {
           />
         </div>
 
-        {/* Categories */}
-        <div className="files-categories">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat.key}
-              type="button"
-              className={`files-category-btn ${category === cat.key ? "active" : ""}`}
-              onClick={() => {
-                setCategory(cat.key);
-                setPage(1);
-              }}
-            >
-              {t(cat.labelKey)}
-            </button>
-          ))}
-        </div>
-
-        {/* Right side controls */}
-        <div className="files-toolbar-right">
-          {/* Sort */}
-          <select
-            className="files-sort-select"
-            value={sortField}
-            onChange={(e) => setSortField(e.target.value as SortField)}
-            aria-label={t("files.sortBy", "Sort by")}
-          >
-            {SORT_OPTIONS.map((opt) => (
-              <option key={opt.key} value={opt.key}>
-                {t(opt.labelKey)}
-              </option>
+        {/* Bottom toolbar row: Categories on left, Sort on right */}
+        <div className="files-toolbar-bottom">
+          <div className="files-categories">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat.key}
+                type="button"
+                className={`files-category-btn ${category === cat.key ? "active" : ""}`}
+                onClick={() => {
+                  setCategory(cat.key);
+                  setPage(1);
+                }}
+              >
+                {t(cat.labelKey)}
+              </button>
             ))}
-          </select>
+          </div>
 
-          <button
-            type="button"
-            className="files-sort-dir-btn"
-            onClick={toggleSortDirection}
-            title={sortDirection === "asc" ? "Ascending" : "Descending"}
-          >
-            <ArrowUpDown size={16} />
-            <span className="files-sort-dir-label">
-              {sortDirection === "asc" ? "↑" : "↓"}
-            </span>
-          </button>
+          <div className="files-toolbar-right">
+            <select
+              className="files-sort-select"
+              value={sortField}
+              onChange={(e) => setSortField(e.target.value as SortField)}
+              aria-label={t("files.sortBy", "Sort by")}
+            >
+              {SORT_OPTIONS.map((opt) => (
+                <option key={opt.key} value={opt.key}>
+                  {t(opt.labelKey)}
+                </option>
+              ))}
+            </select>
 
-          {/* View toggle */}
-          <div className="files-view-toggle">
             <button
               type="button"
-              className={`files-view-btn ${viewMode === "grid" ? "active" : ""}`}
-              onClick={() => setViewMode("grid")}
-              aria-label="Grid view"
+              className="files-sort-dir-btn"
+              onClick={toggleSortDirection}
+              title={sortDirection === "asc" ? "Ascending" : "Descending"}
             >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              type="button"
-              className={`files-view-btn ${viewMode === "list" ? "active" : ""}`}
-              onClick={() => setViewMode("list")}
-              aria-label="List view"
-            >
-              <List size={16} />
+              <ArrowUpDown size={16} />
+              <span className="files-sort-dir-label">
+                {sortDirection === "asc" ? "↑" : "↓"}
+              </span>
             </button>
           </div>
         </div>
@@ -448,46 +441,19 @@ function Files() {
                 </Button>
               )}
             </div>
-          ) : viewMode === "grid" ? (
-            /* Grid view */
+          ) : (
             <div className="files-grid">
               {filteredFiles.map((file) => (
                 <FileCard
                   key={file.id}
                   apiFile={file}
                   variant="grid"
-                  onInfo={() => handleViewInfo(file)}
+                  onPreview={() => handlePreview(file)}
+                  onDownload={() => handleDownload(file)}
                   onRename={() => openRenameModal(file)}
                   onDelete={() => openDeleteModal(file)}
                 />
               ))}
-            </div>
-          ) : (
-            /* List view */
-            <div className="files-list-wrapper">
-              <table className="files-list-table">
-                <thead>
-                  <tr>
-                    <th>{t("files.colName", "Name")}</th>
-                    <th>{t("files.colOwner", "Owner")}</th>
-                    <th>{t("files.colSize", "Size")}</th>
-                    <th>{t("files.colModified", "Uploaded")}</th>
-                    <th>{t("common.actions", "Actions")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredFiles.map((file) => (
-                    <FileCard
-                      key={file.id}
-                      apiFile={file}
-                      variant="list"
-                      onInfo={() => handleViewInfo(file)}
-                      onRename={() => openRenameModal(file)}
-                      onDelete={() => openDeleteModal(file)}
-                    />
-                  ))}
-                </tbody>
-              </table>
             </div>
           )}
 
@@ -533,56 +499,6 @@ function Files() {
               return result;
             }}
           />
-        </Modal>
-      )}
-
-      {/* File Details Modal */}
-      {showInfoModal && selectedFileMeta && (
-        <Modal
-          title="File Details"
-          onClose={() => {
-            setShowInfoModal(false);
-            setSelectedFileMeta(null);
-          }}
-        >
-          <div className="file-details-list">
-            <div className="file-detail-item">
-              <span className="file-detail-label">File ID:</span>
-              <span className="file-detail-value">#{selectedFileMeta.id}</span>
-            </div>
-            <div className="file-detail-item">
-              <span className="file-detail-label">Filename:</span>
-              <span className="file-detail-value">{selectedFileMeta.filename}</span>
-            </div>
-            <div className="file-detail-item">
-              <span className="file-detail-label">MIME Type:</span>
-              <span className="file-detail-value">{selectedFileMeta.mime_type}</span>
-            </div>
-            <div className="file-detail-item">
-              <span className="file-detail-label">Size:</span>
-              <span className="file-detail-value">
-                {formatFileSize(selectedFileMeta.size_bytes)} ({selectedFileMeta.size_bytes} bytes)
-              </span>
-            </div>
-            <div className="file-detail-item">
-              <span className="file-detail-label">Created At:</span>
-              <span className="file-detail-value">
-                {new Date(selectedFileMeta.created_at).toLocaleString()}
-              </span>
-            </div>
-          </div>
-          <div className="modal-actions">
-            <button
-              type="button"
-              className="modal-btn-cancel"
-              onClick={() => {
-                setShowInfoModal(false);
-                setSelectedFileMeta(null);
-              }}
-            >
-              Close
-            </button>
-          </div>
         </Modal>
       )}
 

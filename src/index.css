@@ -2548,25 +2548,6 @@ a.verify-icon-pending:hover {
   object-fit: cover;
 }
 
-.avatar-random-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.78rem;
-  font-weight: 500;
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text);
-  cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
-
-.avatar-random-btn:hover {
-  background: var(--surface);
-  border-color: var(--text);
-}
 
 .profile-stats-list {
   width: 100%;
@@ -2962,7 +2943,15 @@ a.verify-icon-pending:hover {
   color: var(--text-muted);
 }
 
-/* ── Categories ───────────────────────────────── */
+/* ── Categories & Controls Line ───────────────── */
+.files-toolbar-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
 .files-categories {
   display: flex;
   gap: 4px;
@@ -3003,6 +2992,7 @@ a.verify-icon-pending:hover {
   align-items: center;
   gap: var(--space-sm);
   flex-wrap: wrap;
+  margin-inline-start: auto;
 }
 
 .files-sort-select {

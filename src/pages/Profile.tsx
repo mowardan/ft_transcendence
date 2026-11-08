@@ -7,7 +7,6 @@ import {
   FolderOpen,
   ShieldCheck,
   CheckCircle2,
-  RefreshCw,
 } from "lucide-react";
 
 import Input from "../components/Input";
@@ -25,13 +24,6 @@ const AVATAR_OPTIONS = [
   "https://api.dicebear.com/10.x/croodles/svg?seed=zqjak2r7",
 ];
 
-function getRandomAvatar(excludeUrl?: string): string {
-  const choices = excludeUrl
-    ? AVATAR_OPTIONS.filter((url) => url !== excludeUrl)
-    : AVATAR_OPTIONS;
-  const pool = choices.length > 0 ? choices : AVATAR_OPTIONS;
-  return pool[Math.floor(Math.random() * pool.length)];
-}
 
 function Profile() {
   const { t } = useTranslation();
@@ -151,10 +143,6 @@ function Profile() {
     });
   }
 
-  function handleRandomAvatar() {
-    const next = getRandomAvatar(avatarUrl);
-    handleSelectAvatar(next);
-  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -253,14 +241,6 @@ function Profile() {
                   </button>
                 ))}
               </div>
-              <button
-                type="button"
-                className="avatar-random-btn"
-                onClick={handleRandomAvatar}
-              >
-                <RefreshCw size={13} />
-                <span>{t("profile.randomAvatar") || "Random Avatar"}</span>
-              </button>
             </div>
 
             <div className="profile-stats-list">

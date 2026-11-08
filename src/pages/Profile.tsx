@@ -13,6 +13,7 @@ import {
 import Input from "../components/Input";
 import Button from "../components/Button";
 import ErrorMessage from "../components/ErrorMessage";
+import SystemStatusSection from "../components/SystemStatusSection";
 import { updateProfile, updateAvatar } from "../services/userService";
 import { sanitizeAvatarUrl } from "../utils/avatar";
 
@@ -60,6 +61,7 @@ function Profile() {
   });
 
   const [allFiles, setAllFiles] = useState<number>(0);
+  void allFiles;
   const sharedCount = 0;
 
   const [error, setError] = useState("");
@@ -267,7 +269,7 @@ function Profile() {
                   <FolderOpen size={18} className="text-blue" />
                   <span>{t("profile.totalFiles") || "Total Files"}</span>
                 </div>
-                <span className="font-semibold">{allFiles}</span>
+                {/* <span className="font-semibold">{allFiles}</span> */}
               </div>
 
               <div className="profile-stat-row">
@@ -330,6 +332,8 @@ function Profile() {
           </div>
         </div>
       </div>
+
+      <SystemStatusSection />
     </div>
   );
 }

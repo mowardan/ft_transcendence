@@ -1,18 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Activity, Clock3, Database, ServerCrash, Wifi, WifiOff } from "lucide-react";
-
-import Card from "../components/Card";
+import { Clock3, Database, ServerCrash, Wifi, WifiOff } from "lucide-react";
 
 type BackendStatus = "Online" | "Offline";
 type DatabaseStatus = "Connected" | "Disconnected" | "Unknown";
 
-function Status() {
+export default function SystemStatusSection() {
   const { t } = useTranslation();
   const [backendStatus, setBackendStatus] = useState<BackendStatus>("Offline");
   const [databaseStatus, setDatabaseStatus] = useState<DatabaseStatus>("Unknown");
   const [lastSuccessfulHealthCheck, setLastSuccessfulHealthCheck] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
   const isCheckingRef = useRef(false);
 
   const formatTimestamp = (date: Date) =>
@@ -27,7 +24,6 @@ function Status() {
     }
 
     isCheckingRef.current = true;
-    setIsLoading(true);
 
     try {
       const liveResponse = await fetch("/health/live", {
@@ -67,7 +63,6 @@ function Status() {
       setDatabaseStatus("Unknown");
     } finally {
       isCheckingRef.current = false;
-      setIsLoading(false);
     }
   };
 
@@ -91,20 +86,12 @@ function Status() {
         ? t("status.disconnected")
         : t("status.unknown");
 
-  const backendStatusClass =
-    backendStatus === "Online" ? "status-badge success" : "status-badge danger";
-
-  const databaseStatusClass =
-    databaseStatus === "Connected"
-      ? "status-badge success"
-      : databaseStatus === "Disconnected"
-        ? "status-badge warning"
-        : "status-badge neutral";
-
   return (
-    <div className="status-page">
+    <section className="status-page" aria-label={t("status.title")}>
       <header className="dashboard-header">
-        <h1>{t("status.title")}</h1>
+        <h2 style={{ margin: "0 0 2px", fontSize: "1.25rem", fontWeight: 700, color: "var(--text)" }}>
+          {t("status.title")}
+        </h2>
         <p className="dashboard-subtitle">{t("status.subtitle")}</p>
       </header>
 
@@ -139,70 +126,6 @@ function Status() {
           </div>
         </div>
       </div>
-
-      <div className="dashboard-main-grid">
-        <Card>
-          <div className="status-panel">
-            <div className="status-panel-header">
-              <Activity size={18} />
-              <h2>{t("status.systemOverview")}</h2>
-            </div>
-
-            <div className="status-row">
-              <span>{t("status.backend")}</span>
-              <span className={backendStatusClass}>{backendStatusLabel}</span>
-            </div>
-
-            <div className="status-row">
-              <span>{t("status.database")}</span>
-              <span className={databaseStatusClass}>{databaseStatusLabel}</span>
-            </div>
-
-            <div className="status-row">
-              <span>{t("status.lastCheck")}</span>
-              <span>{lastSuccessfulHealthCheck ?? t("status.pending")}</span>
-            </div>
-          </div>
-        </Card>
-
-        <Card>
-          <div className="status-panel">
-            <div className="status-panel-header">
-              <Database size={18} />
-              <h2>{t("status.details")}</h2>
-            </div>
-
-            <div className="status-detail-block">
-              <p className="status-detail-label">{t("status.polling")}</p>
-              <p className="status-detail-value">
-                {isLoading ? t("status.checking") : t("status.pollingEveryFiveSeconds")}
-              </p>
-            </div>
-
-            <div className="status-detail-block">
-              <p className="status-detail-label">{t("status.backendMessage")}</p>
-              <p className="status-detail-value">
-                {backendStatus === "Online"
-                  ? t("status.backendHealthy")
-                  : t("status.backendOffline")}
-              </p>
-            </div>
-
-            <div className="status-detail-block">
-              <p className="status-detail-label">{t("status.databaseMessage")}</p>
-              <p className="status-detail-value">
-                {databaseStatus === "Connected"
-                  ? t("status.databaseHealthy")
-                  : databaseStatus === "Disconnected"
-                    ? t("status.databaseUnavailable")
-                    : t("status.databaseUnknown")}
-              </p>
-            </div>
-          </div>
-        </Card>
-      </div>
-    </div>
+    </section>
   );
 }
-
-export default Status;

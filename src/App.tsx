@@ -13,7 +13,6 @@ import Files from "./pages/Files";
 import SharedFiles from "./pages/SharedFiles";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
-import Status from "./pages/Status";
 
 function App() {
   return (
@@ -30,7 +29,7 @@ function App() {
 
       <Route element={<Layout />}>
         <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/status" element={<Status />} />
+        <Route path="/status" element={<Navigate to="/profile" replace />} />
         <Route path="/files" element={<Files />} />
         <Route path="/shared" element={<SharedFiles />} />
         <Route path="/profile" element={<Profile />} />

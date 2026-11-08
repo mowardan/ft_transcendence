@@ -12,6 +12,7 @@ import {
   Image as ImageIcon,
   Video,
   File as FileIcon,
+  Eye,
 } from "lucide-react";
 
 import FileCard from "../components/FileCard";
@@ -20,7 +21,8 @@ import Modal from "../components/Modal";
 import { Button } from "../components/Button";
 import { useI18n } from "../i18n";
 import { useFiles } from "../hooks/useFiles";
-import type { StoredFile, SharePermission } from "../types/files";
+import { listPublicFiles, uploadPublicFile } from "../services/fileService";
+import type { StoredFile, SharePermission, ApiFile } from "../types/files";
 import { formatFileSize } from "../utils/fileSize";
 
 type TabType = "with-me" | "by-me";
@@ -86,6 +88,7 @@ function SharedFiles() {
   const [activeTab, setActiveTab] = useState<TabType>("with-me");
   const [sharedWithMe, setSharedWithMe] = useState<StoredFile[]>([]);
   const [sharedByMe, setSharedByMe] = useState<StoredFile[]>([]);
+  const [myFiles, setMyFiles] = useState<ApiFile[]>([]);
 
   // Modals state
   const [showShareModal, setShowShareModal] = useState(false);
@@ -96,9 +99,28 @@ function SharedFiles() {
   // Sharing form state inside modal
   const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
   const [recipient, setRecipient] = useState("");
-  const [permission, setPermission] = useState<SharePermission>("view");
+  const permission: SharePermission = "view";
+  void permission;
   const [shareNotice, setShareNotice] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
+
+  const fetchMyFiles = useCallback(async () => {
+    try {
+      const res = await listPublicFiles({ limit: 100 });
+      const files = res.files || [];
+      setMyFiles(files);
+      if (files.length > 0 && !selectedFileId) {
+        setSelectedFileId(String(files[0].id));
+      }
+    } catch (err) {
+      console.warn("Could not load user files for sharing:", err);
+      setMyFiles([]);
+    }
+  }, [selectedFileId]);
+
+  useEffect(() => {
+    fetchMyFiles();
+  }, [fetchMyFiles]);
 
   const currentFiles = activeTab === "with-me" ? sharedWithMe : sharedByMe;
   const targetFile =
@@ -161,9 +183,12 @@ function SharedFiles() {
     setShareNotice(null);
     setValidationError(null);
     setRecipient("");
-    setPermission("view");
-    // Pre-select first uploaded file if available
-    setSelectedFileId(allFiles.length > 0 ? allFiles[0].id : null);
+    fetchMyFiles();
+    if (myFiles.length > 0) {
+      setSelectedFileId(String(myFiles[0].id));
+    } else {
+      setSelectedFileId(null);
+    }
     setShowShareModal(true);
   }
 
@@ -181,6 +206,20 @@ function SharedFiles() {
       return;
     }
 
+    const chosen = myFiles.find((f) => String(f.id) === selectedFileId);
+    if (chosen) {
+      const stored = allFiles.find((f) => f.file.name === chosen.filename);
+      const fileObj = stored?.file ?? new File([], chosen.filename, { type: chosen.mime_type });
+      const newEntry: StoredFile = {
+        id: `shared-${chosen.id}-${Date.now()}`,
+        file: fileObj,
+        uploadedAt: new Date(),
+        owner: recipient.trim(),
+      };
+      setSharedByMe((prev) => [newEntry, ...prev]);
+      setActiveTab("by-me");
+    }
+
     setShareNotice(
       t(
         "shared.backendSharePending",
@@ -189,10 +228,21 @@ function SharedFiles() {
     );
   }
 
-  function handleUploadComplete(file: File) {
-    const newStored = addFile(file);
-    setSelectedFileId(newStored.id);
-    setIsUploadingInModal(false);
+  async function handleModalUpload(file: File) {
+    try {
+      const uploaded = await uploadPublicFile(file);
+      addFile(file);
+      const res = await listPublicFiles({ limit: 100 });
+      const list = res.files || [];
+      setMyFiles(list);
+      setSelectedFileId(String(uploaded.id));
+      setIsUploadingInModal(false);
+      return { success: true };
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : t("files.uploadError", "Upload failed");
+      return { success: false, error: message };
+    }
   }
 
   return (
@@ -294,12 +344,7 @@ function SharedFiles() {
           {isUploadingInModal ? (
             /* Upload UI inside modal */
             <div>
-              <FileUpload
-                onUpload={async (file) => {
-                  handleUploadComplete(file);
-                  return { success: true };
-                }}
-              />
+              <FileUpload onUpload={handleModalUpload} />
               <div className="modal-actions" style={{ marginTop: "1rem" }}>
                 <button
                   type="button"
@@ -310,7 +355,7 @@ function SharedFiles() {
                 </button>
               </div>
             </div>
-          ) : allFiles.length === 0 ? (
+          ) : myFiles.length === 0 ? (
             /* No uploaded files yet state */
             <div className="share-modal-empty">
               <FolderOpen size={40} className="share-modal-empty-icon" />
@@ -330,33 +375,43 @@ function SharedFiles() {
               </Button>
             </div>
           ) : (
-            /* Real uploaded files list & recipient form */
+            /* Real uploaded files list from My Files & recipient form */
             <div className="share-file-picker">
               <div>
-                <label className="share-file-picker-label">
-                  {t("shared.selectFileToShare")}
-                </label>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
+                  <label className="share-file-picker-label" style={{ marginBottom: 0 }}>
+                    {t("shared.selectFileToShare")}
+                  </label>
+                  <button
+                    type="button"
+                    className="share-upload-more-btn"
+                    onClick={() => setIsUploadingInModal(true)}
+                  >
+                    <Plus size={14} />
+                    <span>{t("files.uploadFile", "Upload another file")}</span>
+                  </button>
+                </div>
                 <div className="share-file-list" role="radiogroup">
-                  {allFiles.map((stored) => {
-                    const isSelected = selectedFileId === stored.id;
+                  {myFiles.map((file) => {
+                    const isSelected = selectedFileId === String(file.id);
                     return (
                       <button
-                        key={stored.id}
+                        key={file.id}
                         type="button"
                         role="radio"
                         aria-checked={isSelected}
                         className={`share-file-item ${isSelected ? "selected" : ""}`}
-                        onClick={() => setSelectedFileId(stored.id)}
+                        onClick={() => setSelectedFileId(String(file.id))}
                       >
                         <div className="share-file-item-icon">
-                          {getFileIcon(stored.file.type)}
+                          {getFileIcon(file.mime_type)}
                         </div>
                         <div className="share-file-item-info">
-                          <span className="share-file-item-name" title={stored.file.name}>
-                            {stored.file.name}
+                          <span className="share-file-item-name" title={file.filename}>
+                            {file.filename}
                           </span>
                           <span className="share-file-item-meta">
-                            {formatFileSize(stored.file.size)} · {formatRelativeDate(stored.uploadedAt)}
+                            {formatFileSize(file.size_bytes)} · {formatRelativeDate(new Date(file.created_at))}
                           </span>
                         </div>
                         {isSelected && <Check size={16} className="text-blue" />}
@@ -382,19 +437,9 @@ function SharedFiles() {
                   />
                 </div>
 
-                <div className="share-field">
-                  <label htmlFor="modal-permission-select">
-                    {t("files.sharePermission")}
-                  </label>
-                  <select
-                    id="modal-permission-select"
-                    value={permission}
-                    onChange={(e) => setPermission(e.target.value as SharePermission)}
-                    className="share-select"
-                  >
-                    <option value="view">{t("files.permissionView")}</option>
-                    <option value="edit">{t("files.permissionEdit")}</option>
-                  </select>
+                <div className="share-permission-note">
+                  <Eye size={14} className="share-permission-icon" />
+                  <span>{t("shared.viewOnlyNotice", "Sharing permission is view-only.")}</span>
                 </div>
 
                 {validationError && (

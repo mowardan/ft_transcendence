@@ -3695,6 +3695,26 @@ a.verify-icon-pending:hover {
   margin-bottom: var(--space-xs);
 }
 
+.share-upload-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  color: var(--button-bg, #000);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  transition: opacity 150ms ease;
+}
+
+.share-upload-more-btn:hover {
+  opacity: 0.75;
+  text-decoration: underline;
+}
+
 .share-file-list {
   display: flex;
   flex-direction: column;
@@ -3806,4 +3826,38 @@ a.verify-icon-pending:hover {
   font-size: 0.8rem;
   color: var(--text-muted);
   line-height: 1.4;
+}
+
+.share-permission-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.share-permission-icon {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.share-permission-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.share-permission-icon {
+  flex-shrink: 0;
+  color: var(--text-muted);
 }

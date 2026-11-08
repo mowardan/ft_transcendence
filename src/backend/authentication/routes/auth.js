@@ -2,7 +2,11 @@ const { Router } = require("express");
 const path = require('path');
 const {
   limiterRegister,
-  limiterLogin
+  limiterLogin,
+  limiterResendVerification,
+  limiterTwoFactor,
+  limiterFileUpload,
+  limiterPasswordUpdate
 }  = require("../middlewares/rateLimiting");
 
 const { generateApiKey, revokeApiKey } = require('../controllers/apiKeyController');
@@ -105,21 +109,22 @@ router.get('/files', authenticateJWT, fileList);
 
 router.get('/files/:id', authenticateJWT, validateIdParameter, validateResult, getFilebyId);
 
-router.post('/files', authenticateJWT, fileUploadMiddleware, fileUpload);
+router.post('/files',limiterFileUpload ,authenticateJWT, fileUploadMiddleware, fileUpload);
 
 router.patch('/files/:id', authenticateJWT, validateFilenamePatch, validateResult, updateFilename);
 
 router.get('/me', authenticateJWT, profile);
 
-router.post('/resend-verification', validateEmail, validateResult, resendVerification);
+router.post('/resend-verification',limiterResendVerification ,validateEmail, validateResult, resendVerification);
 
 router.post('/2fa/enroll', authenticateJWT, totpController);
 
 router.post('/2fa/enable', authenticateJWT, confirmTotpEnrollement);
 
-router.post('/2fa/verify-login', limiter, validate2FACode, validateResult, verifyTotpLogin);
+router.post('/2fa/verify-login',limiterTwoFactor ,validate2FACode, validateResult, verifyTotpLogin);
 
 router.patch('/update-password',
+  limiterPasswordUpdate,
   validateChangePassword,
   validateResult,
   authenticateJWT,

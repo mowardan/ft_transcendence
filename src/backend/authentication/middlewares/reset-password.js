@@ -1,7 +1,6 @@
 const bcrypt = require('bcryptjs');
 const { User } = require('../models');
 const jwt = require('jsonwebtoken');
-
 const sendNotification = require('../services/notificationService');
 
 const resetPassword = async (req, res) => {

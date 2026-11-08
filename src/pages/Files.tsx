@@ -23,6 +23,7 @@ import {
   uploadPublicFile,
   updatePublicFilename,
   deletePublicFile,
+  downloadPublicFile,
 } from "../services/fileService";
 
 const CATEGORIES: { key: FileCategory; labelKey: string }[] = [
@@ -169,15 +170,14 @@ function Files() {
   // Upload file via POST /api/auth/files
   async function handleUpload(file: File) {
     try {
-      addFile(file);
       await uploadPublicFile(file);
+      addFile(file);
       fetchFiles();
       return { success: true };
-    } catch (err) {
-      return {
-        success: false,
-        error: err instanceof Error ? err.message : "Upload failed.",
-      };
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : t("files.uploadError", "Upload failed");
+      return { success: false, error: message };
     }
   }
 
@@ -187,27 +187,33 @@ function Files() {
     }, 1500);
   }
 
-  function getFileBlobUrl(file: ApiFile): { url: string; revoke: () => void } {
-    const stored = allFiles.find((f) => f.file.name === file.filename);
-    if (stored) {
-      const url = URL.createObjectURL(stored.file);
+  async function getFileBlobUrl(file: ApiFile): Promise<{ url: string; revoke: () => void }> {
+    try {
+      const blob = await downloadPublicFile(file.id);
+      const url = URL.createObjectURL(blob);
+      return { url, revoke: () => URL.revokeObjectURL(url) };
+    } catch {
+      const stored = allFiles.find((f) => f.file.name === file.filename);
+      if (stored) {
+        const url = URL.createObjectURL(stored.file);
+        return { url, revoke: () => URL.revokeObjectURL(url) };
+      }
+      const fallback = new Blob(
+        [`File: ${file.filename}\nType: ${file.mime_type}\nSize: ${formatFileSize(file.size_bytes)}`],
+        { type: file.mime_type || "text/plain" }
+      );
+      const url = URL.createObjectURL(fallback);
       return { url, revoke: () => URL.revokeObjectURL(url) };
     }
-    const fallback = new Blob(
-      [`File: ${file.filename}\nType: ${file.mime_type}\nSize: ${formatFileSize(file.size_bytes)}`],
-      { type: file.mime_type || "text/plain" }
-    );
-    const url = URL.createObjectURL(fallback);
-    return { url, revoke: () => URL.revokeObjectURL(url) };
   }
 
-  function handlePreview(file: ApiFile) {
-    const { url } = getFileBlobUrl(file);
+  async function handlePreview(file: ApiFile) {
+    const { url } = await getFileBlobUrl(file);
     window.open(url, "_blank");
   }
 
-  function handleDownload(file: ApiFile) {
-    const { url, revoke } = getFileBlobUrl(file);
+  async function handleDownload(file: ApiFile) {
+    const { url, revoke } = await getFileBlobUrl(file);
     const a = document.createElement("a");
     a.href = url;
     a.download = file.filename;

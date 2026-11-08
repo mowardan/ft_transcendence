@@ -174,9 +174,20 @@ export async function uploadPublicFile(
   const formData = new FormData();
   formData.append("file", file);
 
+  const token =
+    localStorage.getItem("token") ||
+    localStorage.getItem("auth_token") ||
+    "";
+
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
   const res = await fetch("/api/auth/files", {
     method: "POST",
     credentials: "include",
+    headers,
     body: formData,
   });
   if (!res.ok) {
@@ -231,4 +242,36 @@ export async function deletePublicFile(
       errorData?.msg || errorData?.message || `Failed to delete file #${id}`
     );
   }
+}
+
+// GET /api/auth/files/:id/download - download file binary from backend
+export async function downloadPublicFile(
+  id: number | string
+): Promise<Blob> {
+  const token =
+    localStorage.getItem("token") ||
+    localStorage.getItem("auth_token") ||
+    "";
+
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  const res = await fetch(`/api/auth/files/${id}/download`, {
+    method: "GET",
+    credentials: "include",
+    headers,
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(
+      errorData?.msg ||
+      errorData?.message ||
+      `Failed to download file #${id} (${res.status})`
+    );
+  }
+
+  return res.blob();
 }

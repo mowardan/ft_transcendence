@@ -26,11 +26,15 @@ export interface ApiFile {
 export interface ApiFileListResponse {
   files: ApiFile[];
   pagination: {
-    page: number;
-    limit: number;
-    totalItems: number;
-    totalPages: number;
-    has_next_page: boolean,
-    has_previous_page: boolean
+    page?: number;
+    current_page?: number;
+    limit?: number;
+    per_page?: number;
+    totalItems?: number;
+    total_items?: number;
+    totalPages?: number;
+    total_pages?: number;
+    has_next_page: boolean;
+    has_previous_page: boolean;
   };
 }

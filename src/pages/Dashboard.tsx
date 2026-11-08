@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -12,6 +12,9 @@ import {
 import Card from "../components/Card";
 import FileUpload from "../components/FileUpload";
 import { formatFileSize } from "../utils/fileSize";
+import { useFiles } from "../hooks/useFiles";
+import { listPublicFiles, uploadPublicFile } from "../services/fileService";
+import type { ApiFile } from "../types/files";
 
 // 5 GB quota (demo)
 const STORAGE_QUOTA = 5 * 1024 * 1024 * 1024;
@@ -19,8 +22,31 @@ const STORAGE_QUOTA = 5 * 1024 * 1024 * 1024;
 function Dashboard() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { addFile } = useFiles();
   const [userName, setUserName] = useState(() => localStorage.getItem("user_name") || "User");
-  const [allFiles, setAllFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<ApiFile[]>([]);
+  const [totalFilesCount, setTotalFilesCount] = useState<number>(0);
+
+  const fetchDashboardFiles = useCallback(async () => {
+    try {
+      const res = await listPublicFiles({ limit: 100 });
+      const fetchedFiles = res.files || [];
+      setFiles(fetchedFiles);
+      const count =
+        typeof res.pagination?.total_items === "number"
+          ? res.pagination.total_items
+          : typeof res.pagination?.totalItems === "number"
+          ? res.pagination.totalItems
+          : fetchedFiles.length;
+      setTotalFilesCount(count);
+    } catch (err) {
+      console.warn("Could not load files for dashboard:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchDashboardFiles();
+  }, [fetchDashboardFiles]);
 
   useEffect(() => {
     const getResponse = async () => {
@@ -69,20 +95,29 @@ function Dashboard() {
     getResponse();
   }, [navigate]);
 
-  const storageUsed = allFiles.reduce((acc, file) => acc + file.size, 0);
+  const storageUsed = files.reduce((acc, file) => acc + (file.size_bytes || 0), 0);
   const usedPercentage = Math.min(
     Math.round((storageUsed / STORAGE_QUOTA) * 100),
     100,
   );
+
   async function handleUpload(file: File) {
-    setAllFiles((prev) => [file, ...prev]);
-    return { success: true };
+    try {
+      await uploadPublicFile(file);
+      addFile(file);
+      await fetchDashboardFiles();
+      return { success: true };
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : t("files.uploadError", "Upload failed");
+      return { success: false, error: message };
+    }
   }
 
   const stats = [
     {
       title: t("dashboard.myFiles") || "Total Files",
-      value: allFiles.length,
+      value: totalFilesCount,
       icon: <FolderOpen size={24} />,
       bg: "bg-blue-light",
     },

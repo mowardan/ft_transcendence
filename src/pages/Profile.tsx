@@ -12,7 +12,6 @@ import {
 import Input from "../components/Input";
 import Button from "../components/Button";
 import ErrorMessage from "../components/ErrorMessage";
-import SystemStatusSection from "../components/SystemStatusSection";
 import { updateProfile, updateAvatar } from "../services/userService";
 import { sanitizeAvatarUrl } from "../utils/avatar";
 
@@ -312,8 +311,6 @@ function Profile() {
           </div>
         </div>
       </div>
-
-      <SystemStatusSection />
     </div>
   );
 }

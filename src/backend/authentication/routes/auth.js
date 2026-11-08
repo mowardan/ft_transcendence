@@ -21,6 +21,10 @@ const {
 
 const updateAvatar = require('../middlewares/updateAvatar');
 
+const crypto = require('crypto');
+
+const { verifyState } = require('../services/googleOAuthVerify');
+
 const authenticateJWT = require("../authenticateJWT");
 
 const { confirmTotpEnrollement, disableTotp, verifyTotpLogin, totpController } = require('../controllers/totpController');
@@ -58,12 +62,25 @@ router.post('/login',
     login,
   );
 
-router.get('/google', passport.authenticate("google", {
-  prompt: "consent",
-}));
+router.get('/google', (req, res, next) => {
+  const state = crypto.randomBytes(32).toString('hex');
+	
+	res.cookie("oauth_state", state, {
+		httpOnly: true,
+		secure: true,
+		sameSite: 'lax',
+		path: '/api/auth/google',
+		maxAge: 5 * 60 * 1000
+	});
+  passport.authenticate("google", {
+    prompt: "consent",
+    scope: ['email', 'profile'],
+    state
+  })(req, res, next);
+});
 
-router.get('/google/redirect', (req, res, next) => {
-  passport.authenticate("google", { session: false }, (err, payload, info) => {
+router.get('/google/redirect', verifyState, (req, res, next) => {
+  passport.authenticate("google", { prompt: "consent", session: false }, (err, payload, info) => {
     if (info?.code === 'GOOGLE_ACCOUNT_LINK_REQUIRED') {
       return res.sendFile(
         path.resolve(
@@ -78,8 +95,9 @@ router.get('/google/redirect', (req, res, next) => {
         if (info?.code === 'TOTP_ENABLED') {
           res.cookie('mfa_challenge', info.challenge, {
             httpOnly: true,
-            secure: false,
+            secure: true,
             maxAge: 5 * 60 * 1000,
+            sameSite: 'strict',
             path: '/api/auth'
           });
           return res.redirect(`${process.env.APP_BASE_URL}/2fa-verify?source=google`);
@@ -111,13 +129,12 @@ router.patch('/files/:id', authenticateJWT, validateFilenamePatch, validateResul
 
 router.get('/me', authenticateJWT, profile);
 
-router.post('/resend-verification', validateEmail, validateResult, resendVerification);
 
 router.post('/2fa/enroll', authenticateJWT, totpController);
 
 router.post('/2fa/enable', authenticateJWT, confirmTotpEnrollement);
 
-router.post('/2fa/verify-login', limiter, validate2FACode, validateResult, verifyTotpLogin);
+router.post('/2fa/verify-login', validate2FACode, validateResult, verifyTotpLogin);
 
 router.patch('/update-password',
   validateChangePassword,

@@ -3,13 +3,16 @@ const { sendPasswordResetEmail } = require('../services/sendResetPasswordEmail')
 const { LinkVerification } = require('../middlewares/reset-passwordLinkVerify');
 const { validateResult, validateEmail, passwordValidator } = require('../utils/validations');
 const resetPassword = require('../middlewares/reset-password');
-const {limiterForgotPassword} = require("../middlewares/rateLimiting");
+const { limiterForgotPassword } = require("../middlewares/rateLimiting");
 const path = require('path');
-const { emailVerification } = require('../controllers/emailVerificationController');
+const { emailVerification, resendVerification } = require('../controllers/emailVerificationController');
+
     
 const router = Router();
 
-router.post('/forget-password', limiterForgotPassword,validateEmail, validateResult, sendPasswordResetEmail);
+router.post('/resend-verification', validateEmail, validateResult, resendVerification);
+
+router.post('/forget-password', limiterForgotPassword, validateEmail, validateResult, sendPasswordResetEmail);
 
 router.get('/reset-password', LinkVerification, (req, res) => {
     res.sendStatus(200);

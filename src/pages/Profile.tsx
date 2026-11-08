@@ -249,7 +249,7 @@ function Profile() {
                   <FolderOpen size={18} className="text-blue" />
                   <span>{t("profile.totalFiles") || "Total Files"}</span>
                 </div>
-                {/* <span className="font-semibold">{allFiles}</span> */}
+                {<span className="font-semibold">{allFiles}</span>}
               </div>
 
               <div className="profile-stat-row">

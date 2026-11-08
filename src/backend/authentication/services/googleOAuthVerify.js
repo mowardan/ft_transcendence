@@ -14,6 +14,25 @@ const scopes = [
     "profile",
 ];
 
+const verifyState = (req, res, next) => {
+    const { state } = req.query;
+    const OAuthState = req.cookies.oauth_state;
+    res.clearCookie("oauth_state", {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        path: '/api/auth/google'
+    });
+    if (typeof state !== 'string' ||
+        typeof OAuthState !== 'string' || OAuthState !== state) {
+            return res.status(403).json({
+                code: 'INVALID_OAUTH_STATE',
+                msg: "We couldn't verify your authentication request. Please restart the Google sign-in process and try again."
+            })
+    }
+    return next();
+}
+
 async function verifyGoogleOAuth (
     accessToken,
     refreshToken,
@@ -26,6 +45,7 @@ async function verifyGoogleOAuth (
         const email_verified = profile._json.email_verified;
         const email = profile._json.email;
         const photo = profile._json.picture;
+        
         
         if (!email || !providerUserId || email_verified !== true) {
             throw new Error("Google profile is missing required identity fields");
@@ -123,4 +143,4 @@ async function verifyGoogleOAuth (
     }
 }
 
-module.exports = { verifyGoogleOAuth };
+module.exports = { verifyGoogleOAuth, verifyState };

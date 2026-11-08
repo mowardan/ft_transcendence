@@ -2,9 +2,9 @@ const { TextDecoder } = require('node:util');
 const fs = require('fs');
 
 async function isUtf8TextFile(filePath) {
-    const decoder = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    const decoder = new TextDecoder('utf-8', { fatal: true });
     for await (const chunk of fs.createReadStream(filePath)) {
-        if (chunk.include(0)) return false;
+        if (chunk.includes(0)) return false;
         try {
             decoder.decode(chunk, { stream: true });
         } catch {

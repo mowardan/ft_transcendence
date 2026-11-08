@@ -3,9 +3,6 @@ const { User } = require('../models');
 const { Strategy: CustomStrategy } = require('passport-custom');
 const jwt = require('jsonwebtoken');
 const { getResetKey } = require('../services/sendResetPasswordEmail');
-const { now } = require('sequelize/lib/utils');
-const { type } = require('node:os');
-const { decode } = require('node:punycode');
 
 
 passport.use('password-reset', new CustomStrategy(async (req, done) => {

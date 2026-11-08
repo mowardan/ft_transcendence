@@ -213,8 +213,9 @@ exports.verifyTotpLogin = async (req, res, next) => {
 
         res.cookie('token', token, {
             httpOnly: true,
-            secure: false,
+            secure: true,
             maxAge: 5 * 60 * 60 * 1000,
+            sameSite: 'strict',
             path: '/api/auth'
         });
 

@@ -92,23 +92,13 @@ exports.register = async (req, res) => {
 }
 
 exports.login = async (req, res) => {
-    const errors = validationResult(req);
-    
-    if (!errors.isEmpty()) {
-        return res.status(400).json({
-            status: 'error',
-            msg: 'Validation error',
-            errors: errors.array()
-        });
-    }
-
     try
     {
         const { email, password } = req.body;
         
         
         const user = await User.findOne({ where: { email } });
-        if (!user || !(await bcrypt.compare(password, user.password)))
+        if (!user || !user.password || !(await bcrypt.compare(password, user.password)))
         {
                 return res.status(401).json({
                     status: 'error',
@@ -146,7 +136,7 @@ exports.login = async (req, res) => {
                 expiresIn: process.env.JWT_EXPIRATION_TIME,
             }
         );
-        res.cookie('token', token, { httpOnly: true, secure: false, sameSite: 'strict', path: '/api/auth' });
+        res.cookie('token', token, { httpOnly: true, secure: true, sameSite: 'strict', path: '/api/auth', maxAge: 5 * 60 * 60 * 1000 });
         return res.status(200).json({
             status: 'Success',
             msg: 'Logged in successfully',
@@ -157,6 +147,7 @@ exports.login = async (req, res) => {
         });
     }
     catch (error) {
+        console.log(error);
         return res.status(500).json({
             status: 'error',
             error: error.message,
@@ -175,18 +166,17 @@ exports.profile = async (req, res) => {
                 msg: "User not found"
             });
         }
-        const count = await File.findAndCountAll({
+        const { count } = await File.findAndCountAll({
             where: { owner_id: findUser.id },
             attributes: ['filename']
         });
-        console.log(count);
         necessaryUserInfo = {
             username: findUser.username,
             email: findUser.email,
             photo: findUser.picture_url,
             file_count: count,
             totp_status: findUser.totp_enabled,
-            email_notification: findUser.email_notification
+            email_notification: findUser.email_notification,
         };
     } catch (err) {
         return res.status(500).json({
@@ -199,54 +189,11 @@ exports.profile = async (req, res) => {
     })
 }
 
-exports.resendVerification = async (req, res) => {
-    try {
-        const { email } = req.body;
-        const findUser = await User.findOne({
-            where: { email }
-        });
-        if (!findUser || findUser.email_verified === true) {
-            return res.status(200).json({
-                msg: 'If an unverified account exists for this email, a verification email will be sent.'
-            });
-        }
-        const newToken = crypto.randomBytes(32).toString('hex');
-    
-        const newHashedToken = crypto
-            .createHash('sha256')
-            .update(newToken)
-            .digest('hex');
-        const [updateCount] = await Email_verification_token.update(
-            {
-                token_hash: newHashedToken,
-                expires_at: new Date(Date.now() + 15 * 60 * 1000)
-            },
-            {
-                where: { user_id: findUser.id }
-            }
-        );
-        if (updateCount === 0) {
-            return res.status(500).json({
-                msg: 'Unable to generate a new verification link.'
-            });
-        }
-        await sendVerificationEmail(email, findUser.id, newToken, findUser.username);
-    } catch (err) {
-        console.log(err);
-        return res.status(500).json({
-            msg: 'Internal Server Error'
-        });
-    }
-    return res.status(200).json({
-        msg: 'If an unverified account exists for this email, a verification email will be sent.'
-    });
-}
-
 
 exports.LogoutHandler = async (req, res) => {
     res.clearCookie('token', {
         httpOnly: true,
-        secure: false,
+        secure: true,
         sameSite: 'strict',
         path: '/api/auth'
     });

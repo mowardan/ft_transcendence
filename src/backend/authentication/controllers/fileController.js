@@ -4,7 +4,7 @@ const isUtf8TextFile = require('../utils/fileUploadUtils');
 const fs = require('node:fs');
 const path = require('node:path');
 const multer = require('multer');
-const { File, User, sequelize } = require('../models');
+const { File, User } = require('../models');
 const { Op } = require('sequelize');
 const sendNotification = require('../services/notificationService');
 

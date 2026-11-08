@@ -111,7 +111,7 @@ function Login() {
           data.code === "EMAIL_NOT_VERIFIED" ||
           (typeof data.msg === "string" && data.msg.toLowerCase().includes("verify"));
 
-        if (isEmailNotVerified) {
+        if (isEmailNotVerified === true) {
           setIsUnverified(true);
           setError(
             data.msg ??

@@ -23,7 +23,7 @@ export function register(data: RegisterRequest) {
 
 export function resendVerification(email: string) {
   return apiRequest<{ status?: string; msg?: string; message?: string }>(
-    "/api/auth/resend-verification",
+    "/api/resend-verification",
     {
       method: "POST",
       body: JSON.stringify({ email }),

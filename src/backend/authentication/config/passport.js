@@ -24,9 +24,7 @@ passport.use(new JwtStrategy(options, async (jwt_payload, done) => {
 	{
 		const user = await User.findByPk(jwt_payload.id);
 		if (!user)
-		{
 			return done(null, false);
-		}
 		return done(null, user);
 	}
 	catch (error)

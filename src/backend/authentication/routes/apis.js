@@ -3,22 +3,24 @@ const { sendPasswordResetEmail } = require('../services/sendResetPasswordEmail')
 const { LinkVerification } = require('../middlewares/reset-passwordLinkVerify');
 const { validateResult, validateEmail, passwordValidator } = require('../utils/validations');
 const resetPassword = require('../middlewares/reset-password');
-const { limiterForgotPassword } = require("../middlewares/rateLimiting");
+const {
+        limiterForgotPassword, 
+        limiterEmailVerification, 
+        limiterResetPassword
+        } = require("../middlewares/rateLimiting");
 const path = require('path');
 const { emailVerification, resendVerification } = require('../controllers/emailVerificationController');
 
     
 const router = Router();
 
-router.post('/resend-verification', validateEmail, validateResult, resendVerification);
-
-router.post('/forget-password', limiterForgotPassword, validateEmail, validateResult, sendPasswordResetEmail);
+router.post('/forget-password' ,limiterForgotPassword,validateEmail, validateResult, sendPasswordResetEmail);
 
 router.get('/reset-password', LinkVerification, (req, res) => {
     res.sendStatus(200);
 });
 
-router.patch('/reset-password', passwordValidator, validateResult, LinkVerification, resetPassword);
+router.patch('/reset-password',limiterResetPassword ,passwordValidator, validateResult, LinkVerification, resetPassword);
 
 router.get('/reset-password/failed', (req, res) => {
     return res.sendFile(
@@ -29,6 +31,6 @@ router.get('/reset-password/failed', (req, res) => {
     );
 });
 
-router.post('/verify-email', emailVerification);
+router.post('/verify-email',limiterEmailVerification ,emailVerification);
 
 module.exports = router;

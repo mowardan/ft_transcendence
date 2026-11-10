@@ -1,0 +1,581 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": 1,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "bg3srt3n5hzpcf"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "12.2.0",
+      "targets": [
+        {
+          "editorMode": "code",
+          "expr": "100 * (\n  1 - (\n    node_memory_MemAvailable_bytes\n    /\n    node_memory_MemTotal_bytes\n  )\n)",
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "RAM Usage",
+      "transparent": true,
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "bg3srt3n5hzpcf"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "12.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "bg3srt3n5hzpcf"
+          },
+          "editorMode": "code",
+          "expr": "100 * (\n  1 - avg(\n    rate(node_cpu_seconds_total{mode=\"idle\"}[5m])\n  )\n)",
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "CPU Usage",
+      "transparent": true,
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "bg3srt3n5hzpcf"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 6,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.2.0",
+      "targets": [
+        {
+          "editorMode": "code",
+          "expr": "label_replace(\n  label_replace(\n    label_replace(\n      label_replace(\n        label_replace(\n          label_replace(\n            label_replace(\n              label_replace(\n                label_replace(\n                  container_memory_working_set_bytes{\n                    id=~\".*/docker-[^/]+\\\\.scope\",\n                    id!~\".*f8949795c588957d6bf24ba2f55d1a0bc005a10b3513fc9eb7dbcf6d7834f5e1.*\"\n                  },\n                  \"container\", \"backend\", \"id\", \".*docker-f3e3843d40c1d3873831a12ebc6b06f273aaceed9602d3964ff8d67772a9e9ff\\\\.scope\"\n                ),\n                \"container\", \"frontend\", \"id\", \".*docker-2a94b2c39a3f4f82c68cd813c16836849cdc9e15835ff5e76bf2db1804aa6ed1\\\\.scope\"\n              ),\n              \"container\", \"nginx\", \"id\", \".*docker-5e028ba5893c6d7a2273f521caafc8de30e6eed4aedfa2a1dacc6b3eb1ff7cc8\\\\.scope\"\n            ),\n            \"container\", \"grafana\", \"id\", \".*docker-c854a29ac41fea01c31117c1711914245a12269c7c1aa88c476556eb201ba9f8\\\\.scope\"\n          ),\n          \"container\", \"prometheus\", \"id\", \".*docker-56137b1d0501a3382348cb4e55d45e33512cbf335e5038bd20a944a8c75cca7f\\\\.scope\"\n        ),\n        \"container\", \"pg\", \"id\", \".*docker-d022cb81cc9f3574e7d93a4fe01f34698b8ec3453262d1528539275dc1a0d069\\\\.scope\"\n      ),\n      \"container\", \"cadvisor\", \"id\", \".*docker-484dd71b0692a58cef18e40b0d0e7737f45736311a05e91c4ad687e5599d7382\\\\.scope\"\n    ),\n    \"container\", \"status\", \"id\", \".*docker-e88df4e8a6ddf99a38ba08429cde98d04c07ec0d98c81706dcfb575e67374c02\\\\.scope\"\n  ),\n  \"container\", \"node-exporter\", \"id\", \".*docker-baeb0f75c9498dfd0cc0e7fd66abd8d7b00640a3350c4e6c48279b045e0def52\\\\.scope\"\n)",
+          "legendFormat": "{{container}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Container Memory Usage",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "bg3srt3n5hzpcf"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 5,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Name",
+          "sortDesc": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.2.0",
+      "targets": [
+        {
+          "editorMode": "code",
+          "expr": "label_replace(\n  label_replace(\n    label_replace(\n      label_replace(\n        label_replace(\n          label_replace(\n            label_replace(\n              label_replace(\n                label_replace(\n                  sum by (id) (\n                    rate(\n                      container_cpu_usage_seconds_total{\n                        cpu=\"total\",\n                        id=~\".*/docker-[^/]+\\\\.scope\",\n                        id!~\".*f8949795c588957d6bf24ba2f55d1a0bc005a10b3513fc9eb7dbcf6d7834f5e1.*\"\n                      }[5m]\n                    )\n                  ) * 100,\n                  \"container\", \"backend\", \"id\", \".*docker-f3e3843d40c1d3873831a12ebc6b06f273aaceed9602d3964ff8d67772a9e9ff\\\\.scope\"\n                ),\n                \"container\", \"frontend\", \"id\", \".*docker-2a94b2c39a3f4f82c68cd813c16836849cdc9e15835ff5e76bf2db1804aa6ed1\\\\.scope\"\n              ),\n              \"container\", \"nginx\", \"id\", \".*docker-5e028ba5893c6d7a2273f521caafc8de30e6eed4aedfa2a1dacc6b3eb1ff7cc8\\\\.scope\"\n            ),\n            \"container\", \"grafana\", \"id\", \".*docker-c854a29ac41fea01c31117c1711914245a12269c7c1aa88c476556eb201ba9f8\\\\.scope\"\n          ),\n          \"container\", \"prometheus\", \"id\", \".*docker-56137b1d0501a3382348cb4e55d45e33512cbf335e5038bd20a944a8c75cca7f\\\\.scope\"\n        ),\n        \"container\", \"pg\", \"id\", \".*docker-d022cb81cc9f3574e7d93a4fe01f34698b8ec3453262d1528539275dc1a0d069\\\\.scope\"\n      ),\n      \"container\", \"cadvisor\", \"id\", \".*docker-484dd71b0692a58cef18e40b0d0e7737f45736311a05e91c4ad687e5599d7382\\\\.scope\"\n    ),\n    \"container\", \"status\", \"id\", \".*docker-e88df4e8a6ddf99a38ba08429cde98d04c07ec0d98c81706dcfb575e67374c02\\\\.scope\"\n  ),\n  \"container\", \"node-exporter\", \"id\", \".*docker-baeb0f75c9498dfd0cc0e7fd66abd8d7b00640a3350c4e6c48279b045e0def52\\\\.scope\"\n)",
+          "interval": "",
+          "legendFormat": "{{container}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Container CPU Usage",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "bg3srt3n5hzpcf"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "binBps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.2.0",
+      "targets": [
+        {
+          "editorMode": "code",
+          "expr": "sum(\n  rate(node_network_receive_bytes_total{device!=\"lo\"}[5m])\n)",
+          "legendFormat": "download",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "bg3srt3n5hzpcf"
+          },
+          "editorMode": "code",
+          "expr": "sum(\n  rate(node_network_transmit_bytes_total{device!=\"lo\"}[5m])\n)",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "upload",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "Network Traffic",
+      "transparent": true,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "bg3srt3n5hzpcf"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "semi-dark-green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "blue",
+                      "value": 80
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "id": 3,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "sizing": "auto"
+      },
+      "pluginVersion": "12.2.0",
+      "targets": [
+        {
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "sum(\n  node_filesystem_size_bytes{\n    mountpoint=\"/\",\n    fstype!~\"tmpfs|overlay\"\n  }\n  -\n  node_filesystem_avail_bytes{\n    mountpoint=\"/\",\n    fstype!~\"tmpfs|overlay\"\n  }\n)",
+          "instant": true,
+          "legendFormat": "free",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "bg3srt3n5hzpcf"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "sum(\n  node_filesystem_avail_bytes{\n    mountpoint=\"/\",\n    fstype!~\"tmpfs|overlay\"\n  }\n)",
+          "hide": false,
+          "instant": true,
+          "legendFormat": "used",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "DISK Usage",
+      "transparent": true,
+      "type": "gauge"
+    }
+  ],
+  "preload": false,
+  "schemaVersion": 42,
+  "tags": [],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "system monitoring",
+  "uid": "adzxkbc",
+  "version": 21
+}

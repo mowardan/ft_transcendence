@@ -40,7 +40,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     if (file.size > maxSizeBytes) {
       setStatusMessage({
         type: 'error',
-        text: `File exceeds maximum allowed size (${(maxSizeBytes / (1024 * 1024)).toFixed(0)}MB)`,
+        text: t("files.fileTooLarge", { size: (maxSizeBytes / (1024 * 1024)).toFixed(0) }) || `File exceeds maximum allowed size (${(maxSizeBytes / (1024 * 1024)).toFixed(0)}MB)`,
       });
       return;
     }
@@ -64,7 +64,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     } catch (err) {
       res = {
         success: false,
-        error: err instanceof Error ? err.message : 'Failed to upload file.',
+        error: err instanceof Error ? err.message : t("files.uploadError") || 'Failed to upload file.',
       };
     }
 
@@ -73,13 +73,13 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     setIsUploading(false);
 
     if (res.success) {
-      setStatusMessage({ type: 'success', text: `"${file.name}" uploaded successfully!` });
+      setStatusMessage({ type: 'success', text: t("files.uploadSuccess", { name: file.name }) || `"${file.name}" uploaded successfully!` });
       setTimeout(() => {
         setUploadProgress(0);
         setStatusMessage(null);
       }, 3500);
     } else {
-      setStatusMessage({ type: 'error', text: res.error || 'Failed to upload file.' });
+      setStatusMessage({ type: 'error', text: res.error || t("files.uploadError") || 'Failed to upload file.' });
     }
   };
 
@@ -143,7 +143,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             <div className="progress-bar-fill" style={{ width: `${uploadProgress}%` }} />
           </div>
           <div className="progress-info">
-            <span>Uploading...</span>
+            <span>{t("files.uploading") || "Uploading..."}</span>
             <span>{uploadProgress}%</span>
           </div>
         </div>

@@ -15,6 +15,8 @@ const fr = {
       settings: "Paramètres",
       login: "Connexion",
       register: "Inscription",
+      terms: "Conditions d'utilisation",
+      privacy: "Politique de confidentialité",
       logout: "Déconnexion",
     },
 
@@ -32,6 +34,18 @@ const fr = {
       remove: "Retirer",
       actions: "Actions",
       active: "Actif",
+      retry: "Réessayer",
+      previous: "Précédent",
+      next: "Suivant",
+      copy: "Copier",
+      copied: "Copié",
+      show: "Afficher",
+      hide: "Masquer",
+      saving: "Enregistrement...",
+      saveChanges: "Enregistrer les modifications",
+      details: "Détails",
+      rename: "Renommer",
+      me: "Moi",
     },
 
 
@@ -69,6 +83,11 @@ const fr = {
       passwordTooShort: "Le mot de passe doit comporter au moins 8 caractères.",
       passwordMismatch: "Les mots de passe ne correspondent pas.",
       userAlreadyExists: "Un compte avec cet e-mail ou ce nom d'utilisateur existe déjà.",
+      agreeTermsPrefix: "J'accepte les",
+      agreeTermsAnd: "et la",
+      termsOfService: "Conditions d'utilisation",
+      privacyPolicy: "Politique de confidentialité",
+      termsRequired: "Vous devez accepter les conditions d'utilisation et la politique de confidentialité pour créer un compte.",
       registerWithGoogle: "S'inscrire avec Google",
       haveAccount: "Vous avez déjà un compte ?",
       forgotPasswordTitle: "Réinitialiser votre mot de passe",
@@ -138,6 +157,7 @@ const fr = {
       storageImages: "Images",
       storageVideos: "Vidéos",
       storageOther: "Autre",
+      used: "Utilisé",
     },
 
     files: {
@@ -188,6 +208,15 @@ const fr = {
       shareEmailRequired: "Veuillez entrer une adresse e-mail.",
       shareEmailInvalid: "Veuillez entrer une adresse e-mail valide.",
       shareSuccess: "Fichier partagé avec succès !",
+      fileTooLarge: "Le fichier dépasse la taille maximale autorisée ({{size}} Mo)",
+      uploadSuccess: "« {{name}} » a été téléversé avec succès !",
+      uploadError: "Échec du téléversement du fichier.",
+      uploading: "Téléversement...",
+      pageIndicator: "Page {{page}} sur {{totalPages}} ({{totalItems}} fichiers)",
+      renameTitle: "Renommer le fichier",
+      newFilename: "Nouveau nom de fichier",
+      deleteConfirmMessage: "Êtes-vous sûr de vouloir supprimer « {{name}} » ? Cela supprimera définitivement le fichier du disque et de la base de données.",
+      deleting: "Suppression en cours...",
     },
 
     shared: {
@@ -211,6 +240,7 @@ const fr = {
       recipient: "Destinataire",
       recipientPlaceholder: "Entrez l'adresse e-mail ou l'identifiant",
       backendSharePending: "Le point de terminaison de partage sur le serveur n'est pas encore disponible. La demande est prête et sera transmise dès que l'API sera implémentée.",
+      viewOnlyNotice: "L'autorisation de partage est en lecture seule.",
     },
 
     profile: {
@@ -265,6 +295,140 @@ const fr = {
       twoFactorDisabledSuccess: "Authentification à deux facteurs désactivée avec succès.",
       saveSettings: "Enregistrer les paramètres",
       savedMessage: "Paramètres enregistrés avec succès !",
+      apiKeysTitle: "Clés d'API publiques",
+      apiKeysDesc: "Générez et gérez vos clés d'API pour accéder aux points de terminaison de fichiers.",
+      activeApiKey: "Clé d'API active",
+      noApiKey: "Aucune clé d'API générée pour le moment.",
+      generateKey: "Générer une clé",
+      generatingKey: "Génération en cours...",
+      revokeKey: "Révoquer la clé",
+      apiKeyGenerated: "Nouvelle clé d'API générée avec succès ! Pensez à la copier.",
+      apiKeyRevoked: "La clé d'API a été révoquée.",
+      apiKeyGenerateFailed: "Échec de la génération de la clé d'API.",
+      apiKeyRevokeFailed: "Échec de la révocation de la clé d'API.",
+      updatePassword: "Mettre à jour le mot de passe",
+      twoFactorSetupTitle: "Authentification à deux facteurs (2FA)",
+    },
+
+    twoFactor: {
+      modalTitle: "Authentification à deux facteurs (2FA)",
+      scanQrTitle: "Scanner le code QR",
+      scanQrDesc: "Scannez avec Google Authenticator, Microsoft Authenticator, Authy ou 1Password.",
+      loadingQr: "Chargement du code QR...",
+      manualEntry: "Ou entrez la clé manuellement :",
+      copySecretKey: "Copier la clé secrète",
+      enterCodeTitle: "Entrez le code à 6 chiffres",
+      enterCodeDesc: "Saisissez le code de confirmation à 6 chiffres depuis votre application pour vérifier.",
+      codePlaceholder: "000000",
+      enableButton: "Activer la 2FA",
+      verifying: "Vérification...",
+      enableFailed: "Impossible d'activer l'authentification à deux facteurs. Vérifiez votre connexion.",
+      invalidCode: "Code invalide. Veuillez réessayer.",
+      enterValidCode: "Veuillez entrer un code valide à 6 chiffres.",
+    },
+
+    time: {
+      justNow: "À l'instant",
+      minutesAgo: "Il y a {{count}} min",
+      hoursAgo: "Il y a {{count}} h",
+      daysAgo: "Il y a {{count}} j",
+    },
+
+    terms: {
+      badge: "Conditions & Règles",
+      title: "Conditions d'utilisation",
+      subtitle: "Règles, directives et politique d'utilisation acceptable pour l'utilisation de notre plateforme sécurisée.",
+      effectiveDate: "Date d'effet : Novembre 2026",
+      backToRegister: "Retour à l'inscription",
+      backToLogin: "Retour à la connexion",
+      viewPrivacyPolicy: "Politique de confidentialité",
+      
+      section1Title: "1. Acceptation des conditions",
+      section1Text: "En créant un compte ou en utilisant Secure File Sharing, vous acceptez de vous conformer aux présentes conditions d'utilisation et d'être lié par celles-ci. Si vous n'acceptez pas ces conditions, veuillez ne pas accéder ni utiliser nos services.",
+      
+      section2Title: "2. Responsabilités du compte et sécurité",
+      section2Text: "Pour utiliser le service, vous devez créer un compte avec des informations exactes et à jour. Vous êtes responsable du maintien de la confidentialité de vos identifiants, y compris vos mots de passe et vos jetons d'authentification à deux facteurs. Vous vous engagez à nous signaler immédiatement tout accès non autorisé.",
+      
+      section3Title: "3. Politique d'utilisation acceptable",
+      section3Text: "Vous vous engagez à utiliser Secure File Sharing uniquement à des fins licites. Il vous est strictement interdit de :",
+      section3Item1: "Téléverser, partager ou transmettre des logiciels malveillants, virus, vers, chevaux de Troie ou tout code malveillant.",
+      section3Item2: "Stocker ou distribuer des contenus portant atteinte aux droits de propriété intellectuelle, droits d'auteur ou vie privée d'un tiers.",
+      section3Item3: "Tenter d'accéder sans autorisation à d'autres comptes utilisateurs, serveurs ou infrastructures réseau.",
+      section3Item4: "Abuser des ressources système, contourner les limites de requêtes ou mener des attaques par déni de service.",
+      section3Item5: "Téléverser ou diffuser des contenus illégaux, menaçants, haineux ou préjudiciables.",
+      
+      section4Title: "4. Stockage des fichiers et propriété intellectuelle",
+      section4Text: "Vous conservez l'entière propriété et les droits d'auteur sur les fichiers et documents que vous téléversez. Nous ne revendiquons aucun droit de propriété sur vos fichiers. En téléversant des fichiers, vous certifiez détenir tous les droits et autorisations nécessaires.",
+      
+      section5Title: "5. Disponibilité du service et modifications",
+      section5Text: "Nous nous efforçons d'assurer une disponibilité continue du service. Cependant, le service peut être temporairement suspendu pour des opérations de maintenance, des mises à jour de sécurité ou des imprévus techniques. Nous nous réservons le droit de modifier ou faire évoluer les fonctionnalités.",
+      
+      section6Title: "6. Résiliation et suspension de compte",
+      section6Text: "Nous nous réservons le droit de suspendre ou résilier votre compte immédiatement et sans préavis en cas de non-respect des présentes conditions ou de comportement mettant en péril la sécurité du système ou des utilisateurs. Vous pouvez supprimer votre compte à tout moment dans les Paramètres.",
+      
+      section7Title: "7. Exclusion de garanties et limitation de responsabilité",
+      section7Text: "Le service Secure File Sharing est fourni « EN L'ÉTAT » et « SELON DISPONIBILITÉ », sans garantie d'aucune sorte. Dans les limites autorisées par la loi applicable, nous déclinons toute responsabilité pour tout dommage indirect, perte de données ou interruption de service.",
+      
+      section8Title: "8. Modification des conditions",
+      section8Text: "Nous pouvons modifier ces conditions d'utilisation périodiquement. En cas de mise à jour importante, la date de révision sera modifiée sur cette page. La poursuite de l'utilisation de la plateforme vaut acceptation des conditions révisées.",
+      
+      section9Title: "9. Contact",
+      section9Text: "Pour toute question relative aux présentes conditions d'utilisation, veuillez contacter notre équipe d'assistance via votre tableau de bord ou les canaux de support.",
+    },
+
+    privacy: {
+      badge: "Confidentialité & Protection des données",
+      title: "Politique de confidentialité",
+      subtitle: "Comment nous collectons, utilisons, protégeons et gérons vos informations personnelles et fichiers.",
+      effectiveDate: "Date d'effet : Novembre 2026",
+      backToRegister: "Retour à l'inscription",
+      backToLogin: "Retour à la connexion",
+      viewTermsOfService: "Conditions d'utilisation",
+      
+      section1Title: "1. Informations que nous collectons",
+      section1Text: "Nous collectons uniquement les informations indispensables pour assurer, sécuriser et améliorer nos services de partage de fichiers :",
+      section1Item1: "Informations de compte : Nom complet, adresse e-mail et identifiants chiffrés (hachés via bcrypt).",
+      section1Item2: "Fichiers téléversés et métadonnées : Vos fichiers, noms d'origine, tailles, types MIME et autorisations de partage.",
+      section1Item3: "Journaux techniques et de sécurité : Adresses IP, horodatages d'accès, données relatives au navigateur et historique d'authentification pour la prévention des intrusions.",
+      section1Item4: "Données OAuth : En cas de connexion avec Google, nous recevons uniquement vos informations de profil de base (e-mail et nom) pour valider votre identité.",
+      
+      section2Title: "2. Utilisation de vos informations",
+      section2Text: "Nous utilisons les données collectées aux fins exclusives suivantes :",
+      section2Item1: "Authentifier votre identité, gérer vos sessions et sécuriser votre compte avec l'authentification à deux facteurs (TOTP).",
+      section2Item2: "Stocker, organiser, prévisualiser et transmettre vos fichiers en toute sécurité aux destinataires choisis.",
+      section2Item3: "Vous transmettre des alertes transactionnelles, telles que les liens de confirmation d'e-mail et alertes de sécurité.",
+      section2Item4: "Veiller à la sécurité de la plateforme, détecter les abus et empêcher les attaques ou diffusions de malwares.",
+      section2Item5: "Nous ne vendons, ne louons et ne commercialisons JAMAIS vos données personnelles ou vos fichiers à des tiers ou annonceurs.",
+      
+      section3Title: "3. Protection de vos données personnelles",
+      section3Text: "La sécurité est au cœur de notre architecture. Nous appliquons des normes industrielles rigoureuses :",
+      section3Item1: "Chiffrement en transit : Toutes les communications et tous les transferts sont chiffrés avec les protocoles TLS/HTTPS.",
+      section3Item2: "Sécurité des identifiants : Vos mots de passe sont salés et hachés avec bcrypt ; aucun mot de passe en clair n'est stocké.",
+      section3Item3: "Authentification à deux facteurs : Support complet du TOTP pour une sécurité renforcée de votre compte.",
+      section3Item4: "Contrôle d'accès strict : Middleware d'authentification JWT pour garantir que seuls les destinataires désignés peuvent accéder aux fichiers.",
+      section3Item5: "Défense active : Limitation de débit (rate limiting), cookies sécurisés HTTP-only et protection contre le piratage.",
+      
+      section4Title: "4. Partage de données et tiers",
+      section4Text: "Nous ne partageons aucune de vos données personnelles ou fichiers avec des tiers, sauf : (a) sur votre ordre explicite lors du partage d'un fichier avec un autre utilisateur ; (b) en réponse à une obligation légale impérative ; ou (c) avec les services d'authentification (ex. Google OAuth) strictement nécessaires à votre connexion.",
+      
+      section5Title: "5. Vos droits et contrôle de vos données",
+      section5Text: "Vous disposez d'un contrôle total sur vos données :",
+      section5Item1: "Accès et consultation : Vous pouvez visualiser votre profil, vos fichiers et vos partages en temps réel sur le tableau de bord.",
+      section5Item2: "Rectification : Vous pouvez modifier vos informations de profil et mot de passe à tout moment dans les Paramètres.",
+      section5Item3: "Suppression de fichiers : Vous pouvez supprimer un fichier à tout moment. La suppression est immédiate et irréversible.",
+      section5Item4: "Suppression du compte : Vous avez le droit de demander l'effacement complet de votre compte et de toutes vos données associées.",
+      
+      section6Title: "6. Cookies et stockage local",
+      section6Text: "Nous utilisons des cookies et le stockage local exclusivement pour des besoins fonctionnels : maintenir votre session connectée et mémoriser votre langue préférée. Nous n'utilisons aucun cookie de ciblage publicitaire ou traceur tiers.",
+      
+      section7Title: "7. Conservation des données",
+      section7Text: "Vos données et fichiers sont conservés tant que votre compte reste actif. Lorsque vous supprimez un fichier ou fermez votre compte, les données sont définitivement purgées de nos bases et systèmes de stockage.",
+      
+      section8Title: "8. Évolution de la politique de confidentialité",
+      section8Text: "Cette politique peut être mise à jour pour refléter les évolutions légales ou techniques. Toute modification sera publiée sur cette page avec indication de la date de mise à jour.",
+      
+      section9Title: "9. Contact",
+      section9Text: "Pour toute question ou demande relative à vos données personnelles et à votre vie privée, contactez notre équipe via votre espace utilisateur ou par e-mail d'assistance.",
     },
   },
 };

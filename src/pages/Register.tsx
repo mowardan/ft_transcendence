@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 
 function Register() {
   const { t } = useTranslation();
@@ -10,6 +11,7 @@ function Register() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(false);
   const [error, setError] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -27,6 +29,11 @@ function Register() {
 
     if (password !== confirmPassword) {
       setError(t("auth.passwordMismatch"));
+      return;
+    }
+
+    if (!agreeTerms) {
+      setError(t("auth.termsRequired"));
       return;
     }
 
@@ -86,6 +93,9 @@ function Register() {
 
   return (
     <main className="login-page">
+      <div className="login-language-picker">
+        <LanguageSwitcher compact />
+      </div>
       <section className="login-card" aria-labelledby="register-title">
         <Link to="/login" className="login-brand" aria-label={t("app.name")}>
           <span>{t("app.name")}</span>
@@ -162,6 +172,37 @@ function Register() {
             </button>
           </div>
 
+          <div className="login-checkbox-field">
+            <input
+              id="register-terms"
+              name="terms"
+              type="checkbox"
+              checked={agreeTerms}
+              onChange={(event) => setAgreeTerms(event.target.checked)}
+              required
+            />
+            <label htmlFor="register-terms">
+              <span>{t("auth.agreeTermsPrefix")}</span>{" "}
+              <Link
+                to="/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="login-text-link"
+              >
+                {t("auth.termsOfService")}
+              </Link>{" "}
+              <span>{t("auth.agreeTermsAnd")}</span>{" "}
+              <Link
+                to="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="login-text-link"
+              >
+                {t("auth.privacyPolicy")}
+              </Link>
+            </label>
+          </div>
+
           {error && (
             <p className="login-error" role="alert">
               {error}
@@ -215,6 +256,16 @@ function Register() {
             {t("auth.signIn")}
           </Link>
         </p>
+
+        <footer className="login-legal-links">
+          <Link to="/terms" target="_blank" rel="noopener noreferrer">
+            {t("auth.termsOfService")}
+          </Link>
+          <span aria-hidden="true">•</span>
+          <Link to="/privacy" target="_blank" rel="noopener noreferrer">
+            {t("auth.privacyPolicy")}
+          </Link>
+        </footer>
       </section>
     </main>
   );

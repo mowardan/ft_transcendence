@@ -41,17 +41,17 @@ function getFileIcon(type: string) {
   return <FileIcon size={18} />;
 }
 
-function formatRelativeDate(date: Date): string {
+function formatRelativeDate(date: Date, t?: (key: string, options?: Record<string, unknown>) => string): string {
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
   const diffMins = Math.floor(diffMs / 60000);
   const diffHours = Math.floor(diffMs / 3600000);
   const diffDays = Math.floor(diffMs / 86400000);
 
-  if (diffMins < 1) return "Just now";
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
+  if (diffMins < 1) return t ? t("time.justNow") : "Just now";
+  if (diffMins < 60) return t ? t("time.minutesAgo", { count: diffMins }) : `${diffMins}m ago`;
+  if (diffHours < 24) return t ? t("time.hoursAgo", { count: diffHours }) : `${diffHours}h ago`;
+  if (diffDays < 7) return t ? t("time.daysAgo", { count: diffDays }) : `${diffDays}d ago`;
   return date.toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
@@ -432,7 +432,7 @@ function SharedFiles() {
                             {file.filename}
                           </span>
                           <span className="share-file-item-meta">
-                            {formatFileSize(file.size_bytes)} · {formatRelativeDate(new Date(file.created_at))}
+                            {formatFileSize(file.size_bytes)} · {formatRelativeDate(new Date(file.created_at), t)}
                           </span>
                         </div>
                         {isSelected && <Check size={16} className="text-blue" />}

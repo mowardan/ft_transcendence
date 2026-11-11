@@ -274,7 +274,7 @@ function Dashboard() {
               </svg>
               <div className="storage-ring-center">
                 <span className="storage-big-num">{usedPercentage}%</span>
-                <span className="storage-sub-text">Used</span>
+                <span className="storage-sub-text">{t("dashboard.used") || "Used"}</span>
               </div>
             </div>
 

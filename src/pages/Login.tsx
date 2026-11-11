@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
 import { resendVerification } from "../services/authService";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 
 function Login() {
   const { t } = useTranslation();
@@ -148,6 +149,9 @@ function Login() {
 
   return (
     <main className="login-page">
+      <div className="login-language-picker">
+        <LanguageSwitcher compact />
+      </div>
       <section className="login-card" aria-labelledby="login-title">
         <Link
           to="/login"
@@ -300,6 +304,16 @@ function Login() {
             {t("auth.signUp")}
           </Link>
         </p>
+
+        <footer className="login-legal-links">
+          <Link to="/terms" target="_blank" rel="noopener noreferrer">
+            {t("auth.termsOfService")}
+          </Link>
+          <span aria-hidden="true">•</span>
+          <Link to="/privacy" target="_blank" rel="noopener noreferrer">
+            {t("auth.privacyPolicy")}
+          </Link>
+        </footer>
       </section>
     </main>
   );

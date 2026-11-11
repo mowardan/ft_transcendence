@@ -55,17 +55,17 @@ function getFileIconClass(type: string): string {
   return "file-icon-other";
 }
 
-function formatRelativeDate(date: Date): string {
+function formatRelativeDate(date: Date, t?: (key: string, options?: Record<string, unknown>) => string): string {
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
   const diffMins = Math.floor(diffMs / 60000);
   const diffHours = Math.floor(diffMs / 3600000);
   const diffDays = Math.floor(diffMs / 86400000);
 
-  if (diffMins < 1) return "Just now";
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
+  if (diffMins < 1) return t ? t("time.justNow") : "Just now";
+  if (diffMins < 60) return t ? t("time.minutesAgo", { count: diffMins }) : `${diffMins}m ago`;
+  if (diffHours < 24) return t ? t("time.hoursAgo", { count: diffHours }) : `${diffHours}h ago`;
+  if (diffDays < 7) return t ? t("time.daysAgo", { count: diffDays }) : `${diffDays}d ago`;
   return date.toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
@@ -255,7 +255,7 @@ function FileCard({
           {formatFileSize(fileSize)}
         </td>
         <td className="file-list-cell file-list-date">
-          {formatRelativeDate(uploadedAt)}
+          {formatRelativeDate(uploadedAt, t)}
         </td>
         <td className="file-list-cell file-list-actions">
           {actionsMenu}
@@ -284,7 +284,7 @@ function FileCard({
         <span className="file-card-meta">{formatFileSize(fileSize)}</span>
         <span className="file-card-meta-dot">·</span>
         <span className="file-card-meta">
-          {formatRelativeDate(uploadedAt)}
+          {formatRelativeDate(uploadedAt, t)}
         </span>
       </div>
     </article>

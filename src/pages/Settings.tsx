@@ -156,10 +156,10 @@ function Settings() {
       setApiKey(res.randomKey);
       setApiId(String(res.apiId));
       setShowApiKey(true);
-      setApiKeyMsg("New API Key generated successfully! Make sure to copy it.");
+      setApiKeyMsg(t("settings.apiKeyGenerated") || "New API Key generated successfully! Make sure to copy it.");
     } catch (err) {
       setApiKeyError(
-        err instanceof Error ? err.message : "Failed to generate API Key."
+        err instanceof Error ? err.message : t("settings.apiKeyGenerateFailed") || "Failed to generate API Key."
       );
     } finally {
       setIsGeneratingApiKey(false);
@@ -182,10 +182,10 @@ function Settings() {
       setApiId("");
       setShowApiKey(false);
       clearStoredApiKey();
-      setApiKeyMsg("API Key has been revoked.");
+      setApiKeyMsg(t("settings.apiKeyRevoked") || "API Key has been revoked.");
     } catch (err) {
       setApiKeyError(
-        err instanceof Error ? err.message : "Failed to revoke API Key."
+        err instanceof Error ? err.message : t("settings.apiKeyRevokeFailed") || "Failed to revoke API Key."
       );
     }
   }
@@ -284,7 +284,7 @@ function Settings() {
 
           <h4 className="sub-heading mb-4">
             <Key size={18} className="inline mr-2 text-muted" />
-            <span>Change Password</span>
+            <span>{t("profile.changePassword")}</span>
           </h4>
 
           {passwordSuccess && (
@@ -342,10 +342,10 @@ function Settings() {
         <div className="settings-card">
           <h3 className="settings-section-title">
             <Key size={20} className="text-emerald" />
-            <span>Public API Keys</span>
+            <span>{t("settings.apiKeysTitle")}</span>
           </h3>
           <p className="setting-desc mb-4">
-            Generate and manage your API key to access file endpoints.
+            {t("settings.apiKeysDesc")}
           </p>
 
           {apiKeyMsg && (
@@ -364,7 +364,7 @@ function Settings() {
 
           <div className="settings-row">
             <div>
-              <p className="setting-label">Active API Key</p>
+              <p className="setting-label">{t("settings.activeApiKey")}</p>
               {apiKey ? (
                 <div className="mt-2 flex items-center flex-wrap gap-2">
                   <span
@@ -381,10 +381,10 @@ function Settings() {
                       e.preventDefault();
                       setShowApiKey((prev) => !prev);
                     }}
-                    title={showApiKey ? "Hide Key" : "Show Key"}
+                    title={showApiKey ? t("common.hide") : t("common.show")}
                   >
                     {showApiKey ? <EyeOff size={14} /> : <Eye size={14} />}
-                    <span>{showApiKey ? "Hide" : "Show"}</span>
+                    <span>{showApiKey ? t("common.hide") : t("common.show")}</span>
                   </Button>
                   <Button
                     type="button"
@@ -394,14 +394,14 @@ function Settings() {
                       e.preventDefault();
                       handleCopyApiKey();
                     }}
-                    title="Copy Key"
+                    title={t("common.copy")}
                   >
                     {apiKeyCopied ? <Check size={14} className="text-emerald" /> : <Copy size={14} />}
-                    <span>{apiKeyCopied ? "Copied" : "Copy"}</span>
+                    <span>{apiKeyCopied ? t("common.copied") : t("common.copy")}</span>
                   </Button>
                 </div>
               ) : (
-                <p className="setting-desc mt-1">No API Key generated yet.</p>
+                <p className="setting-desc mt-1">{t("settings.noApiKey")}</p>
               )}
             </div>
 
@@ -412,7 +412,7 @@ function Settings() {
                   size="sm"
                   onClick={handleRevokeApiKey}
                 >
-                  Revoke Key
+                  {t("settings.revokeKey")}
                 </Button>
               ) : (
                 <Button
@@ -422,7 +422,7 @@ function Settings() {
                   disabled={isGeneratingApiKey}
                 >
                   <Key size={14} />
-                  <span>{isGeneratingApiKey ? "Generating..." : "Generate Key"}</span>
+                  <span>{isGeneratingApiKey ? t("settings.generatingKey") : t("settings.generateKey")}</span>
                 </Button>
               )}
             </div>

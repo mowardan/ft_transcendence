@@ -45,8 +45,30 @@ function Dashboard() {
   }, []);
 
   useEffect(() => {
-    fetchDashboardFiles();
-  }, [fetchDashboardFiles]);
+    let isMounted = true;
+    const loadDashboardFiles = async () => {
+      try {
+        const res = await listPublicFiles({ limit: 100 });
+        if (!isMounted) return;
+        const fetchedFiles = res.files || [];
+        setFiles(fetchedFiles);
+        const count =
+          typeof res.pagination?.total_items === "number"
+            ? res.pagination.total_items
+            : typeof res.pagination?.totalItems === "number"
+            ? res.pagination.totalItems
+            : fetchedFiles.length;
+        setTotalFilesCount(count);
+      } catch (err) {
+        console.warn("Could not load files for dashboard:", err);
+      }
+    };
+
+    loadDashboardFiles();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     const getResponse = async () => {

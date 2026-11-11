@@ -109,18 +109,39 @@ function SharedFiles() {
       const res = await listPublicFiles({ limit: 100 });
       const files = res.files || [];
       setMyFiles(files);
-      if (files.length > 0 && !selectedFileId) {
-        setSelectedFileId(String(files[0].id));
+      if (files.length > 0) {
+        setSelectedFileId((prev) => prev ?? String(files[0].id));
       }
     } catch (err) {
       console.warn("Could not load user files for sharing:", err);
       setMyFiles([]);
     }
-  }, [selectedFileId]);
+  }, []);
 
   useEffect(() => {
-    fetchMyFiles();
-  }, [fetchMyFiles]);
+    let isMounted = true;
+    const loadFiles = async () => {
+      try {
+        const res = await listPublicFiles({ limit: 100 });
+        if (!isMounted) return;
+        const files = res.files || [];
+        setMyFiles(files);
+        if (files.length > 0) {
+          setSelectedFileId((prev) => prev ?? String(files[0].id));
+        }
+      } catch (err) {
+        console.warn("Could not load user files for sharing:", err);
+        if (isMounted) {
+          setMyFiles([]);
+        }
+      }
+    };
+
+    loadFiles();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const currentFiles = activeTab === "with-me" ? sharedWithMe : sharedByMe;
   const targetFile =

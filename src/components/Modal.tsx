@@ -6,12 +6,14 @@ type ModalProps = {
   title: string;
   children: React.ReactNode;
   onClose: () => void;
+  size?: "sm" | "md" | "lg" | "xl";
 };
 
 function Modal({
   title,
   children,
   onClose,
+  size,
 }: ModalProps) {
   const { t } = useTranslation();
   const modalCardRef = useRef<HTMLDivElement>(null);
@@ -56,7 +58,10 @@ function Modal({
         }
       }}
     >
-      <div ref={modalCardRef} className="modal-card">
+      <div
+        ref={modalCardRef}
+        className={`modal-card ${size ? `modal-card-${size}` : ""}`.trim()}
+      >
         <header className="modal-header">
           <h2 id="modal-title" className="modal-title">
             {title}

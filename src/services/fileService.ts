@@ -1,5 +1,5 @@
 import { apiRequest } from "./api";
-import type { ApiFile, ApiFileListResponse, ApiShare } from "../types/files";
+import type { ApiFile, ApiFileListResponse, ApiShare, SharedWithMeFile, SharedByMeFile } from "../types/files";
 
 const STORAGE_KEY_API_KEY = "app_public_api_key";
 const STORAGE_KEY_API_ID = "app_public_api_id";
@@ -140,7 +140,7 @@ export async function listPublicFiles(
   if (!res.ok) {
     const errorData = await res.json().catch(() => null);
     throw new Error(
-      errorData?.msg || errorData?.message || `Failed to fetch files (${res.status})`
+      errorData?.msg || errorData?.message || errorData?.errors?.[0]?.msg || `Failed to fetch files (${res.status})`
     );
   }
 
@@ -195,6 +195,7 @@ export async function uploadPublicFile(
     throw new Error(
       errorData?.msg ||
       errorData?.message ||
+      errorData?.errors?.[0]?.msg ||
       `Upload failed with status ${res.status}`
     );
   }
@@ -244,6 +245,34 @@ export async function deletePublicFile(
   }
 }
 
+// GET /api/auth/shared/with-me
+export async function getSharedWithMe(): Promise<SharedWithMeFile[]> {
+  const res = await fetch("/api/auth/shared/with-me", {
+    method: "GET",
+    credentials: "include",
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => null);
+    throw new Error(err?.msg || err?.message || `Failed to fetch shared-with-me (${res.status})`);
+  }
+  const data = await res.json();
+  return data.files || [];
+}
+
+// GET /api/auth/shared/by-me 
+export async function getSharedByMe(): Promise<SharedByMeFile[]> {
+  const res = await fetch("/api/auth/shared/by-me", {
+    method: "GET",
+    credentials: "include",
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => null);
+    throw new Error(err?.msg || err?.message || `Failed to fetch shared-by-me (${res.status})`);
+  }
+  const data = await res.json();
+  return data.files || [];
+}
+
 // POST /api/auth/files/:id/shares
 export async function createFileShare(
   fileId: number | string,
@@ -264,9 +293,12 @@ export async function createFileShare(
 
   if (!res.ok) {
     const errorData = await res.json().catch(() => null);
-    throw new Error(
-      errorData?.msg || errorData?.message || `Failed to share file #${fileId} (${res.status})`
-    );
+    const errorMessage =
+      errorData?.msg ||
+      errorData?.message ||
+      errorData?.errors?.[0]?.msg ||
+      `Failed to share file #${fileId} (${res.status})`;
+    throw new Error(errorMessage);
   }
 
   return res.json();

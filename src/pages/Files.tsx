@@ -12,6 +12,7 @@ import {
 import FileCard from "../components/FileCard";
 import FileUpload from "../components/FileUpload";
 import Modal from "../components/Modal";
+import FilePreviewModal from "../components/FilePreviewModal";
 import Input from "../components/Input";
 import { Button } from "../components/Button";
 import { useFiles } from "../hooks/useFiles";
@@ -64,6 +65,7 @@ function Files() {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showRenameModal, setShowRenameModal] = useState(false);
+  const [previewTargetFile, setPreviewTargetFile] = useState<ApiFile | null>(null);
 
   const [targetFile, setTargetFile] = useState<ApiFile | null>(null);
   const [renameInput, setRenameInput] = useState("");
@@ -190,7 +192,8 @@ function Files() {
   async function getFileBlobUrl(file: ApiFile): Promise<{ url: string; revoke: () => void }> {
     try {
       const blob = await downloadPublicFile(file.id);
-      const url = URL.createObjectURL(blob);
+      const typedBlob = new Blob([blob], { type: file.mime_type || "application/octet-stream" });
+      const url = URL.createObjectURL(typedBlob);
       return { url, revoke: () => URL.revokeObjectURL(url) };
     } catch {
       const stored = allFiles.find((f) => f.file.name === file.filename);
@@ -207,9 +210,8 @@ function Files() {
     }
   }
 
-  async function handlePreview(file: ApiFile) {
-    const { url } = await getFileBlobUrl(file);
-    window.open(url, "_blank");
+  function handlePreview(file: ApiFile) {
+    setPreviewTargetFile(file);
   }
 
   async function handleDownload(file: ApiFile) {
@@ -586,6 +588,13 @@ function Files() {
           </div>
         </Modal>
       )}
+
+      {/* File Preview Modal */}
+      <FilePreviewModal
+        file={previewTargetFile}
+        onClose={() => setPreviewTargetFile(null)}
+        onDownload={handleDownload}
+      />
     </div>
   );
 }

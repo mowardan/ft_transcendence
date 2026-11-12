@@ -17,6 +17,29 @@ export interface ApiShare {
   expires_at: string;
 }
 
+//GET /shared/with-me
+export interface SharedWithMeFile {
+  id: number;
+  filename: string;
+  mime_type: string;
+  size_bytes: number;
+  created_at: string;
+  expires_at: string;
+  permission: string;
+}
+
+// GET /shared/by-me
+export interface SharedByMeFile {
+  id: number;
+  filename: string;
+  mime_type: string;
+  size_bytes: number;
+  created_at: string;
+  expires_at: string;
+  permission: string;
+  recipient_email: string | null;
+}
+
 export interface StoredFile {
   id: string;
   file: File;

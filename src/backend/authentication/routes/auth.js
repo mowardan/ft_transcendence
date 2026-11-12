@@ -29,7 +29,7 @@ const crypto = require('crypto');
 const { verifyState } = require('../services/googleOAuthVerify');
 const { downloadFile } = require('../controllers/fileController');
 const authenticateJWT = require("../authenticateJWT");
-const { getSharedByMe , getSahredWithMe } = require("../controllers/sharedFilesController")
+const { getSharedByMe, getSharedWithMe } = require("../controllers/sharedFilesController");
 const { confirmTotpEnrollement, disableTotp, verifyTotpLogin, totpController } = require('../controllers/totpController');
 const {
   fileUpload,
@@ -140,9 +140,9 @@ router.post('/resend-verification', limiterResendVerification, validateEmail, va
 
 router.get('/files/:id/download', authenticateJWT, downloadFile);
 
-router.get('/shared/with-me', authenticateJWT, getSahredWithMe);
+router.get('/shared/with-me', authenticateJWT, getSharedWithMe);
 
-router.get('shared/by-me',authenticateJWT, getSharedByMe);
+router.get('/shared/by-me',authenticateJWT, getSharedByMe);
 
 router.post('/files/:id/shares', authenticateJWT,validateShareEmail, validateResult, createShare);
 

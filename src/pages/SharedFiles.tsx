@@ -13,16 +13,25 @@ import {
   Video,
   File as FileIcon,
   Eye,
+  AlertCircle,
 } from "lucide-react";
 
 import FileCard from "../components/FileCard";
 import FileUpload from "../components/FileUpload";
 import Modal from "../components/Modal";
+import FilePreviewModal from "../components/FilePreviewModal";
 import { Button } from "../components/Button";
 import { useI18n } from "../i18n";
 import { useFiles } from "../hooks/useFiles";
-import { listPublicFiles, uploadPublicFile, createFileShare } from "../services/fileService";
-import type { StoredFile, SharePermission, ApiFile } from "../types/files";
+import {
+  listPublicFiles,
+  uploadPublicFile,
+  createFileShare,
+  getSharedWithMe,
+  getSharedByMe,
+  downloadPublicFile,
+} from "../services/fileService";
+import type { SharePermission, ApiFile, SharedWithMeFile, SharedByMeFile } from "../types/files";
 import { formatFileSize } from "../utils/fileSize";
 
 type TabType = "with-me" | "by-me";
@@ -83,18 +92,21 @@ function SharedFiles() {
     checkAuth();
   }, [navigate]);
 
-  const { allFiles, addFile } = useFiles();
+  const { addFile } = useFiles();
 
   const [activeTab, setActiveTab] = useState<TabType>("with-me");
-  const [sharedWithMe, setSharedWithMe] = useState<StoredFile[]>([]);
-  const [sharedByMe, setSharedByMe] = useState<StoredFile[]>([]);
+  const [sharedWithMe, setSharedWithMe] = useState<SharedWithMeFile[]>([]);
+  const [sharedByMe, setSharedByMe] = useState<SharedByMeFile[]>([]);
   const [myFiles, setMyFiles] = useState<ApiFile[]>([]);
+  const [listLoading, setListLoading] = useState(false);
+  const [listError, setListError] = useState<string | null>(null);
 
   // Modals state
   const [showShareModal, setShowShareModal] = useState(false);
   const [isUploadingInModal, setIsUploadingInModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [targetFileId, setTargetFileId] = useState<string | null>(null);
+  const [targetFileId, setTargetFileId] = useState<number | null>(null);
+  const [previewTargetFile, setPreviewTargetFile] = useState<SharedWithMeFile | SharedByMeFile | null>(null);
 
   // Sharing form state inside modal
   const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
@@ -124,6 +136,21 @@ function SharedFiles() {
     }
   }, []);
 
+  // Fetch shared lists
+  const fetchSharedLists = useCallback(async () => {
+    setListLoading(true);
+    setListError(null);
+    try {
+      const [withMe, byMe] = await Promise.all([getSharedWithMe(), getSharedByMe()]);
+      setSharedWithMe(withMe);
+      setSharedByMe(byMe);
+    } catch (err) {
+      setListError(err instanceof Error ? err.message : "Failed to load shared files.");
+    } finally {
+      setListLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     let isMounted = true;
     const loadFiles = async () => {
@@ -144,18 +171,16 @@ function SharedFiles() {
     };
 
     loadFiles();
+    fetchSharedLists();
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [fetchSharedLists]);
 
   const currentFiles = activeTab === "with-me" ? sharedWithMe : sharedByMe;
-  const targetFile =
-    sharedWithMe.find((f) => f.id === targetFileId) ??
-    sharedByMe.find((f) => f.id === targetFileId) ??
-    null;
+  const targetFile = currentFiles.find((f) => f.id === targetFileId) ?? null;
 
-  const deleteFile = useCallback((id: string) => {
+  const deleteFile = useCallback((id: number) => {
     if (activeTab === "with-me") {
       setSharedWithMe((prev) => prev.filter((f) => f.id !== id));
     } else {
@@ -163,45 +188,60 @@ function SharedFiles() {
     }
   }, [activeTab]);
 
-  function handleDeleteClick(id: string) {
+  function handleDeleteClick(id: number) {
     setTargetFileId(id);
     setShowDeleteModal(true);
   }
 
   function handleDeleteConfirm() {
-    if (targetFileId) {
+    if (targetFileId !== null) {
       deleteFile(targetFileId);
     }
     setShowDeleteModal(false);
     setTargetFileId(null);
   }
 
-  function handleDownload(file: File) {
-    const url = URL.createObjectURL(file);
+  async function getFileBlobUrl(file: ApiFile | SharedWithMeFile | SharedByMeFile): Promise<{ url: string; revoke: () => void }> {
+    try {
+      const blob = await downloadPublicFile(file.id);
+      const typedBlob = new Blob([blob], { type: file.mime_type || "application/octet-stream" });
+      const url = URL.createObjectURL(typedBlob);
+      return { url, revoke: () => URL.revokeObjectURL(url) };
+    } catch {
+      const fallback = new Blob(
+        [`File: ${file.filename}\nType: ${file.mime_type}\nSize: ${formatFileSize(file.size_bytes)}`],
+        { type: file.mime_type || "text/plain" }
+      );
+      const url = URL.createObjectURL(fallback);
+      return { url, revoke: () => URL.revokeObjectURL(url) };
+    }
+  }
+
+  function handlePreview(file: SharedWithMeFile | SharedByMeFile) {
+    setPreviewTargetFile(file);
+  }
+
+  async function handleDownload(file: ApiFile | SharedWithMeFile | SharedByMeFile) {
+    const { url, revoke } = await getFileBlobUrl(file);
     const a = document.createElement("a");
     a.href = url;
-    a.download = file.name;
+    a.download = file.filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    setTimeout(revoke, 1000);
   }
 
-  function handlePreview(file: File) {
-    const url = URL.createObjectURL(file);
-    window.open(url, "_blank");
-  }
-
-  function handleDirectShare(file: File) {
+  function handleDirectShare(file: SharedWithMeFile | SharedByMeFile) {
     if (navigator.share) {
       navigator
         .share({
-          title: file.name,
-          text: `Shared file: ${file.name} (${formatFileSize(file.size)})`,
+          title: file.filename,
+          text: `Shared file: ${file.filename} (${formatFileSize(file.size_bytes)})`,
         })
         .catch(() => { });
     } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(`Shared File: ${file.name}`);
+      navigator.clipboard.writeText(`Shared File: ${file.filename}`);
     }
   }
 
@@ -252,6 +292,8 @@ function SharedFiles() {
         expiresDate.toISOString()
       );
       setShareNotice(t("shared.shareSuccess", `File shared with ${recipientEmail} successfully!`));
+      fetchSharedLists();
+      setActiveTab("by-me");
       setTimeout(() => {
         setShowShareModal(false);
         setShareNotice(null);
@@ -324,8 +366,31 @@ function SharedFiles() {
         </button>
       </nav>
 
+      {/* Error Banner */}
+      {listError && (
+        <div className="files-error-banner animate-fade-in">
+          <AlertCircle size={18} />
+          <span>{listError}</span>
+          <button
+            type="button"
+            className="ml-auto underline text-xs cursor-pointer"
+            onClick={fetchSharedLists}
+          >
+            {t("common.retry") || "Retry"}
+          </button>
+        </div>
+      )}
+
+      {/* Loading State */}
+      {listLoading && (
+        <div className="files-loading" role="status" aria-live="polite">
+          <div className="files-loading-spinner" />
+          <span>{t("common.loading") || "Loading shared files..."}</span>
+        </div>
+      )}
+
       {/* Content Area */}
-      {currentFiles.length === 0 ? (
+      {!listLoading && currentFiles.length === 0 ? (
         <div className="files-empty-state">
           <div className="files-empty-icon">
             <FolderOpen size={36} />
@@ -352,20 +417,21 @@ function SharedFiles() {
             </Button>
           )}
         </div>
-      ) : (
+      ) : !listLoading ? (
         <div className="files-grid">
-          {currentFiles.map((storedFile) => (
+          {currentFiles.map((file) => (
             <FileCard
-              key={storedFile.id}
-              storedFile={storedFile}
-              onDownload={() => handleDownload(storedFile.file)}
-              onPreview={() => handlePreview(storedFile.file)}
-              onShare={() => handleDirectShare(storedFile.file)}
-              onDelete={() => handleDeleteClick(storedFile.id)}
+              key={`${file.id}-${activeTab}`}
+              apiFile={file}
+              variant="grid"
+              onDownload={() => handleDownload(file)}
+              onPreview={() => handlePreview(file)}
+              onShare={() => handleDirectShare(file)}
+              onDelete={() => handleDeleteClick(file.id)}
             />
           ))}
         </div>
-      )}
+      ) : null}
 
       {/* Share File Modal */}
       {showShareModal && (
@@ -546,7 +612,7 @@ function SharedFiles() {
         >
           <p className="modal-message">
             {targetFile
-              ? t("shared.removeMessage", { name: targetFile.file.name })
+              ? t("shared.removeMessage", { name: targetFile.filename })
               : t("shared.removeMessageGeneric")}
           </p>
 
@@ -571,6 +637,13 @@ function SharedFiles() {
           </div>
         </Modal>
       )}
+
+      {/* File Preview Modal */}
+      <FilePreviewModal
+        file={previewTargetFile}
+        onClose={() => setPreviewTargetFile(null)}
+        onDownload={handleDownload}
+      />
     </div>
   );
 }

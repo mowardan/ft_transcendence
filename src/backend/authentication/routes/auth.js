@@ -22,6 +22,8 @@ const {
   updateUserInfo,
 } = require("../controllers/authController");
 
+const { resendVerification } = require('../controllers/emailVerificationController');
+
 const updateAvatar = require('../middlewares/updateAvatar');
 
 const crypto = require('crypto');
@@ -29,7 +31,7 @@ const crypto = require('crypto');
 const { verifyState } = require('../services/googleOAuthVerify');
 const { downloadFile } = require('../controllers/fileController');
 const authenticateJWT = require("../authenticateJWT");
-const { getSharedByMe, getSharedWithMe } = require("../controllers/sharedFilesController");
+const { getSharedByMe, getSharedWithMe, deleteShare } = require("../controllers/sharedFilesController");
 const { confirmTotpEnrollement, disableTotp, verifyTotpLogin, totpController } = require('../controllers/totpController');
 const {
   fileUpload,
@@ -166,7 +168,7 @@ router.post('/api-key/generate', authenticateJWT, generateApiKey);
 router.post('/logout', LogoutHandler);
 
 router.delete('/api-key/revoke/:id', authenticateJWT, validateIdParameter, validateResult, revokeApiKey);
-
+router.delete('/shared/:shared', authenticateJWT, deleteShare);
 router.delete('/files/:id', authenticateJWT, validateIdParameter, validateResult, deleteFile);
 
 module.exports = router;

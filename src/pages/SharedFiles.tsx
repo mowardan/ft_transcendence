@@ -21,7 +21,7 @@ import Modal from "../components/Modal";
 import { Button } from "../components/Button";
 import { useI18n } from "../i18n";
 import { useFiles } from "../hooks/useFiles";
-import { listPublicFiles, uploadPublicFile } from "../services/fileService";
+import { listPublicFiles, uploadPublicFile, createFileShare } from "../services/fileService";
 import type { StoredFile, SharePermission, ApiFile } from "../types/files";
 import { formatFileSize } from "../utils/fileSize";
 
@@ -98,11 +98,17 @@ function SharedFiles() {
 
   // Sharing form state inside modal
   const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
-  const [recipient, setRecipient] = useState("");
+  const [recipientEmail, setRecipientEmail] = useState<string>("");
+  const [expiresAt, setExpiresAt] = useState<string>(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 7);
+    return d.toISOString().slice(0, 16);
+  });
   const permission: SharePermission = "view";
   void permission;
   const [shareNotice, setShareNotice] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [isSharing, setIsSharing] = useState(false);
 
   const fetchMyFiles = useCallback(async () => {
     try {
@@ -203,17 +209,17 @@ function SharedFiles() {
     setIsUploadingInModal(false);
     setShareNotice(null);
     setValidationError(null);
-    setRecipient("");
+    setRecipientEmail("");
+    const d = new Date();
+    d.setDate(d.getDate() + 7);
+    setExpiresAt(d.toISOString().slice(0, 16));
     fetchMyFiles();
-    if (myFiles.length > 0) {
-      setSelectedFileId(String(myFiles[0].id));
-    } else {
-      setSelectedFileId(null);
-    }
+    if (myFiles.length > 0) setSelectedFileId(String(myFiles[0].id));
+    else setSelectedFileId(null);
     setShowShareModal(true);
   }
 
-  function handleShareSubmit() {
+  async function handleShareSubmit() {
     setValidationError(null);
     setShareNotice(null);
 
@@ -222,31 +228,41 @@ function SharedFiles() {
       return;
     }
 
-    if (!recipient.trim()) {
-      setValidationError(t("files.shareEmailRequired", "Please enter recipient address"));
+    if (!recipientEmail.trim()) {
+      setValidationError(t("files.shareEmailRequired", "Please enter recipient email"));
       return;
     }
 
-    const chosen = myFiles.find((f) => String(f.id) === selectedFileId);
-    if (chosen) {
-      const stored = allFiles.find((f) => f.file.name === chosen.filename);
-      const fileObj = stored?.file ?? new File([], chosen.filename, { type: chosen.mime_type });
-      const newEntry: StoredFile = {
-        id: `shared-${chosen.id}-${Date.now()}`,
-        file: fileObj,
-        uploadedAt: new Date(),
-        owner: recipient.trim(),
-      };
-      setSharedByMe((prev) => [newEntry, ...prev]);
-      setActiveTab("by-me");
+    if (!expiresAt) {
+      setValidationError("Please choose an expiration date.");
+      return;
     }
 
-    setShareNotice(
-      t(
-        "shared.backendSharePending",
-        "The backend sharing API endpoint is not yet implemented on the server."
-      )
-    );
+    const expiresDate = new Date(expiresAt);
+    if (Number.isNaN(expiresDate.getTime()) || expiresDate <= new Date()) {
+      setValidationError("Expiration date must be a valid future date.");
+      return;
+    }
+
+    setIsSharing(true);
+    try {
+      await createFileShare(
+        Number(selectedFileId),
+        recipientEmail.trim(),
+        expiresDate.toISOString()
+      );
+      setShareNotice(t("shared.shareSuccess", `File shared with ${recipientEmail} successfully!`));
+      setTimeout(() => {
+        setShowShareModal(false);
+        setShareNotice(null);
+      }, 1800);
+    } catch (err) {
+      setValidationError(
+        err instanceof Error ? err.message : "Failed to share file."
+      );
+    } finally {
+      setIsSharing(false);
+    }
   }
 
   async function handleModalUpload(file: File) {
@@ -444,16 +460,32 @@ function SharedFiles() {
 
               {/* Recipient and Permission inputs */}
               <div className="share-form" style={{ marginTop: 0 }}>
+                {/* Email field */}
                 <div className="share-field">
                   <label htmlFor="modal-recipient-input">
-                    {t("shared.recipient")}
+                    {t("shared.recipient", "Recipient Email")}
                   </label>
                   <input
                     id="modal-recipient-input"
-                    type="text"
-                    value={recipient}
-                    onChange={(e) => setRecipient(e.target.value)}
-                    placeholder={t("shared.recipientPlaceholder")}
+                    type="email"
+                    value={recipientEmail}
+                    onChange={(e) => setRecipientEmail(e.target.value)}
+                    placeholder={t("shared.recipientPlaceholder", "colleague@example.com")}
+                    className="share-input"
+                  />
+                </div>
+
+                {/* Expiry */}
+                <div className="share-field">
+                  <label htmlFor="modal-expires-input">
+                    {t("shared.expiresAt", "Expires at")}
+                  </label>
+                  <input
+                    id="modal-expires-input"
+                    type="datetime-local"
+                    value={expiresAt}
+                    min={new Date(Date.now() + 60000).toISOString().slice(0, 16)}
+                    onChange={(e) => setExpiresAt(e.target.value)}
                     className="share-input"
                   />
                 </div>
@@ -492,8 +524,9 @@ function SharedFiles() {
                     variant="primary"
                     size="md"
                     onClick={handleShareSubmit}
+                    disabled={isSharing}
                   >
-                    {t("common.share")}
+                    {isSharing ? (t("common.saving", "Sharing...")) : t("common.share")}
                   </Button>
                 </div>
               </div>

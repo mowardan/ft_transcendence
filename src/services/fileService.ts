@@ -1,5 +1,5 @@
 import { apiRequest } from "./api";
-import type { ApiFile, ApiFileListResponse } from "../types/files";
+import type { ApiFile, ApiFileListResponse, ApiShare } from "../types/files";
 
 const STORAGE_KEY_API_KEY = "app_public_api_key";
 const STORAGE_KEY_API_ID = "app_public_api_id";
@@ -244,7 +244,35 @@ export async function deletePublicFile(
   }
 }
 
-// GET /api/auth/files/:id/download - download file binary from backend
+// POST /api/auth/files/:id/shares
+export async function createFileShare(
+  fileId: number | string,
+  recipientEmail: string,
+  expiresAt: string
+): Promise<{ share: ApiShare }> {
+  const res = await fetch(`/api/auth/files/${fileId}/shares`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      recipient_email: recipientEmail.trim(),
+      expires_at: expiresAt,
+    }),
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(
+      errorData?.msg || errorData?.message || `Failed to share file #${fileId} (${res.status})`
+    );
+  }
+
+  return res.json();
+}
+
+// GET /api/auth/files/:id/download
 export async function downloadPublicFile(
   id: number | string
 ): Promise<Blob> {

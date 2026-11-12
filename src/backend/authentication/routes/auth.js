@@ -22,8 +22,6 @@ const {
   updateUserInfo,
 } = require("../controllers/authController");
 
-const { resendVerification } = require('../controllers/emailVerificationController');
-
 const updateAvatar = require('../middlewares/updateAvatar');
 
 const crypto = require('crypto');

@@ -49,8 +49,7 @@ function ChangePasswordForm() {
     setIsSaving(true);
 
     try {
-      // Replace with your actual auth/session mechanism.
-      const token = "";
+      const token = localStorage.getItem("auth_token") || "";
 
       await changePassword(token, {
         currentPassword,

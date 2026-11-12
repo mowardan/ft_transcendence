@@ -6,20 +6,22 @@ import type {
 } from "../types/user";
 
 export function getProfile(token: string) {
-  return apiRequest<UserProfile>("/api/users/me", {
+  return apiRequest<UserProfile>("/api/auth/me", {
     method: "GET",
     token,
   });
 }
 
 export function updateProfile(
-  token: string,
+  _token: string,
   data: UpdateProfileRequest
 ) {
-  return apiRequest<UserProfile>("/api/users/me", {
+  return apiRequest<{ msg?: string; message?: string }>("/api/auth/users/me", {
     method: "PATCH",
-    token,
-    body: JSON.stringify(data),
+    credentials: "include",
+    body: JSON.stringify({
+      fullName: data.fullName,
+    }),
   });
 }
 
@@ -27,12 +29,43 @@ export function changePassword(
   token: string,
   data: ChangePasswordRequest
 ) {
-  return apiRequest<{ message: string }>(
-    "/api/users/me/password",
+  return apiRequest<{ msg?: string; message?: string }>(
+    "/api/auth/update-password",
     {
       method: "PATCH",
       token,
+      credentials: "include",
       body: JSON.stringify(data),
     }
   );
 }
+
+export function updateAvatar(token: string, avatarUrl: string) {
+  return apiRequest<{ message?: string; status?: string; avatarUrl?: string }>(
+    "/api/auth/avatar",
+    {
+      method: "PATCH",
+      token,
+      credentials: "include",
+      body: JSON.stringify({ avatarUrl }),
+    }
+  );
+}
+
+export function updateEmailNotification(
+  token: string,
+  email_notification: boolean
+) {
+  return apiRequest<{ msg?: string; message?: string; email_notification?: boolean }>(
+    "/api/auth/email-notif",
+    {
+      method: "PATCH",
+      token,
+      credentials: "include",
+      body: JSON.stringify({
+        email_notification,
+      }),
+    }
+  );
+}
+

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Status</title>
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --panel: #ffffff;
+      --soft: #f8fafc;
+      --line: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --ok: #16a34a;
+      --ok-bg: #ecfdf3;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-line: #fecaca;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { color-scheme: light; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.55;
+      padding: 56px 20px 40px;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* ---------- Header ---------- */
+    header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(26px, 4vw, 34px);
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    /* ---------- Overall banner ---------- */
+    .overview {
+      margin-top: 32px;
+      padding: 28px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      transition: background-color .3s ease, border-color .3s ease;
+    }
+
+    .overview[data-state="bad"] {
+      background: var(--bad-bg);
+      border-color: var(--bad-line);
+    }
+
+    .overview-main {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .icon {
+      flex: none;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--warn);
+      transition: background-color .3s ease;
+    }
+
+    .icon svg {
+      width: 28px;
+      height: 28px;
+      display: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .overview[data-state="warn"] .icon .i-warn,
+    .overview[data-state="ok"]   .icon .i-ok,
+    .overview[data-state="bad"]  .icon .i-bad { display: block; }
+
+    .overview[data-state="ok"]  .icon { background: var(--ok); }
+    .overview[data-state="bad"] .icon { background: var(--bad); }
+
+    .overview h2 {
+      margin: 0 0 2px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .summary {
+      margin: 4px 0 0;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .overview[data-state="bad"] .summary { color: #b91c1c; }
+
+    /* Segmented bar: one labelled segment per service */
+    .bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .seg-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .seg {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--warn);
+      transition: background-color .3s ease;
+    }
+
+    .seg.online, .seg.operational { background: var(--ok); }
+    .seg.offline, .seg.outage     { background: var(--bad); }
+    .seg.degraded, .seg.checking  { background: var(--warn); }
+
+    .seg-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .overview-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .overview[data-state="bad"] .overview-foot { border-top-color: var(--bad-line); }
+
+    .overview-foot strong {
+      color: var(--text);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- Services ---------- */
+    .services-title {
+      margin: 40px 0 12px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .services {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .service {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 4px 16px;
+      padding: 18px 24px;
+      transition: background-color .3s ease;
+    }
+
+    .service + .service { border-top: 1px solid var(--line); }
+
+    .service[data-state="bad"] { background: var(--bad-bg); }
+
+    .service h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .service .muted {
+      grid-column: 1;
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .service[data-state="bad"] .muted { color: var(--bad); }
+
+    .service .status {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+
+    .muted { color: var(--muted); }
+
+    /* ---------- Status pill ---------- */
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px 5px 10px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: capitalize;
+      white-space: nowrap;
+      color: var(--warn);
+      background: var(--warn-bg);
+    }
+
+    .status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status.online, .status.operational { color: var(--ok); background: var(--ok-bg); }
+    .status.offline, .status.outage     { color: var(--bad); background: var(--bad-bg); }
+    .status.degraded, .status.checking  { color: var(--warn); background: var(--warn-bg); }
+
+    /* The overall text is a headline, not a pill */
+    #overall {
+      margin: 0;
+      padding: 0;
+      background: none;
+      display: block;
+      border-radius: 0;
+      font-size: clamp(24px, 4.5vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      text-transform: none;
+      color: var(--text);
+    }
+
+    #overall::before { display: none; }
+
+    .overview[data-state="ok"]  #overall { color: var(--ok); }
+    .overview[data-state="bad"] #overall { color: var(--bad); }
+
+    .status.checking::before { animation: pulse 1.4s ease-in-out infinite; }
+
+    @keyframes pulse { 50% { opacity: .25; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .status.checking::before { animation: none; }
+      .seg, .overview, .service { transition: none; }
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* ---------- Mobile ---------- */
+    @media (max-width: 520px) {
+      body { padding: 36px 16px 28px; }
+      .overview { padding: 22px 20px; }
+      .overview-main { gap: 14px; }
+      .icon { width: 46px; height: 46px; }
+      .service { padding: 16px 18px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <h1>System Status</h1>
+      <p class="subtitle">Live health monitoring for our infrastructure.</p>
+    </header>
+
+    <section class="overview" id="overview" data-state="warn" aria-labelledby="overview-title">
+      <div class="overview-main">
+        <div class="icon" aria-hidden="true">
+          <svg class="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          <svg class="i-warn" viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/></svg>
+          <svg class="i-bad" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>
+        </div>
+
+        <div>
+          <h2 id="overview-title">Overall system status</h2>
+          <p id="overall" class="status checking" aria-live="polite">Checking...</p>
+          <p id="overview-summary" class="summary">Waiting for the first check</p>
+        </div>
+      </div>
+
+      <div class="bar">
+        <div class="seg-wrap">
+          <span id="bar-backend" class="seg checking"></span>
+          <span class="seg-label">Backend</span>
+        </div>
+        <div class="seg-wrap">
+          <span id="bar-database" class="seg checking"></span>
+          <span class="seg-label">PostgreSQL</span>
+        </div>
+        <div class="seg-wrap">
+          <span id="bar-nginx" class="seg checking"></span>
+          <span class="seg-label">Nginx</span>
+        </div>
+      </div>
+
+      <div class="overview-foot">
+        <span>Last checked</span>
+        <strong id="last-check">Waiting...</strong>
+      </div>
+    </section>
+
+    <h2 class="services-title">Services</h2>
+
+    <section class="services">
+      <article class="service" data-state="warn">
+        <h3>Backend</h3>
+        <p id="backend-message" class="muted">Waiting for check</p>
+        <span id="backend" class="status checking">Checking...</span>
+      </article>
+
+      <article class="service" data-state="warn">
+        <h3>PostgreSQL</h3>
+        <p id="database-message" class="muted">Waiting for check</p>
+        <span id="database" class="status checking">Checking...</span>
+      </article>
+
+      <article class="service" data-state="warn">
+        <h3>Nginx</h3>
+        <p id="nginx-message" class="muted">Waiting for check</p>
+        <span id="nginx" class="status checking">Checking...</span>
+      </article>
+    </section>
+
+    <p class="footer">
+      The server runs its checks every 30 seconds. This page refreshes every 5 seconds.
+    </p>
+  </main>
+
+  <script>
+    const SERVICES = ["backend", "database", "nginx"];
+    const DOWN = ["offline", "outage", "down"];
+
+    const OVERALL_LABELS = {
+      operational: "All systems operational",
+      online: "All systems operational",
+      degraded: "Some systems are degraded",
+      outage: "Some services are down",
+      offline: "Some services are down",
+      checking: "Checking..."
+    };
+
+    const STATE = {
+      operational: "ok",
+      online: "ok",
+      degraded: "warn",
+      checking: "warn",
+      outage: "bad",
+      offline: "bad"
+    };
+
+    function updateStatus(elementId, status) {
+      const element = document.getElementById(elementId);
+
+      element.textContent = status;
+      element.className = `status ${status}`;
+
+      const row = element.closest(".service");
+      if (row) row.dataset.state = STATE[status] || (DOWN.includes(status) ? "bad" : "warn");
+    }
+
+    function updateOverall(status, labelOverride) {
+      const element = document.getElementById("overall");
+
+      element.textContent = labelOverride || OVERALL_LABELS[status] || status;
+      element.className = `status ${status}`;
+
+      document.getElementById("overview").dataset.state =
+        STATE[status] || (DOWN.includes(status) ? "bad" : "warn");
+    }
+
+    async function refreshStatus() {
+      try {
+        const response = await fetch("/status");
+
+        if (!response.ok) {
+          throw new Error("Unable to retrieve status");
+        }
+
+        const data = await response.json();
+
+        // Any service that is down turns the whole page red
+        const anyDown = SERVICES.some(
+          (key) => DOWN.includes(data.services[key].status)
+        );
+
+        updateOverall(anyDown ? "outage" : data.overall);
+
+        const downCount = SERVICES.filter(
+          (key) => DOWN.includes(data.services[key].status)
+        ).length;
+
+        document.getElementById("overview-summary").textContent =
+          downCount === 0
+            ? `${SERVICES.length} of ${SERVICES.length} services are running`
+            : `${downCount} of ${SERVICES.length} services ${downCount === 1 ? "is" : "are"} down`;
+
+        document.getElementById("last-check").textContent =
+          data.lastCheckedAt
+            ? new Date(data.lastCheckedAt).toLocaleString()
+            : "Not checked yet";
+
+        for (const key of SERVICES) {
+          const service = data.services[key];
+
+          updateStatus(key, service.status);
+          document.getElementById(`bar-${key}`).className = `seg ${service.status}`;
+
+          document.getElementById(`${key}-message`).textContent =
+            service.message;
+        }
+      } catch (error) {
+        updateOverall("offline", "Can't reach the status service");
+        document.getElementById("last-check").textContent =
+          "Status API unavailable";
+        document.getElementById("overview-summary").textContent =
+          "The status of the services is unknown right now";
+
+        for (const key of SERVICES) {
+          document.getElementById(`bar-${key}`).className = "seg offline";
+        }
+      }
+    }
+
+    refreshStatus();
+    setInterval(refreshStatus, 5000);
+  </script>
+</body>
+</html>

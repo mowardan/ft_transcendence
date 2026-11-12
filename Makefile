@@ -1,33 +1,32 @@
 NAME = transcendence
 
-COMPOSE = docker compose
+COMPOSE = docker compose --env-file ./src/backend/authentication/.env
 COMPOSE_FILE = docker-compose.yml
 
-all: build up
+all: up
 
-build:
-	$(COMPOSE) -f $(COMPOSE_FILE) build
-
+aistor:
+	@$(COMPOSE) up -d aistor-server
 up:
-	$(COMPOSE) -f $(COMPOSE_FILE) up -d
+	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --build
 
 down:
-	$(COMPOSE) -f $(COMPOSE_FILE) down
+	@$(COMPOSE) -f $(COMPOSE_FILE) down
 
 stop:
-	$(COMPOSE) -f $(COMPOSE_FILE) stop
+	@$(COMPOSE) -f $(COMPOSE_FILE) stop
 
 start:
-	$(COMPOSE) -f $(COMPOSE_FILE) start
+	@$(COMPOSE) -f $(COMPOSE_FILE) start
 
 restart:
-	$(COMPOSE) -f $(COMPOSE_FILE) restart
+	@$(COMPOSE) -f $(COMPOSE_FILE) restart
 
 logs:
-	$(COMPOSE) -f $(COMPOSE_FILE) logs -f
+	@$(COMPOSE) -f $(COMPOSE_FILE) logs -f
 
 ps:
-	$(COMPOSE) -f $(COMPOSE_FILE) ps
+	@$(COMPOSE) -f $(COMPOSE_FILE) ps
 
 clean: down
 	docker system prune -f

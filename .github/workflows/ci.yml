@@ -2,11 +2,7 @@ name: CI
 
 on:
   push:
-    branches:
-      - frontend
   pull_request:
-    branches:
-      - frontend
   workflow_dispatch:
 
 concurrency:
@@ -16,33 +12,36 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  NODE_VERSION: "24"
+
 jobs:
-  validate-and-build:
-    name: Lint, Typecheck & Build
-    runs-on: ubuntu-latest
+  frontend:
+    name: Frontend lint + build
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Set up Node.js LTS
-        uses: actions/setup-node@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
-      - name: Install dependencies (clean)
+      - name: Install frontend dependencies
         run: npm ci
 
       - name: Run ESLint
         run: npm run lint
 
-      - name: Run TypeScript check & Vite build
+      - name: Build frontend app
         run: npm run build
 
-      - name: Upload build artifact
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/frontend' || github.ref == 'refs/heads/main')
+      - name: Upload frontend build artifact
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         uses: actions/upload-artifact@v4
         with:
           name: frontend-dist
@@ -50,43 +49,117 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  docker-build:
-    name: Docker Build Validation
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+  backend-tests:
+    name: Backend auth tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: secure_file_sharing_platform_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U admin -d secure_file_sharing_platform_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build Docker image (dry run)
-        uses: docker/build-push-action@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
         with:
-          context: .
-          file: ./Dockerfile
-          push: false
-          tags: ft_transcendence/frontend:test
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: src/backend/authentication/package-lock.json
 
-  ci-status:
-    name: CI Quality Gate
-    runs-on: ubuntu-latest
-    needs: [validate-and-build, docker-build]
+      - name: Install backend dependencies
+        working-directory: src/backend/authentication
+        run: npm ci
+
+      - name: Run authentication tests
+        working-directory: src/backend/authentication
+        env:
+          NODE_ENV: test
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_DIALECT: postgres
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: secure_file_sharing_platform_test
+          JWT_SECRET_KEY: test-secret-for-ci
+          TEST_USERNAME: ci-user
+          TEST_EMAIL: ci@example.com
+          TEST_PASSWORD: ciPassword123
+        run: npm test
+
+  docker:
+    name: Docker build validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Validate frontend Docker build
+        run: docker build -t ft-transcendence-frontend:ci .
+
+      - name: Validate backend Docker build
+        run: docker build -t ft-transcendence-backend:ci -f src/Dockerfile src
+
+      - name: Validate nginx Docker build
+        run: docker build -t ft-transcendence-nginx:ci -f nginx/Dockerfile nginx
+
+      - name: Prepare CI-safe backend .env for compose validation
+        run: |
+          mkdir -p src/backend/authentication
+          cat > src/backend/authentication/.env <<'EOF'
+          POSTGRES_USER=admin
+          POSTGRES_PASSWORD=postgres
+          POSTGRES_DB=secure_file_sharing_platform_test
+          DB_HOST=pg
+          DB_DIALECT=postgres
+          DB_PORT=5432
+          JWT_SECRET_KEY=test-secret-for-ci
+          JWT_EXPIRATION_TIME=5h
+          BACKEND_PORT=8081
+          SERVER_PORT=5400
+          NODE_ENV=test
+          TEST_USERNAME=ci-user
+          TEST_EMAIL=ci@example.com
+          TEST_PASSWORD=ciPassword123
+          APP_BASE_URL=http://localhost:5400
+          EOF
+
+      - name: Validate docker-compose config
+        run: docker compose config --quiet
+
+  quality-gate:
+    name: CI quality gate
+    runs-on: ubuntu-24.04
+    needs: [frontend, backend-tests, docker]
     if: always()
 
     steps:
-      - name: Check overall CI result
+      - name: Check all required jobs passed
         run: |
-          if [ "${{ needs.validate-and-build.result }}" = "success" ] && [ "${{ needs.docker-build.result }}" = "success" ]; then
-            echo "CI quality gate passed successfully."
+          if [ "${{ needs.frontend.result }}" = "success" ] && \
+             [ "${{ needs.backend-tests.result }}" = "success" ] && \
+             [ "${{ needs.docker.result }}" = "success" ]; then
+            echo "All CI checks passed successfully."
             exit 0
-          else
-            echo "CI quality gate failed."
-            echo "validate-and-build: ${{ needs.validate-and-build.result }}"
-            echo "docker-build: ${{ needs.docker-build.result }}"
-            exit 1
           fi
+
+          echo "One or more CI jobs failed."
+          echo "frontend: ${{ needs.frontend.result }}"
+          echo "backend-tests: ${{ needs.backend-tests.result }}"
+          echo "docker: ${{ needs.docker.result }}"
+          exit 1

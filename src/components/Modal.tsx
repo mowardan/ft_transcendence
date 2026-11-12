@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 
 type ModalProps = {
   title: string;
@@ -13,14 +14,26 @@ function Modal({
   onClose,
 }: ModalProps) {
   const { t } = useTranslation();
+  const modalCardRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
 
   useEffect(() => {
-    closeButtonRef.current?.focus();
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    // Only focus the close button on mount if no child input (e.g. autoFocus) is focused
+    if (
+      modalCardRef.current &&
+      (!document.activeElement || !modalCardRef.current.contains(document.activeElement))
+    ) {
+      closeButtonRef.current?.focus();
+    }
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        onClose();
+        onCloseRef.current();
       }
     }
 
@@ -29,9 +42,9 @@ function Modal({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose]);
+  }, []);
 
-  return (
+  return createPortal(
     <div
       className="modal-backdrop"
       role="dialog"
@@ -43,7 +56,7 @@ function Modal({
         }
       }}
     >
-      <div className="modal-card">
+      <div ref={modalCardRef} className="modal-card">
         <header className="modal-header">
           <h2 id="modal-title" className="modal-title">
             {title}
@@ -63,7 +76,8 @@ function Modal({
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

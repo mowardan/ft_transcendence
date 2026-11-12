@@ -21,9 +21,22 @@ export function register(data: RegisterRequest) {
   });
 }
 
-export function logout(token: string) {
+export function resendVerification(email: string) {
+  return apiRequest<{ status?: string; msg?: string; message?: string }>(
+    "/api/resend-verification",
+    {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }
+  );
+}
+
+export function logout() {
   return apiRequest<void>("/api/auth/logout", {
     method: "POST",
-    token,
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json'
+    }
   });
 }

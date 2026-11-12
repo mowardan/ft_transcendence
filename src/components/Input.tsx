@@ -1,5 +1,8 @@
+import React from "react";
+import { AlertCircle } from "lucide-react";
+
 type InputProps = {
-  id: string;
+  id?: string;
   label: string;
   type?: string;
   value?: string;
@@ -7,7 +10,14 @@ type InputProps = {
     event: React.ChangeEvent<HTMLInputElement>
   ) => void;
   required?: boolean;
+  showAsterisk?: boolean;
   error?: string;
+  leftIcon?: React.ReactNode;
+  className?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  readOnly?: boolean;
+  helperText?: string;
 };
 
 function Input({
@@ -17,32 +27,72 @@ function Input({
   value,
   onChange,
   required = false,
+  showAsterisk = true,
   error,
+  leftIcon,
+  className = "",
+  placeholder,
+  disabled = false,
+  readOnly = false,
+  helperText,
 }: InputProps) {
-  const errorId = `${id}-error`;
+  const inputId = id || `input-${label.toLowerCase().replace(/[^a-z0-9]/g, "-")}`;
+  const errorId = `${inputId}-error`;
 
   return (
-    <div>
-      <label htmlFor={id}>
+    <div className={`input-group ${className}`.trim()}>
+      <label htmlFor={inputId}>
         {label}
-        {required && " *"}
+        {required && showAsterisk && " *"}
       </label>
 
-      <input
-        id={id}
-        type={type}
-        value={value}
-        onChange={onChange}
-        required={required}
-        aria-invalid={Boolean(error)}
-        aria-describedby={
-          error ? errorId : undefined
-        }
-      />
+      {leftIcon ? (
+        <div className="input-with-icon">
+          <span className="input-left-icon" aria-hidden="true">
+            {leftIcon}
+          </span>
+          <input
+            id={inputId}
+            type={type}
+            value={value}
+            onChange={onChange}
+            required={required}
+            placeholder={placeholder}
+            disabled={disabled}
+            readOnly={readOnly}
+            aria-invalid={Boolean(error)}
+            aria-describedby={
+              error ? errorId : undefined
+            }
+          />
+        </div>
+      ) : (
+        <input
+          id={inputId}
+          type={type}
+          value={value}
+          onChange={onChange}
+          required={required}
+          placeholder={placeholder}
+          disabled={disabled}
+          readOnly={readOnly}
+          aria-invalid={Boolean(error)}
+          aria-describedby={
+            error ? errorId : undefined
+          }
+        />
+      )}
 
       {error && (
-        <p id={errorId} role="alert">
-          {error}
+        <p id={errorId} role="alert" className="input-field-error">
+          <AlertCircle size={14} />
+          <span>{error}</span>
+        </p>
+      )}
+
+      {helperText && !error && (
+        <p className="input-field-helper">
+          <span>{helperText}</span>
         </p>
       )}
     </div>

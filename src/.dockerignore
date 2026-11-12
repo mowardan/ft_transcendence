@@ -1,0 +1,3 @@
+/backend/authentication/node_modules
+/backend/authentication/node_modules/*
+/backend/authentication/.env.example

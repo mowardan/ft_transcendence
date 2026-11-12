@@ -2,7 +2,7 @@
 
 ## 1. Goal
 
-The frontend provides a simple, responsive, accessible interface for secure file sharing.
+The frontend provides a simple, responsive interface for secure file sharing.
 
 Frontend responsibilities:
 - UI/UX
@@ -10,7 +10,6 @@ Frontend responsibilities:
 - File selection and metadata display
 - Client-side validation
 - Responsive design
-- Keyboard and screen-reader accessibility
 - Internationalization
 - Browser compatibility
 - Frontend testing
@@ -33,8 +32,8 @@ The frontend is **not the security boundary**. Authentication, authorization, se
 - Reusable Button, Input, Card, Modal, FileCard, FileUpload, Loading and ErrorMessage components
 - Real browser `File` object handling
 - Real filename, size and MIME type display
-- Basic responsive layout
-- Basic keyboard-accessible HTML
+- Responsive layout
+- Clean, semantic HTML
 
 ### Not connected yet
 - Backend API
@@ -77,7 +76,6 @@ Add these when their phase begins:
 | `@testing-library/react` | React component testing |
 | `@testing-library/jest-dom` | DOM assertions |
 | `@playwright/test` | Cross-browser E2E testing |
-| `axe-core` / `jest-axe` | Automated accessibility checks |
 
 Install planned packages only when we reach the corresponding phase.
 
@@ -161,7 +159,6 @@ frontend/
 │   ├── main.tsx
 │   └── index.css
 ├── tests/
-│   ├── accessibility/
 │   └── e2e/
 ├── public/
 ├── package.json
@@ -246,7 +243,7 @@ Secure storage + database
 <Button type="submit">Login</Button>
 ```
 
-Use native `<button>` behavior for keyboard accessibility.
+Use native `<button>` behavior.
 
 ### Input
 
@@ -269,7 +266,7 @@ Used to group related content.
 
 Used for delete confirmation, sharing, previews, etc.
 
-Future accessibility work will add focus trapping, focus restoration, Escape handling, and other dialog behavior.
+Supports dialog actions, closures, and custom triggers.
 
 ### FileCard
 
@@ -279,40 +276,7 @@ Displays file metadata and actions such as Download, Share and Delete.
 
 Uses the browser file picker and returns the selected `File`.
 
-## 10. Accessibility — WCAG 2.1 AA
-
-Accessibility is a **major frontend requirement**.
-
-Rules:
-- Prefer semantic HTML.
-- Do not use clickable `<div>` elements instead of buttons.
-- Every form input needs a proper label.
-- All interactive controls must work with the keyboard.
-- Focus must be visible.
-- Headings must have logical structure.
-- Dynamic status messages should use appropriate live regions.
-- Errors should be announced appropriately.
-- Modals must eventually manage focus correctly.
-- Test with screen readers.
-
-Keyboard controls to test:
-
-```text
-Tab
-Shift + Tab
-Enter
-Space
-Escape
-Arrow keys where appropriate
-```
-
-Manual screen-reader testing should include:
-- NVDA on Windows
-- VoiceOver on macOS
-
-Automated accessibility tools are useful but do not prove complete accessibility.
-
-## 11. Internationalization
+## 10. Internationalization
 
 The project requires at least three complete languages.
 
@@ -355,7 +319,7 @@ margin-inline-start
 padding-inline-start
 ```
 
-## 12. Browser Compatibility
+## 11. Browser Compatibility
 
 Target browsers:
 
@@ -374,7 +338,6 @@ Test:
 - Delete
 - Settings
 - Keyboard navigation
-- Accessibility
 - Languages
 - Responsive layout
 
@@ -382,7 +345,7 @@ Playwright will be used for cross-browser E2E tests when implemented.
 
 Any browser-specific limitation must be documented.
 
-## 13. Validation
+## 12. Validation
 
 Frontend validation improves UX:
 
@@ -397,7 +360,7 @@ Frontend validation improves UX:
 
 The backend must independently validate requests and uploaded files because frontend JavaScript can be bypassed.
 
-## 14. Planned API Integration
+## 13. Planned API Integration
 
 When the backend is ready, the services directory can become:
 
@@ -430,7 +393,7 @@ DELETE /api/files/:id/shares/:userId
 
 These endpoints are a starting proposal only and must be agreed with the backend team.
 
-## 15. State Management
+## 14. State Management
 
 Keep state simple:
 
@@ -446,7 +409,7 @@ Example:
 const [file, setFile] = useState<File | null>(null);
 ```
 
-## 16. Testing
+## 15. Testing
 
 ### Unit/component
 
@@ -461,17 +424,6 @@ Test:
 - FileUpload
 - Modal
 - Validation
-
-### Accessibility
-
-Test:
-- Labels
-- Keyboard navigation
-- Focus
-- ARIA
-- Dialog behavior
-- Contrast
-- Screen-reader behavior
 
 ### E2E
 
@@ -497,19 +449,18 @@ Delete
 
 Final flows depend on backend integration.
 
-## 17. Roadmap
+## 16. Roadmap
 
 ```text
 Phase 1  → Project initialization
 Phase 2  → Application structure + routing
 Phase 3  → Reusable components
 Phase 4  → Complete frontend UI + real browser File data
-Phase 5  → WCAG 2.1 AA accessibility
-Phase 6  → Internationalization
-Phase 7  → Browser compatibility
-Phase 8  → Testing + documentation
+Phase 5  → Internationalization
+Phase 6  → Browser compatibility
+Phase 7  → Testing + documentation
           ↓
      Backend integration
 ```
 
-Phases can overlap, but accessibility and i18n should be built into components rather than bolted on at the end.
+Phases can overlap, but i18n and responsive layouts should be built into components rather than bolted on at the end.

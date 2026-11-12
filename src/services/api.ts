@@ -1,5 +1,5 @@
 const API_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:3000";
+  import.meta.env.VITE_API_URL || "http://localhost:5400";
 
 export type RequestOptions = RequestInit & {
   token?: string;
@@ -20,6 +20,7 @@ export async function apiRequest<T>(
   }
 
   const response = await fetch(`${API_URL}${endpoint}`, {
+    credentials: "include",
     ...fetchOptions,
     headers,
   });
@@ -30,11 +31,14 @@ export async function apiRequest<T>(
     try {
       const data = await response.json();
 
-      if (data.message) {
-        message = data.message;
+      if (data.message || data.msg) {
+        message = data.message || data.msg;
+      } else if (Array.isArray(data.errors) && data.errors.length > 0) {
+        message = data.errors[0]?.msg || data.errors[0]?.message || message;
       }
-    } catch {
+    } catch (err) {
       // Response did not contain JSON.
+      console.log(err);
     }
 
     throw new Error(message);

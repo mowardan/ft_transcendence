@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 function Register() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -11,7 +12,7 @@ function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     if (!fullName.trim() || !email.trim() || !password || !confirmPassword) {
@@ -29,14 +30,58 @@ function Register() {
       return;
     }
 
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          fullName,
+          email,
+          password
+        })
+      });
+
+      const data = await response.json().catch(() => null);
+
+      if (response.status == 201) {
+        localStorage.setItem("settings_2fa", "false");
+        navigate("/verify-email", { state: { email: email.trim(), fromRegister: true } });
+        return;
+      }
+
+      if (response.status === 400) {
+        const firstError = data?.errors?.[0]?.msg ?? data?.msg ?? t("auth.fillAllFields");
+        setError(firstError);
+        return;
+      }
+
+      if (response.status === 409) {
+        setError(t("auth.userAlreadyExists"));
+        return;
+      }
+
+      if (response.status === 500) {
+        setError(t("auth.serverError"));
+        return;
+      }
+
+      setError(data?.msg ?? t("auth.serverError"));
+    } catch {
+      setError(t("auth.serverError"));
+    }
+
     // Connect to the agreed authentication service here.
     // Do not simulate a successful registration.
-    setError(t("auth.registerNotConnected"));
+    // setError(t("auth.registerNotConnected"));
   }
 
   function handleGoogleRegister() {
     // Connect to the agreed Google OAuth flow when available.
-    setError(t("auth.googleNotConnected"));
+    window.location.href =
+      "http://localhost:5400/api/auth/google";
+    // setError(t("auth.googleNotConnected"));
   }
 
   return (

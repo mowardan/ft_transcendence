@@ -1,91 +1,162 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import React, { useState, useRef, type DragEvent, type ChangeEvent } from 'react';
+import { UploadCloud, CheckCircle2, AlertCircle } from 'lucide-react';
+import { useI18n } from '../i18n';
+import { Button } from './Button';
 
-type FileUploadProps = {
-  onFileSelect: (file: File) => void;
-};
+export interface FileUploadProps {
+  onUpload?: (file: File) => Promise<{ success: boolean; error?: string }> | { success: boolean; error?: string };
+  onFileSelect?: (file: File) => void;
+  maxSizeBytes?: number; // default 100MB
+  acceptedTypes?: string[];
+}
 
-function FileUpload({
+export const FileUpload: React.FC<FileUploadProps> = ({
+  onUpload,
   onFileSelect,
-}: FileUploadProps) {
-  const { t } = useTranslation();
+  maxSizeBytes = 500 * 1024 * 1024,
+  acceptedTypes,
+}) => {
+  const { t } = useI18n();
+  const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  const clearTimer = useCallback(() => {
-    if (timerRef.current !== null) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const processFile = async (file: File) => {
+    setStatusMessage(null);
+
+    if (file.size > maxSizeBytes) {
+      setStatusMessage({
+        type: 'error',
+        text: `File exceeds maximum allowed size (${(maxSizeBytes / (1024 * 1024)).toFixed(0)}MB)`,
+      });
+      return;
     }
-  }, []);
-
-  useEffect(() => {
-    return clearTimer;
-  }, [clearTimer]);
-
-  function handleChange(
-    event: React.ChangeEvent<HTMLInputElement>
-  ) {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
 
     setIsUploading(true);
-    setUploadProgress(0);
+    setUploadProgress(20);
 
-    clearTimer();
+    const progressInterval = setInterval(() => {
+      setUploadProgress((p) => (p < 85 ? p + 15 : p));
+    }, 150);
 
-    timerRef.current = setInterval(() => {
-      setUploadProgress((prev) => {
-        const next = Math.min(prev + Math.floor(Math.random() * 15 + 5), 100);
+    let res: { success: boolean; error?: string } = { success: true };
 
-        if (next >= 100) {
-          clearTimer();
-          setIsUploading(false);
-          onFileSelect(file);
-        }
+    try {
+      if (onUpload) {
+        res = await onUpload(file);
+      } else if (onFileSelect) {
+        onFileSelect(file);
+        res = { success: true };
+      }
+    } catch (err) {
+      res = {
+        success: false,
+        error: err instanceof Error ? err.message : 'Failed to upload file.',
+      };
+    }
 
-        return next;
-      });
-    }, 200);
-  }
+    clearInterval(progressInterval);
+    setUploadProgress(100);
+    setIsUploading(false);
+
+    if (res.success) {
+      setStatusMessage({ type: 'success', text: `"${file.name}" uploaded successfully!` });
+      setTimeout(() => {
+        setUploadProgress(0);
+        setStatusMessage(null);
+      }, 3500);
+    } else {
+      setStatusMessage({ type: 'error', text: res.error || 'Failed to upload file.' });
+    }
+  };
+
+  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      processFile(e.dataTransfer.files[0]);
+    }
+  };
+
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      processFile(e.target.files[0]);
+    }
+  };
 
   return (
-    <div className="file-upload">
-      <label htmlFor="file-upload">
-        {t("files.chooseFile")}
-      </label>
+    <div className="file-upload-wrapper">
+      <div
+        className={`file-dropzone ${isDragging ? 'is-dragging' : ''} ${isUploading ? 'is-uploading' : ''}`}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        onClick={() => !isUploading && fileInputRef.current?.click()}
+      >
+        <input
+          ref={fileInputRef}
+          type="file"
+          className="hidden-file-input"
+          onChange={handleFileChange}
+          accept={acceptedTypes ? acceptedTypes.join(',') : undefined}
+          style={{ display: 'none' }}
+        />
 
-      <input
-        id="file-upload"
-        type="file"
-        onChange={handleChange}
-        disabled={isUploading}
-        aria-describedby="file-help"
-      />
+        <div className="dropzone-icon-container">
+          <UploadCloud className="dropzone-icon" size={48} />
+        </div>
 
-      <p id="file-help">
-        {t("files.fileHelp")}
-      </p>
+        <h4 className="dropzone-title">{t('dashboard.quickUpload')}</h4>
+        <p className="dropzone-desc">{t('dashboard.dragDrop')}</p>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="dropzone-browse-btn"
+          disabled={isUploading}
+          onClick={(e) => {
+            e.stopPropagation();
+            fileInputRef.current?.click();
+          }}
+        >
+          {t('common.upload')}
+        </Button>
+      </div>
 
       {isUploading && (
-        <div className="upload-progress" role="status">
-          <progress
-            value={uploadProgress}
-            max="100"
-            aria-label={t("files.uploadProgress", {
-              progress: uploadProgress,
-            })}
-          />
+        <div className="upload-progress-container animate-fade-in">
+          <div className="progress-bar-track">
+            <div className="progress-bar-fill" style={{ width: `${uploadProgress}%` }} />
+          </div>
+          <div className="progress-info">
+            <span>Uploading...</span>
+            <span>{uploadProgress}%</span>
+          </div>
+        </div>
+      )}
 
-          <span className="upload-progress-text">
-            {uploadProgress}%
-          </span>
+      {statusMessage && (
+        <div className={`upload-status-alert ${statusMessage.type} animate-fade-in`}>
+          {statusMessage.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
+          <span>{statusMessage.text}</span>
         </div>
       )}
     </div>
   );
-}
+};
 
 export default FileUpload;

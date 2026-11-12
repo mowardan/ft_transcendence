@@ -2,12 +2,11 @@ const crypto = require('crypto');
 
 function getKey() {
     const key = Buffer.from(
-        process.env.TOTP_ENCRYPTION_KEY || '',
+        process.env.TOTP_ENCRYPTION_KEY,
         'base64'
     );
-
     if (key.length !== 32) {
-        throw new Error('Invalid ')
+        throw new Error('Invalid key');
     }
     return key;
 }

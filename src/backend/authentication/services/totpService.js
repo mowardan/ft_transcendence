@@ -1,8 +1,7 @@
 const QRCode = require('qrcode');
-const otplibPromise = import('otplib');
+const { generateSecret, verify, generateURI } = require('otplib');
 
-async function  verifyTotp(secret, code) {
-    const { verify } = await otplibPromise;
+async function verifyTotp(secret, code) {
 
     const result = await verify({
         secret,
@@ -12,7 +11,6 @@ async function  verifyTotp(secret, code) {
 }
 
 async function generalEnrollement(email) {
-    const { generateURI, generateSecret } = await import('otplib');
     const secret = generateSecret();
     const uri = generateURI({
         issuer: 'Secure File Sharing',
@@ -20,7 +18,7 @@ async function generalEnrollement(email) {
         secret
     });
     const qrCode = await QRCode.toDataURL(uri);
-    return { secret, qrCode }
+    return { secret, qrCode };
 }
 
 module.exports = { generalEnrollement, verifyTotp }

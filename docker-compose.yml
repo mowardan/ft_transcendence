@@ -27,7 +27,7 @@ services:
   pg:
     image: postgres:latest
     container_name: pg
-    env_file: ./src/backend/authentication/.env
+    env_file: ./.env
     networks:
       - secure_network
     volumes:
@@ -45,7 +45,7 @@ services:
     build: ./src
     container_name: backend
     image: backend
-    env_file: ./src/backend/authentication/.env
+    env_file: ./.env
     environment:
       NODE_ENV: development
       BACKEND_PORT: ${BACKEND_PORT:-8081}
@@ -76,8 +76,6 @@ services:
     image: gcr.io/cadvisor/cadvisor:v0.52.1
     container_name: cadvisor
     privileged: true
-    ports:
-      - "8082:8080"
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
@@ -91,7 +89,7 @@ services:
     image: prom/prometheus:v3.5.0
     container_name: prometheus
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
@@ -119,7 +117,14 @@ services:
     container_name: grafana
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: "smtp.gmail.com:587"
+      GF_SMTP_USER: "zakariamountassire556@gmail.com"
+      GF_SMTP_PASSWORD: "${GRAFANA_SMTP_PASSWORD}"
+      GF_SMTP_FROM_ADDRESS: "zakariamountassire556@gmail.com"
+      GF_SMTP_FROM_NAME: "Grafana"
     volumes:
       - grafana_data:/var/lib/grafana
     networks:

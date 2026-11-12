@@ -1,6 +1,6 @@
 NAME = transcendence
 
-COMPOSE = docker compose --env-file ./src/backend/authentication/.env
+COMPOSE = docker compose
 COMPOSE_FILE = docker-compose.yml
 
 all: up

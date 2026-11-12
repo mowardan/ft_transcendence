@@ -29,7 +29,7 @@ const updateAvatar = require('../middlewares/updateAvatar');
 const crypto = require('crypto');
 
 const { verifyState } = require('../services/googleOAuthVerify');
-
+const { downloadFile } = require('../controllers/fileController');
 const authenticateJWT = require("../authenticateJWT");
 
 const { confirmTotpEnrollement, disableTotp, verifyTotpLogin, totpController } = require('../controllers/totpController');
@@ -54,6 +54,7 @@ const {
   validate2FACode
 } = require('../utils/validations');
 const passport = require('passport');
+const { createShare } = require("../controllers/shareController");
 const router = Router();
 
 
@@ -134,7 +135,11 @@ router.patch('/files/:id', authenticateJWT, validateFilenamePatch, validateResul
 
 router.get('/me', authenticateJWT, profile);
 
+router.get('/files/:id/download', authenticateJWT, downloadFile);
+
 router.post('/resend-verification',limiterResendVerification ,validateEmail, validateResult, resendVerification);
+
+router.post('/files/:id/shares', authenticateJWT, createShare);
 
 router.post('/2fa/enroll', authenticateJWT, totpController);
 

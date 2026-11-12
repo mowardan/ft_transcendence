@@ -7,7 +7,7 @@ const multer = require('multer');
 const { File, User } = require('../models');
 const { Op } = require('sequelize');
 const sendNotification = require('../services/notificationService');
-
+const { getReadableFile } = require('../services/fileAccessService');
 const uploadDirectory = path.resolve(
     process.env.FILE_UPLOAD_DIR || path.join(__dirname, '/..', '/uploads')
 );
@@ -134,17 +134,20 @@ exports.getFilebyId = async (req, res, next) => {
     }
     try {
         const ownerId = req?.user?.id || req?.apiUserId;
-        const file = await File.findOne({
-            where: { id: fileId, owner_id: ownerId },
-            attributes: ["id", "filename", "mime_type", "size_bytes", "created_at"]
-        });
+        const file = await getReadableFile(fileId, ownerId);
         if (!file) {
             return res.status(404).json({
                 msg: 'File not found'
             });
         }
         return res.status(200).json({
-            file
+            file:{
+                id: file.id,
+                filename: file.filename,
+                mime_type: file.mime_type,
+                size_bytes: file.size_bytes,
+                created_at: file.created_at
+            }
         })
     } catch (err) {
         return next(err);
@@ -406,15 +409,7 @@ exports.downloadFile = async (req, res, next)=>
                     msg: 'Authentication is require'
                 });
             }
-        const file = await File.findOne(
-            {
-                where:
-                {
-                    id: fileId, 
-                    owner_id: userId
-                }
-            }
-        );
+        const file = await getReadableFile(fileId, userId);
         if (!file)
         {
             return res.status(404).json(

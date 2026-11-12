@@ -118,7 +118,7 @@ async function deleteShare(req, res , next)
         const share = await shared.findByPk(shareId);
         if(!share)
         {
-            return res.status(400).json({
+            return res.status(404).json({
             msg: 'share not found'
             });
         }
@@ -132,7 +132,7 @@ async function deleteShare(req, res , next)
         const isRecipient = Number(share.recipient_user_id) === userId;
         if(!isOwner && !isRecipient)
         {
-            return res.status(400).json({
+            return res.status(403).json({
                 msg:'you are not allowed to remove this share'
             });
         }

@@ -24,7 +24,8 @@ async function getReadableFile(fileId, userId) {
             expires_at: {
                 [Op.gt]: new Date()
             }
-        }
+        },
+        order: [['expires_at', 'DESC'], ['id', 'DESC']]
     });
 
     return share ? file : null;

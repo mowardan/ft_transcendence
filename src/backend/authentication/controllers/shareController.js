@@ -48,20 +48,33 @@ async function createShare(req, res, next)
         {
             return res.status(400).json({msg : 'Cannot share a file with yourself'});
         }
-        const newShare = await shared.create({
-            file_id: file.id,
-            recipient_user_id: recipient.id,
-            permission: 'read',
-            expires_at: expiresAt
+        const existingShare = await shared.findOne({
+            where: {
+                file_id: file.id,
+                recipient_user_id: recipient.id
+            },
+            order: [['expires_at', 'DESC'], ['id', 'DESC']]
         });
-        return res.status(201).json({
+        const share = existingShare
+            ? await existingShare.update({
+                permission: 'read',
+                expires_at: expiresAt
+            })
+            : await shared.create({
+                file_id: file.id,
+                recipient_user_id: recipient.id,
+                permission: 'read',
+                created_at: new Date(),
+                expires_at: expiresAt
+            });
+        return res.status(existingShare ? 200 : 201).json({
             share:{
-            id: newShare.id,
-            file_id: newShare.file_id,
-            recipient_user_id: newShare.recipient_user_id,
-            permission: newShare.permission,
-            created_at: newShare.created_at,
-            expires_at: newShare.expires_at
+            id: share.id,
+            file_id: share.file_id,
+            recipient_user_id: share.recipient_user_id,
+            permission: share.permission,
+            created_at: share.created_at,
+            expires_at: share.expires_at
             }
         })
     }

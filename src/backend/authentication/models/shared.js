@@ -47,6 +47,8 @@ module.exports = (sequelize, DataTypes) => {
 	}, {
 		sequelize,
 		modelName: 'shared',
+		tableName: 'Shared',
+		timestamps: false,
 	});
 	return shared;
 };

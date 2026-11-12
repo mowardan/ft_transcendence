@@ -44,7 +44,7 @@ exports.validateResult = (req, res, next) => {
 };
 
 const createEmailValidator = (fieldName) => {
-    body(fieldName)
+    return body(fieldName)
         .isString()
         .withMessage('Email must be text.')
         .bail()

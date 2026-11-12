@@ -33,7 +33,9 @@ async function getSharedWithMe(req, res, next)
             });
             if(file)
             {
-                files.push({...file.toJSON(),
+                files.push({
+                        share_id: share.id,
+                        ...file.toJSON(),
                         expires_at: share.expires_at,
                         permission: share.permission});
             }
@@ -85,6 +87,7 @@ async function getSharedByMe(req, res, next)
                     }
                 );
                 result.push({
+                    share_id: share.id,
                     ...file.toJSON(),
                     recipient_email: recipient?.email || null,
                     permission: share.permission,
@@ -99,4 +102,45 @@ async function getSharedByMe(req, res, next)
         return next(error);
     }
 }
-module.exports = { getSharedByMe, getSharedWithMe };
+
+async function deleteShare(req, res , next)
+{
+    try{
+        const shareId = Number(req.params.shareId);
+        const userId = Number(req.user.id);
+        if(!Number.isInteger(shareId) || shareId <= 0)
+        {
+            return res.status(400).json({
+                msg : 'invalid share ID'
+            });
+        }
+        const share = await shared.findByPk(shareId);
+        if(!share)
+        {
+            return res.status(404).json({
+            msg: 'share not found'
+            });
+        }
+        const file = await File.findOne({
+            where:{
+                id: share.file_id
+            },
+            attributes: ['id','owner_id']
+        });
+        const isOwner = file && Number(file.owner_id) === userId;
+        const isRecipient = Number(share.recipient_user_id) === userId;
+        if(!isOwner && !isRecipient)
+        {
+            return res.status(403).json({
+                msg:'you are not allowed to remove this share'
+            });
+        }
+        await share.destroy();
+        return res.sendStatus(204);
+    }
+    catch(error)
+    {
+        return next(error);
+    }
+}
+module.exports = { getSharedByMe, getSharedWithMe, deleteShare };

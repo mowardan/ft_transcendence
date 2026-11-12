@@ -24,8 +24,6 @@ const {
   updateUserInfo,
 } = require("../controllers/authController");
 
-const { resendVerification } = require('../controllers/emailVerificationController');
-
 const updateAvatar = require('../middlewares/updateAvatar');
 
 const crypto = require('crypto');
@@ -140,8 +138,6 @@ router.get('/me', authenticateJWT, profile);
 
 router.post('/resend-verification', limiterResendVerification, validateEmail, validateResult, resendVerification);
 router.get('/files/:id/download', authenticateJWT, downloadFile);
-
-router.post('/resend-verification',limiterResendVerification ,validateEmail, validateResult, resendVerification);
 
 router.post('/files/:id/shares', authenticateJWT, createShare);
 

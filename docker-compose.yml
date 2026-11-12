@@ -73,6 +73,7 @@ services:
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.52.1
     container_name: cadvisor
+    privileged: true
     ports:
       - "8082:8080"
     volumes:
@@ -106,7 +107,7 @@ services:
       - '--path.procfs=/host/proc'
       - '--path.sysfs=/host/sys'
     volumes:
-      - '/:/host:ro,rslave'
+      - '/:/host:ro'
       - '/proc:/host/proc:ro'
       - '/sys:/host/sys:ro'
     networks:

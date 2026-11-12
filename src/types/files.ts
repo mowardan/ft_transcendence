@@ -8,6 +8,15 @@ export type ViewMode = 'grid' | 'list';
 
 export type SharePermission = 'view' | 'edit';
 
+export interface ApiShare {
+  id: number;
+  file_id: number;
+  recipient_user_id: number;
+  permission: string;
+  created_at: string;
+  expires_at: string;
+}
+
 export interface StoredFile {
   id: string;
   file: File;

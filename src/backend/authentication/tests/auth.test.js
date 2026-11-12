@@ -9,12 +9,13 @@ jest.mock('../services/sendVerificationEmail', () => ({
 const request = require("supertest");
 const passport = require("passport");
 const jwt = require("jsonwebtoken");
+const crypto = require("node:crypto");
 require('dotenv').config({ path: require('path').resolve(__dirname, '../.env'), quiet: true });
 const app = require("../app");
 const { User } = require("../models");
 const db = require('../models');
 
-const { runMigrations } = require('../utils/umzug');
+const { runMigrations, sequelize: migrationSequelize } = require('../utils/umzug');
 
 const loginPath = "/api/auth/login";
 const protectedPath = "/api/auth/me";
@@ -24,29 +25,31 @@ const secret = process.env.JWT_SECRET_KEY;
 let validToken;
 let validCookie;
 let userId;
+let testEmail;
+let testPassword;
 
 beforeAll(async () => {
     if (!secret) {
         throw new Error("JWT_SECRET_KEY must be configured for tests");
     }
-    const username = process.env.TEST_USERNAME;
-    const email = process.env.TEST_EMAIL;
-    const password = process.env.TEST_PASSWORD;
-    
-    if (!username || !password) {
-        throw new Error(
-            "TEST_NAME and TEST_PASSWORD must be configured locally"
-        );
-    }
+    const testId = crypto.randomUUID();
+    const username = `test-${testId}`;
+    testEmail = `auth-${testId}@example.com`;
+    testPassword = `Test-${testId}-Password!`;
+
     await runMigrations();
     const registerResponse = await request(app)
         .post("/api/auth/register")
         .send({
             fullName: username,
-            email,
-            password
+            email: testEmail,
+            password: testPassword
         });
     expect(registerResponse.statusCode).toBe(201);
+
+    const registeredUser = await User.findOne({ where: { email: testEmail } });
+    expect(registeredUser).not.toBeNull();
+    userId = registeredUser.id;
 
     expect(mockVerificationToken).toEqual(expect.any(String));
     const verificationResponse = await request(app)
@@ -57,8 +60,8 @@ beforeAll(async () => {
     const response = await request(app)
         .post(loginPath)
         .send({
-            email: email,
-            password: password
+            email: testEmail,
+            password: testPassword
         });
 
     if (response.statusCode !== 200) {
@@ -75,13 +78,12 @@ beforeAll(async () => {
         throw new Error("Login response did not set the JWT cookie");
     }
 
-    const payload = jwt.decode(validToken);
+    const payload = jwt.verify(validToken, secret);
 
-    if (!payload || payload.id === undefined) {
+    if (payload.id === undefined) {
         throw new Error("JWT must contain an id claim");
     }
-
-    userId = payload.id;
+    expect(payload.id).toBe(userId);
 });
 
 describe("JWT authentication", () => {
@@ -137,11 +139,12 @@ describe("JWT authentication", () => {
         const response = await request(app)
             .post(loginPath)
             .send({
-                email: process.env.TEST_EMAIL,
+                email: testEmail,
                 password: "hellw1234",
             });
 
         expect(response.statusCode).toBe(401);
+        expect(response.headers["set-cookie"]).toBeUndefined();
     });
 });
 
@@ -163,6 +166,17 @@ describe("Google OAuth callback", () => {
     });
 
     test("sets the JWT cookie and redirects after success", async () => {
+        const initiationResponse = await request(app)
+            .get("/api/auth/google");
+        const state = new URL(initiationResponse.headers.location)
+            .searchParams.get("state");
+        const oauthStateCookie = (initiationResponse.headers["set-cookie"] || [])
+            .find((cookie) => cookie.startsWith("oauth_state="))
+            ?.split(";")[0];
+
+        expect(state).toEqual(expect.any(String));
+        expect(oauthStateCookie).toEqual(expect.any(String));
+
         const fakePayload = {
             user: {
                 id: 42,
@@ -192,11 +206,12 @@ describe("Google OAuth callback", () => {
             });
 
         const response = await request(app)
-            .get("/api/auth/google/redirect");
+            .get(`/api/auth/google/redirect?state=${encodeURIComponent(state)}`)
+            .set("Cookie", oauthStateCookie);
 
         expect(response.statusCode).toBe(302);
         expect(response.headers.location)
-            .toBe("http://localhost:5400/dashboard");
+            .toBe(`${process.env.APP_BASE_URL}/dashboard`);
 
         const cookies = response.headers["set-cookie"] || [];
 
@@ -211,9 +226,14 @@ describe("Google OAuth callback", () => {
 });
 
 afterAll(async () => {
-    const email = process.env.TEST_EMAIL;
-    await User.destroy({
-        where: { email }
-    });
-    await db.sequelize.close();
+    try {
+        if (userId !== undefined) {
+            await User.destroy({ where: { id: userId } });
+        }
+    } finally {
+        await Promise.all([
+            db.sequelize.close(),
+            migrationSequelize.close()
+        ]);
+    }
 })

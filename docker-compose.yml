@@ -32,6 +32,8 @@ services:
       - secure_network
     volumes:
       - ${HOME}/goinfre/postgres-data:/var/lib/postgresql/18/docker
+    ports:
+      - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\" -h 127.0.0.1"]
       interval: 10s

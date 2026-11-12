@@ -82,6 +82,33 @@ describe('TOTP authentication', () => {
         expect(jwt.verify(token, process.env.JWT_SECRET_KEY).id).toBe(user.id);
     });
 
+    test('rejects an MFA challenge that another request already consumed', async () => {
+        const challenge = jwt.sign(
+            { sub: user.id, purpose: 'mfa-challenge', jti: user.mfa_challenge_jti },
+            process.env.MFA_CHALLENGE_SECRET,
+            { expiresIn: '5m' }
+        );
+        User.update.mockResolvedValue([0]);
+        const res = response();
+
+        await verifyTotpLogin({ body: { challenge, code: '123456' } }, res, (err) => {
+            throw err;
+        });
+
+        expect(User.update).toHaveBeenCalledWith(
+            { mfa_challenge_jti: null },
+            {
+                where: {
+                    id: user.id,
+                    mfa_challenge_jti: user.mfa_challenge_jti,
+                    totp_enabled: true
+                }
+            }
+        );
+        expect(res.status).toHaveBeenCalledWith(401);
+        expect(res.cookie).not.toHaveBeenCalled();
+    });
+
     test('does not replace an enabled authenticator during enrollment', async () => {
         const res = response();
 

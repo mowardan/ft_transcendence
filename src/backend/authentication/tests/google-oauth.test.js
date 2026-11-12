@@ -18,9 +18,12 @@ jest.mock("../models", () => ({
     }
 }));
 
+jest.mock("../services/notificationService", () => jest.fn().mockResolvedValue());
+
 const jwt = require("jsonwebtoken");
 
 const { User, oauth_account: oauthUser } = require("../models");
+const sendNotification = require("../services/notificationService");
 
 const {
     verifyGoogleOAuth
@@ -173,6 +176,9 @@ describe("Google OAuth verification", () => {
                 transaction: expect.any(Object)
             })
         );
+        expect(sendNotification).toHaveBeenCalledWith(newUser, {
+            event: "google_account_created"
+        });
 
         expect(payload.user).toMatchObject({
             id: newUser.id,

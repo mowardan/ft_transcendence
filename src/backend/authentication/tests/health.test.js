@@ -8,7 +8,11 @@ jest.mock('../models', () => ({
     }
 }));
 
+
+
 const request = require('supertest');
+
+require('dotenv').config({ path: require('path').resolve(__dirname, '../.env'), quiet: true });
 const app = require('../app');
 const { sequelize } = require('../models');
 

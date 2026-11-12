@@ -13,6 +13,8 @@ const { generateApiKey, revokeApiKey } = require('../controllers/apiKeyControlle
 
 const { updateNotifStatus } = require('../controllers/notificationController');
 
+const { resendVerification } = require('../controllers/emailVerificationController');
+
 const {
   login,
   register,
@@ -115,6 +117,7 @@ router.get('/google/redirect', verifyState, (req, res, next) => {
     next();
   })(req, res, next);
 }, (req, res) => {
+  console.log(`URL: ${req.url}`);
   return res.redirect(`${process.env.APP_BASE_URL}/dashboard`);
 });
 
@@ -134,7 +137,7 @@ router.patch('/files/:id', authenticateJWT, validateFilenamePatch, validateResul
 
 router.get('/me', authenticateJWT, profile);
 
-router.post('/resend-verification',limiterResendVerification ,validateEmail, validateResult, resendVerification);
+router.post('/resend-verification', limiterResendVerification, validateEmail, validateResult, resendVerification);
 
 router.post('/2fa/enroll', authenticateJWT, totpController);
 

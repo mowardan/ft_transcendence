@@ -9,7 +9,7 @@ jest.mock('../services/sendVerificationEmail', () => ({
 const request = require("supertest");
 const passport = require("passport");
 const jwt = require("jsonwebtoken");
-require('dotenv').config({ path: require('node:path').resolve(__dirname, '../.env'), quiet: true });
+require('dotenv').config({ path: require('path').resolve(__dirname, '../.env'), quiet: true });
 const app = require("../app");
 const { User } = require("../models");
 const db = require('../models');

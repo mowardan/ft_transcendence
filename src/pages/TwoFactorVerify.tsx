@@ -2,6 +2,7 @@ import { useState, useEffect, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ShieldCheck, Loader2 } from "lucide-react";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 
 function TwoFactorVerify() {
   const { t } = useTranslation();
@@ -70,6 +71,9 @@ function TwoFactorVerify() {
 
   return (
     <main className="login-page">
+      <div className="login-language-picker">
+        <LanguageSwitcher compact />
+      </div>
       <section className="login-card" aria-labelledby="two-factor-title">
         <Link to="/login" className="login-brand" aria-label={t("app.name")}>
           <span>{t("app.name")}</span>

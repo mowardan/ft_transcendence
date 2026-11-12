@@ -404,7 +404,7 @@ function Files() {
             className="ml-auto underline text-xs cursor-pointer"
             onClick={fetchFiles}
           >
-            Retry
+            {t("common.retry") || "Retry"}
           </button>
         </div>
       )}
@@ -472,10 +472,10 @@ function Files() {
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1 || isLoading}
               >
-                Previous
+                {t("common.previous") || "Previous"}
               </Button>
               <span className="files-page-indicator">
-                Page {page} of {totalPages} ({totalItems} files)
+                {t("files.pageIndicator", { page, totalPages, totalItems }) || `Page ${page} of ${totalPages} (${totalItems} files)`}
               </span>
               <Button
                 variant="secondary"
@@ -483,7 +483,7 @@ function Files() {
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages || isLoading}
               >
-                Next
+                {t("common.next") || "Next"}
               </Button>
             </div>
           )}
@@ -511,7 +511,7 @@ function Files() {
       {/* Rename Modal (PUT /api/auth/files/:id) */}
       {showRenameModal && targetFile && (
         <Modal
-          title="Rename File"
+          title={t("files.renameTitle") || "Rename File"}
           onClose={() => {
             setShowRenameModal(false);
             setTargetFile(null);
@@ -519,7 +519,7 @@ function Files() {
         >
           <form onSubmit={handleRenameConfirm}>
             <Input
-              label="New Filename"
+              label={t("files.newFilename") || "New Filename"}
               value={renameInput}
               onChange={(e) => setRenameInput(e.target.value)}
               placeholder="e.g. document.pdf"
@@ -543,7 +543,7 @@ function Files() {
                 size="md"
                 disabled={isRenaming || !renameInput.trim()}
               >
-                {isRenaming ? "Saving..." : "Save Changes"}
+                {isRenaming ? (t("common.saving") || "Saving...") : (t("common.saveChanges") || "Save Changes")}
               </Button>
             </div>
           </form>
@@ -560,7 +560,9 @@ function Files() {
           }}
         >
           <p className="modal-message">
-            Are you sure you want to delete <strong>"{targetFile.filename}"</strong>? This will permanently remove the file from disk and database.
+            {t("files.deleteConfirmMessage", { name: targetFile.filename }) || (
+              <>Are you sure you want to delete <strong>"{targetFile.filename}"</strong>? This will permanently remove the file from disk and database.</>
+            )}
           </p>
           <div className="modal-actions">
             <button
@@ -579,7 +581,7 @@ function Files() {
               onClick={handleDeleteConfirm}
               disabled={isDeleting}
             >
-              {isDeleting ? "Deleting..." : t("common.delete", "Delete")}
+              {isDeleting ? (t("files.deleting") || "Deleting...") : t("common.delete", "Delete")}
             </button>
           </div>
         </Modal>

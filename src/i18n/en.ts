@@ -15,6 +15,8 @@ const en = {
       settings: "Settings",
       login: "Login",
       register: "Register",
+      terms: "Terms of Service",
+      privacy: "Privacy Policy",
       logout: "Logout",
     },
 
@@ -32,6 +34,18 @@ const en = {
       remove: "Remove",
       actions: "Actions",
       active: "Active",
+      retry: "Retry",
+      previous: "Previous",
+      next: "Next",
+      copy: "Copy",
+      copied: "Copied",
+      show: "Show",
+      hide: "Hide",
+      saving: "Saving...",
+      saveChanges: "Save changes",
+      details: "Details",
+      rename: "Rename",
+      me: "Me",
     },
 
 
@@ -69,6 +83,11 @@ const en = {
       passwordTooShort: "Password must be at least 8 characters long.",
       passwordMismatch: "Passwords do not match.",
       userAlreadyExists: "An account with this email or username already exists.",
+      agreeTermsPrefix: "I agree to the",
+      agreeTermsAnd: "and the",
+      termsOfService: "Terms of Service",
+      privacyPolicy: "Privacy Policy",
+      termsRequired: "You must agree to the Terms of Service and Privacy Policy to create an account.",
       registerWithGoogle: "Register with Google",
       haveAccount: "Already have an account?",
       forgotPasswordTitle: "Reset your password",
@@ -138,6 +157,7 @@ const en = {
       storageImages: "Images",
       storageVideos: "Videos",
       storageOther: "Other",
+      used: "Used",
     },
 
     files: {
@@ -188,6 +208,15 @@ const en = {
       shareEmailRequired: "Please enter an email address.",
       shareEmailInvalid: "Please enter a valid email address.",
       shareSuccess: "File shared successfully!",
+      fileTooLarge: "File exceeds maximum allowed size ({{size}}MB)",
+      uploadSuccess: "\"{{name}}\" uploaded successfully!",
+      uploadError: "Failed to upload file.",
+      uploading: "Uploading...",
+      pageIndicator: "Page {{page}} of {{totalPages}} ({{totalItems}} files)",
+      renameTitle: "Rename File",
+      newFilename: "New Filename",
+      deleteConfirmMessage: "Are you sure you want to delete \"{{name}}\"? This will permanently remove the file from disk and database.",
+      deleting: "Deleting...",
     },
 
     shared: {
@@ -211,6 +240,7 @@ const en = {
       recipient: "Recipient",
       recipientPlaceholder: "Enter email or username",
       backendSharePending: "The backend sharing API endpoint is not yet implemented on the server. The request payload is prepared and will be sent once the endpoint is ready.",
+      viewOnlyNotice: "Sharing permission is view-only.",
     },
 
     profile: {
@@ -265,6 +295,140 @@ const en = {
       twoFactorDisabledSuccess: "Two-factor authentication disabled successfully.",
       saveSettings: "Save Settings",
       savedMessage: "Settings saved successfully!",
+      apiKeysTitle: "Public API Keys",
+      apiKeysDesc: "Generate and manage your API key to access file endpoints.",
+      activeApiKey: "Active API Key",
+      noApiKey: "No API Key generated yet.",
+      generateKey: "Generate Key",
+      generatingKey: "Generating...",
+      revokeKey: "Revoke Key",
+      apiKeyGenerated: "New API Key generated successfully! Make sure to copy it.",
+      apiKeyRevoked: "API Key has been revoked.",
+      apiKeyGenerateFailed: "Failed to generate API Key.",
+      apiKeyRevokeFailed: "Failed to revoke API Key.",
+      updatePassword: "Update Password",
+      twoFactorSetupTitle: "Two-Factor Authentication (2FA)",
+    },
+
+    twoFactor: {
+      modalTitle: "Two-Factor Authentication (2FA)",
+      scanQrTitle: "Scan QR Code",
+      scanQrDesc: "Scan with Google Authenticator, Microsoft Authenticator, Authy, or 1Password.",
+      loadingQr: "Loading QR Code...",
+      manualEntry: "Or enter key manually:",
+      copySecretKey: "Copy secret key",
+      enterCodeTitle: "Enter 6-Digit Code",
+      enterCodeDesc: "Type the 6-digit confirmation code from your phone to verify.",
+      codePlaceholder: "000000",
+      enableButton: "Enable 2FA",
+      verifying: "Verifying...",
+      enableFailed: "We couldn't enable two-factor authentication. Check your connection again.",
+      invalidCode: "Invalid code. Please try again.",
+      enterValidCode: "Please enter a valid 6-digit code.",
+    },
+
+    time: {
+      justNow: "Just now",
+      minutesAgo: "{{count}}m ago",
+      hoursAgo: "{{count}}h ago",
+      daysAgo: "{{count}}d ago",
+    },
+
+    terms: {
+      badge: "Terms & Rules",
+      title: "Terms of Service",
+      subtitle: "Rules, guidelines, and acceptable use policies for using our secure file sharing platform.",
+      effectiveDate: "Effective Date: November 2026",
+      backToRegister: "Back to Register",
+      backToLogin: "Back to Login",
+      viewPrivacyPolicy: "Privacy Policy",
+      
+      section1Title: "1. Acceptance of Terms",
+      section1Text: "By registering for an account or using Secure File Sharing, you agree to comply with and be bound by these Terms of Service. If you do not agree to these terms, please do not access or use our services.",
+      
+      section2Title: "2. Account Responsibilities & Security",
+      section2Text: "To access the service, you must create an account with accurate and up-to-date information. You are responsible for maintaining the confidentiality of your account credentials, including passwords and two-factor authentication tokens. You agree to notify us immediately of any unauthorized access or security breach.",
+      
+      section3Title: "3. Acceptable Use Policy",
+      section3Text: "You agree to use Secure File Sharing only for lawful purposes. You shall not:",
+      section3Item1: "Upload, share, or transmit any malware, viruses, worms, trojans, or malicious code.",
+      section3Item2: "Store or distribute materials that infringe on intellectual property, copyright, trademark, or privacy rights of any third party.",
+      section3Item3: "Attempt to gain unauthorized access to other user accounts, servers, or network infrastructure.",
+      section3Item4: "Abuse system resources, circumvent rate limits, or engage in automated scraping or denial-of-service attempts.",
+      section3Item5: "Upload or transmit illegal, harassing, threatening, or harmful content.",
+      
+      section4Title: "4. File Storage & Intellectual Property",
+      section4Text: "You retain all rights, title, and interest in and to the files and documents you upload. We do not claim ownership over any user-uploaded files. By uploading files, you represent and warrant that you hold all required rights and permissions to share and store such content.",
+      
+      section5Title: "5. Service Availability & Modifications",
+      section5Text: "We endeavor to ensure uninterrupted availability of the platform. However, service may occasionally be suspended for routine maintenance, security upgrades, or unforeseen disruptions. We reserve the right to modify or discontinue features at our discretion.",
+      
+      section6Title: "6. Account Termination",
+      section6Text: "We reserve the right to suspend or terminate your account and access to the service immediately, without prior notice, if you breach any provision of these Terms or engage in conduct that threatens the security of the platform or other users. You may terminate your account at any time via Settings.",
+      
+      section7Title: "7. Disclaimers & Limitation of Liability",
+      section7Text: "Secure File Sharing is provided on an 'AS IS' and 'AS AVAILABLE' basis without warranty of any kind, whether express or implied. To the maximum extent permitted by applicable law, we shall not be liable for any indirect, incidental, special, exemplary, consequential, or punitive damages resulting from loss of data, unauthorized access, or service interruption.",
+      
+      section8Title: "8. Amendments to Terms",
+      section8Text: "We may revise these Terms of Service from time to time. When significant changes occur, we will update the effective date on this page. Your continued use of the platform constitutes your agreement to any revisions.",
+      
+      section9Title: "9. Contact Information",
+      section9Text: "If you have any questions or concerns regarding these Terms of Service, please contact our administrative team via your dashboard or support channels.",
+    },
+
+    privacy: {
+      badge: "Privacy & Data Protection",
+      title: "Privacy Policy",
+      subtitle: "How we collect, use, protect, and handle your personal information and uploaded files.",
+      effectiveDate: "Effective Date: November 2026",
+      backToRegister: "Back to Register",
+      backToLogin: "Back to Login",
+      viewTermsOfService: "Terms of Service",
+      
+      section1Title: "1. Information We Collect",
+      section1Text: "We collect only the information necessary to provide, protect, and improve our secure file sharing services:",
+      section1Item1: "Account Information: Your full name, email address, and encrypted credentials (hashed using bcrypt).",
+      section1Item2: "Uploaded Files & Metadata: Files you upload, original filenames, file sizes, MIME types, and recipient share permissions.",
+      section1Item3: "Security & Technical Logs: IP addresses, access timestamps, browser/device user-agent details, and authentication attempt logs used solely for intrusion detection and session security.",
+      section1Item4: "OAuth Data: When signing in via Google, we receive basic profile info (email and display name) strictly to verify your identity.",
+      
+      section2Title: "2. How We Use Your Information",
+      section2Text: "We use the collected information for the following specific purposes:",
+      section2Item1: "To authenticate your identity, manage active sessions, and safeguard your account with Two-Factor Authentication (TOTP).",
+      section2Item2: "To store, display, manage, and deliver your files securely to your chosen recipients.",
+      section2Item3: "To send transactional communications, such as email verification links and critical security alerts.",
+      section2Item4: "To enforce platform security, detect abusive patterns, and prevent unauthorized access or malware dissemination.",
+      section2Item5: "We NEVER sell, monetize, rent, or trade your personal information or uploaded content to third-party advertisers or data brokers.",
+      
+      section3Title: "3. How We Protect Your Personal Information",
+      section3Text: "Security is the cornerstone of our platform. We implement rigorous industry-standard measures to safeguard your personal data:",
+      section3Item1: "Encryption in Transit: All data transferred between your browser and our servers is encrypted using modern TLS/HTTPS protocols.",
+      section3Item2: "Credential Security: Passwords are salted and hashed with strong bcrypt work factors; plain text passwords are never stored or logged.",
+      section3Item3: "Two-Factor Authentication: We support time-based one-time passwords (TOTP) to provide multi-factor login defense.",
+      section3Item4: "Access Control & Segregation: Strict JWT authentication and authorization checks ensure files can only be accessed by the owner or authorized recipients.",
+      section3Item5: "Defensive Measures: Endpoints are protected by rate limiting, secure HTTP-only cookies, and CSRF protection to guard against brute-force attacks.",
+      
+      section4Title: "4. Data Sharing & Third-Party Services",
+      section4Text: "We do not disclose your personal information or uploaded files to external entities, except in the following limited circumstances: (a) with your explicit direction when sharing files with designated users; (b) to comply with valid legal processes or court orders; or (c) with essential identity providers (like Google OAuth) solely to fulfill authentication requests you initiate.",
+      
+      section5Title: "5. Your Rights & Data Controls",
+      section5Text: "You have complete control over your personal data on our platform:",
+      section5Item1: "Access & Inspection: You can view all your account details, uploaded files, and active shares directly from your dashboard.",
+      section5Item2: "Rectification: You can update your profile name and password anytime in your Settings.",
+      section5Item3: "File Deletion: You can delete any uploaded file at any time. Deleted files are immediately removed from active access.",
+      section5Item4: "Account Erasure: You have the right to request full erasure of your account and associated personal data.",
+      
+      section6Title: "6. Cookies & Local Storage",
+      section6Text: "We use cookies and browser storage strictly for functional purposes: maintaining your authenticated login session and remembering your interface preferences (such as selected language). We do not use third-party tracking or advertising cookies.",
+      
+      section7Title: "7. Data Retention",
+      section7Text: "Your personal data and uploaded files are retained only for as long as your account is active and you choose to keep them. When an account or file is deleted, it is permanently purged from our primary database and storage systems.",
+      
+      section8Title: "8. Privacy Policy Updates",
+      section8Text: "We may update this Privacy Policy periodically to reflect technological improvements or legal requirements. Any modifications will be posted here with an updated effective date.",
+      
+      section9Title: "9. Contact Us",
+      section9Text: "If you have questions, inquiries, or privacy requests regarding your personal information, please contact our data protection team via your account dashboard or support email.",
     },
   },
 };

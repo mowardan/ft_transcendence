@@ -102,7 +102,7 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
     const uCode = code.replace(/\s+/g, "").trim();
 
     if (uCode.length !== 6 || !/^\d{6}$/.test(uCode)) {
-      setError("Please enter a valid 6-digit code.");
+      setError(t("twoFactor.enterValidCode") || "Please enter a valid 6-digit code.");
       return;
     }
 
@@ -125,16 +125,15 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
 
       const data = await res.json().catch(() => null);
       if (res.status === 400 || res.status === 401) {
-        setError(data?.message || data?.msg || "Invalid code. Please try again.");
+        setError(data?.message || data?.msg || t("twoFactor.invalidCode") || "Invalid code. Please try again.");
       } else {
-        setError(data?.message || data?.msg || "Internal server error");
+        setError(data?.message || data?.msg || t("auth.serverError") || "Internal server error");
       }
       return;
     } catch {
-      setError("We couldn't enable two-factor authentication. Check your connection again.");
+      setError(t("twoFactor.enableFailed") || "We couldn't enable two-factor authentication. Check your connection again.");
       return;
     } finally {
-      
       setIsVerifying(false);
     }
   };
@@ -149,7 +148,7 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
   if (!isOpen) return null;
 
   return (
-    <Modal title={t("settings.twoFactorSetupTitle") || "Two-Factor Authentication (2FA)"} onClose={handleModalClose}>
+    <Modal title={t("twoFactor.modalTitle") || "Two-Factor Authentication (2FA)"} onClose={handleModalClose}>
       <div className="two-factor-modal-content">
         <div className="two-factor-steps">
           <div className="two-factor-step">
@@ -157,17 +156,17 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
             <div className="step-details">
               <h4 className="step-title">
                 <QrCode size={18} className="inline mr-2" />
-                <span>Scan QR Code</span>
+                <span>{t("twoFactor.scanQrTitle") || "Scan QR Code"}</span>
               </h4>
               <p className="step-description">
-                Scan with Google Authenticator, Microsoft Authenticator, Authy, or 1Password.
+                {t("twoFactor.scanQrDesc") || "Scan with Google Authenticator, Microsoft Authenticator, Authy, or 1Password."}
               </p>
 
               <div className="qr-code-wrapper">
                 {isLoading ? (
                   <div className="qr-loading">
                     <Loader2 size={32} className="verify-spinner-icon" />
-                    <span>Loading QR Code...</span>
+                    <span>{t("twoFactor.loadingQr") || "Loading QR Code..."}</span>
                   </div>
                 ) : (
                   <div className="qr-image-container">
@@ -187,7 +186,7 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
             <div className="manual-entry-box">
               <span className="manual-entry-label">
                 <Key size={13} className="inline mr-1" />
-                Or enter key manually:
+                {t("twoFactor.manualEntry") || "Or enter key manually:"}
               </span>
               <div className="secret-code-row">
                 <code className="secret-code">{secret}</code>
@@ -195,10 +194,10 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
                   type="button"
                   className="copy-secret-btn"
                   onClick={handleCopySecret}
-                  aria-label="Copy secret key"
+                  aria-label={t("twoFactor.copySecretKey") || "Copy secret key"}
                 >
                   {copied ? <Check size={14} className="text-emerald" /> : <Copy size={14} />}
-                  <span>{copied ? "Copied" : "Copy"}</span>
+                  <span>{copied ? t("common.copied") : t("common.copy")}</span>
                 </button>
               </div>
             </div>
@@ -209,10 +208,10 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
             <div className="step-details">
               <h4 className="step-title">
                 <ShieldCheck size={18} className="inline mr-2" />
-                <span>Enter 6-Digit Code</span>
+                <span>{t("twoFactor.enterCodeTitle") || "Enter 6-Digit Code"}</span>
               </h4>
               <p className="step-description">
-                Type the 6-digit confirmation code from your phone to verify.
+                {t("twoFactor.enterCodeDesc") || "Type the 6-digit confirmation code from your phone to verify."}
               </p>
 
               <form onSubmit={handleVerify} className="verify-code-form">
@@ -221,7 +220,7 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
                   inputMode="numeric"
                   pattern="[0-9]*"
                   maxLength={6}
-                  placeholder="000000"
+                  placeholder={t("twoFactor.codePlaceholder") || "000000"}
                   value={code}
                   onChange={(e) => {
                     setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
@@ -240,10 +239,12 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
 
                 <div className="modal-actions">
                   <Button type="button" variant="secondary" onClick={handleModalClose} disabled={isVerifying}>
-                    Cancel
+                    {t("common.cancel") || "Cancel"}
                   </Button>
                   <Button type="submit" variant="primary" disabled={code.length !== 6 || isVerifying}>
-                    {isVerifying ? "Verifying..." : "Enable 2FA"}
+                    {isVerifying
+                      ? t("twoFactor.verifying") || "Verifying..."
+                      : t("twoFactor.enableButton") || "Enable 2FA"}
                   </Button>
                 </div>
               </form>

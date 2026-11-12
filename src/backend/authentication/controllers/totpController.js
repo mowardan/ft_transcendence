@@ -24,6 +24,7 @@ exports.totpController = async (req, res) => {
             qrCode: qrCode
         });
     } catch (err) {
+        console.log(err);
         return res.status(500).json({
             msg: 'Internal server error',
         });
@@ -31,7 +32,7 @@ exports.totpController = async (req, res) => {
 }
 
 exports.confirmTotpEnrollement = async (req, res, next) => {
-    const { code } = req?.body;
+    const { code } = req.body;
 
     if (typeof code !== 'string' || !/^\d{6}$/.test(code)) {
         return res.status(400).json({
@@ -39,7 +40,7 @@ exports.confirmTotpEnrollement = async (req, res, next) => {
         });
     }
     try {
-        const user = req?.user;
+        const user = req.user;
         if (!user) {
             return res.status(401).json({
                 msg: 'Authentication required.'

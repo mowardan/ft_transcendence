@@ -43,9 +43,22 @@ exports.validateResult = (req, res, next) => {
   next();
 };
 
-exports.validateEmail = [
-  body('email').isString().withMessage('Email must be text.').bail().trim().notEmpty().withMessage('Email is required.').bail().isEmail().withMessage('Enter a valid email address.').escape()
-]
+const createEmailValidator = (fieldName) => {
+    body(fieldName)
+        .isString()
+        .withMessage('Email must be text.')
+        .bail()
+        .trim()
+        .notEmpty()
+        .withMessage('Email is required.')
+        .bail()
+        .isEmail()
+        .withMessage('Enter a valid email address.')
+        .escape()
+};
+
+exports.validateEmail = createEmailValidator('email');
+exports.validateShareEmail = createEmailValidator('recipient_email');
 
 exports.validateUserInfo = [
   body('fullName').isString().withMessage('Name must be text.').bail().trim().notEmpty().withMessage('Name is required.').bail().isLength({ min: 4 }).withMessage('Name must be at least 4 characters long.').escape()

@@ -7,7 +7,7 @@ async function createShare(req, res, next)
 {
     const fileId = Number(req.params.id);
     const ownerId = Number(req.user.id);
-    const recipientUserId  = Number(req.body.recipient_user_id)
+    const recipientUserEmail  = req.body.recipient_email;
     const expiresAt = new Date(req.body.expires_at);
     if (!isPositiveInteger(fileId))
     {
@@ -16,10 +16,6 @@ async function createShare(req, res, next)
     if (!isPositiveInteger(ownerId))
     {
         return res.status(401).json({ msg: 'Invalid authenticated user' });
-    }
-    if (!isPositiveInteger(recipientUserId))
-    {
-        return res.status(400).json({ msg: 'Invalid recipient user ID' });
     }
     if(!req.body.expires_at || Number.isNaN(expiresAt.getTime()) || expiresAt <= new Date())
     {
@@ -38,19 +34,19 @@ async function createShare(req, res, next)
         {
             return res.status(400).json({msg : 'file not found'});
         }
-        if(recipientUserId === ownerId)
-        {
-            return res.status(400).json({msg : 'Cannot share a file with yourself'});
-        }
         const recipient = await User.findOne({
             where:{
-                id : recipientUserId
+                email: recipientUserEmail
             },
-            attributes: ['id']
+            attributes: ['id', 'email']
         });
         if(!recipient)
         {
             return res.status(400).json({msg: 'recipient user not found'});
+        }
+        if(recipient.id === ownerId)
+        {
+            return res.status(400).json({msg : 'Cannot share a file with yourself'});
         }
         const newShare = await shared.create({
             file_id: file.id,

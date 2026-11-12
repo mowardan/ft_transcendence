@@ -13,8 +13,6 @@ const { generateApiKey, revokeApiKey } = require('../controllers/apiKeyControlle
 
 const { updateNotifStatus } = require('../controllers/notificationController');
 
-const { resendVerification } = require('../controllers/emailVerificationController');
-
 const {
   login,
   register,
@@ -50,6 +48,7 @@ const {
   validateChangePassword,
   validateUserInfo,
   validateEmail,
+  validateShareEmail,
   validateAvatarUrl,
   validateFilenamePatch,
   validateIdParameter,
@@ -139,11 +138,10 @@ router.patch('/files/:id', authenticateJWT, validateFilenamePatch, validateResul
 router.get('/me', authenticateJWT, profile);
 
 router.post('/resend-verification', limiterResendVerification, validateEmail, validateResult, resendVerification);
+
 router.get('/files/:id/download', authenticateJWT, downloadFile);
 
-router.post('/resend-verification',limiterResendVerification ,validateEmail, validateResult, resendVerification);
-
-router.post('/files/:id/shares', authenticateJWT, createShare);
+router.post('/files/:id/shares', authenticateJWT,validateShareEmail, validateResult, createShare);
 
 router.post('/2fa/enroll', authenticateJWT, totpController);
 

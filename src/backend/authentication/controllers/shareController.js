@@ -1,8 +1,41 @@
 const {File, shared, User} = require('../models');
 
+const transporter = require('../config/mailer');
+
 const isPositiveInteger = (value)=>{
     return Number.isInteger(value) && value > 0;
 }
+
+async function sendShareEmail(recipientEmail, filename, expiresAt)
+{
+    const expiresAtText = new Date(expiresAt).toLocaleString();
+    const safeFilename = String(filename)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+
+    await transporter.sendMail({
+        from: process.env.SMTP_USER,
+        to: recipientEmail,
+        subject: 'New file shared with you',
+        text: `Hello,
+
+You have received access to "${filename}".
+
+Permission: Read-only
+Access expires: ${expiresAtText}
+
+This is an automated message from Secure File Sharing.`,
+        html: `<p>Hello,</p>
+<p>You have received access to <strong>${safeFilename}</strong>.</p>
+<p><strong>Permission:</strong> Read-only<br>
+<strong>Access expires:</strong> ${expiresAtText}</p>
+<p>This is an automated message from Secure File Sharing</p>`
+    });
+}
+
 async function createShare(req, res, next)
 {
     const fileId = Number(req.params.id);
@@ -67,6 +100,7 @@ async function createShare(req, res, next)
                 created_at: new Date(),
                 expires_at: expiresAt
             });
+        await sendShareEmail(recipient.email, file.filename, share.expires_at);
         return res.status(existingShare ? 200 : 201).json({
             share:{
             id: share.id,

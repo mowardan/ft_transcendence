@@ -14,3 +14,10 @@ passport.use(new GoogleStrategy({
 	callbackURL: process.env.GOOGLE_REDIRECT_URL,
 }, verifyGoogleOAuth));
 
+
+
+
+
+
+//    @Zakaria123.
+

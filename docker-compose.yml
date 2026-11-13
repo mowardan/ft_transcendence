@@ -92,7 +92,7 @@ services:
       - "127.0.0.1:9090:9090"
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - prometheus_data:/prometheus
+      - ${HOME}/monitoring-data/prometheus:/prometheus
     networks:
       - secure_network
     restart: unless-stopped
@@ -126,7 +126,7 @@ services:
       GF_SMTP_FROM_ADDRESS: "zakariamountassire556@gmail.com"
       GF_SMTP_FROM_NAME: "Grafana"
     volumes:
-      - grafana_data:/var/lib/grafana
+      - ${HOME}/monitoring-data/grafana:/var/lib/grafana
     networks:
       - secure_network
     depends_on:
@@ -138,5 +138,3 @@ networks:
 
 volumes:
   uploaded_files:
-  prometheus_data:
-  grafana_data:

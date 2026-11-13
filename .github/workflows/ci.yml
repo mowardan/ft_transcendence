@@ -84,7 +84,17 @@ jobs:
         run: npm ci
 
       - name: Load .env file
-        run: cat ../.env >> $GITHUB_ENV
+        run: |
+          while IFS= read -r line || [ -n "$line" ]; do
+            case "$line" in
+              ''|'#'*) continue ;;
+            esac
+            key="${line%%=*}"
+            value="${line#*=}"
+            key="$(printf '%s' "$key" | xargs)"
+            value="$(printf '%s' "$value" | sed 's/^ *//; s/ *$//')"
+            [ -n "$key" ] && printf '%s=%s\n' "$key" "$value" >> "$GITHUB_ENV"
+          done < .env
       - name: Run authentication tests
         working-directory: src/backend/authentication
         run: npm test
@@ -106,8 +116,6 @@ jobs:
 
       - name: Validate nginx Docker build
         run: docker build -t ft-transcendence-nginx:ci -f nginx/Dockerfile nginx
-      - name: Load .env file
-        run: cat ../.env >> $GITHUB_ENV
       - name: Prepare CI-safe backend .env for compose validation
         run: |
           mkdir -p src/backend/authentication

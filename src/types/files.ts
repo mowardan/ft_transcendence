@@ -20,6 +20,7 @@ export interface ApiShare {
 //GET /shared/with-me
 export interface SharedWithMeFile {
   id: number;
+  share_id: number;
   filename: string;
   mime_type: string;
   size_bytes: number;
@@ -31,6 +32,7 @@ export interface SharedWithMeFile {
 // GET /shared/by-me
 export interface SharedByMeFile {
   id: number;
+  share_id: number;
   filename: string;
   mime_type: string;
   size_bytes: number;

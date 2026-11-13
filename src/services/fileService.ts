@@ -263,6 +263,34 @@ export async function getSharedByMe(): Promise<SharedByMeFile[]> {
   return data.files || [];
 }
 
+// DELETE /api/auth/shared/:shared - remove shared file access
+export async function deleteSharedFile(
+  shareId: number | string
+): Promise<void> {
+  const token =
+    localStorage.getItem("token") ||
+    localStorage.getItem("auth_token") ||
+    "";
+
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  const res = await fetch(`/api/auth/shared/${shareId}`, {
+    method: "DELETE",
+    credentials: "include",
+    headers,
+  });
+
+  if (!res.ok && res.status !== 204) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(
+      errorData?.msg || errorData?.message || `Failed to remove shared file #${shareId}`
+    );
+  }
+}
+
 // POST /api/auth/files/:id/shares
 export async function createFileShare(
   fileId: number | string,

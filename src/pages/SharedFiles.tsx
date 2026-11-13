@@ -29,6 +29,7 @@ import {
   createFileShare,
   getSharedWithMe,
   getSharedByMe,
+  deleteSharedFile,
   downloadPublicFile,
 } from "../services/fileService";
 import type { SharePermission, ApiFile, SharedWithMeFile, SharedByMeFile } from "../types/files";
@@ -104,7 +105,9 @@ function SharedFiles() {
   const [showShareModal, setShowShareModal] = useState(false);
   const [isUploadingInModal, setIsUploadingInModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [targetFileId, setTargetFileId] = useState<number | null>(null);
+  const [targetShareFile, setTargetShareFile] = useState<SharedWithMeFile | SharedByMeFile | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [previewTargetFile, setPreviewTargetFile] = useState<SharedWithMeFile | SharedByMeFile | null>(null);
 
   // Sharing form state inside modal
@@ -177,27 +180,34 @@ function SharedFiles() {
   }, [fetchSharedLists]);
 
   const currentFiles = activeTab === "with-me" ? sharedWithMe : sharedByMe;
-  const targetFile = currentFiles.find((f) => f.id === targetFileId) ?? null;
 
-  const deleteFile = useCallback((id: number) => {
-    if (activeTab === "with-me") {
-      setSharedWithMe((prev) => prev.filter((f) => f.id !== id));
-    } else {
-      setSharedByMe((prev) => prev.filter((f) => f.id !== id));
-    }
-  }, [activeTab]);
-
-  function handleDeleteClick(id: number) {
-    setTargetFileId(id);
+  function handleDeleteClick(file: SharedWithMeFile | SharedByMeFile) {
+    setTargetShareFile(file);
+    setDeleteError(null);
     setShowDeleteModal(true);
   }
 
-  function handleDeleteConfirm() {
-    if (targetFileId !== null) {
-      deleteFile(targetFileId);
+  async function handleDeleteConfirm() {
+    if (!targetShareFile) return;
+
+    const shareId = targetShareFile.share_id ?? targetShareFile.id;
+    setIsDeleting(true);
+    setDeleteError(null);
+
+    try {
+      await deleteSharedFile(shareId);
+      if (activeTab === "with-me") {
+        setSharedWithMe((prev) => prev.filter((f) => f.share_id !== shareId && f.id !== targetShareFile.id));
+      } else {
+        setSharedByMe((prev) => prev.filter((f) => f.share_id !== shareId && f.id !== targetShareFile.id));
+      }
+      setShowDeleteModal(false);
+      setTargetShareFile(null);
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : "Failed to remove shared file.");
+    } finally {
+      setIsDeleting(false);
     }
-    setShowDeleteModal(false);
-    setTargetFileId(null);
   }
 
   async function getFileBlobUrl(file: ApiFile | SharedWithMeFile | SharedByMeFile): Promise<{ url: string; revoke: () => void }> {
@@ -426,7 +436,7 @@ function SharedFiles() {
               onDownload={() => handleDownload(file)}
               onPreview={() => handlePreview(file)}
               onShare={() => handleDirectShare(file)}
-              onDelete={() => handleDeleteClick(file.id)}
+              onDelete={() => handleDeleteClick(file)}
             />
           ))}
         </div>
@@ -605,23 +615,35 @@ function SharedFiles() {
         <Modal
           title={t("shared.removeTitle")}
           onClose={() => {
-            setShowDeleteModal(false);
-            setTargetFileId(null);
+            if (!isDeleting) {
+              setShowDeleteModal(false);
+              setTargetShareFile(null);
+              setDeleteError(null);
+            }
           }}
         >
           <p className="modal-message">
-            {targetFile
-              ? t("shared.removeMessage", { name: targetFile.filename })
+            {targetShareFile
+              ? t("shared.removeMessage", { name: targetShareFile.filename })
               : t("shared.removeMessageGeneric")}
           </p>
+
+          {deleteError && (
+            <div className="files-error-banner animate-fade-in" style={{ margin: "1rem 0" }}>
+              <AlertCircle size={16} />
+              <span>{deleteError}</span>
+            </div>
+          )}
 
           <div className="modal-actions">
             <button
               type="button"
               className="modal-btn-cancel"
+              disabled={isDeleting}
               onClick={() => {
                 setShowDeleteModal(false);
-                setTargetFileId(null);
+                setTargetShareFile(null);
+                setDeleteError(null);
               }}
             >
               {t("common.cancel")}
@@ -629,9 +651,10 @@ function SharedFiles() {
             <button
               type="button"
               className="modal-btn-danger"
+              disabled={isDeleting}
               onClick={handleDeleteConfirm}
             >
-              {t("common.remove")}
+              {isDeleting ? (t("common.saving", "Removing...")) : t("common.remove")}
             </button>
           </div>
         </Modal>

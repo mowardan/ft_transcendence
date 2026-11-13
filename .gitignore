@@ -25,6 +25,6 @@ secrets/
 *.njsproj
 *.sln
 *.sw?
-
+.env
 /src/backend/authentication/.env
 /src/backend/authentication/node_modules

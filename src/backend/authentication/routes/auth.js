@@ -118,7 +118,6 @@ router.get('/google/redirect', verifyState, (req, res, next) => {
     next();
   })(req, res, next);
 }, (req, res) => {
-  console.log(`URL: ${req.url}`);
   return res.redirect(`${process.env.APP_BASE_URL}/dashboard`);
 });
 

@@ -20,7 +20,6 @@ function Layout() {
         });
 
         if (res.status === 401) {
-          localStorage.removeItem("auth_token");
           localStorage.removeItem("settings_2fa");
           localStorage.removeItem("is_authenticated");
           navigate("/login");

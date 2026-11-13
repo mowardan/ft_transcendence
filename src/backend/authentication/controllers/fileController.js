@@ -25,7 +25,6 @@ const allowedMimeTypes = new Set([
     'video/mp4',
     'video/webm',
     'text/plain',
-    'text/markdown'
 ]);
 
 fs.mkdirSync(uploadDirectory, { recursive: true });
@@ -66,8 +65,6 @@ exports.fileUploadMiddleware = (req, res, next) => {
 
 exports.fileList = async (req, res, next) => {
     const apiUserId = req?.apiUserId || req?.user?.id;
-    const page = Number(req.query.page ?? 1);
-    const limit = Number(req.query.limit ?? 10);
     const where = { owner_id: apiUserId };
 
     const search = req.query.search;
@@ -80,12 +77,12 @@ exports.fileList = async (req, res, next) => {
     if (mimeType !== undefined) {
         where.mime_type = mimeType;
     }
-    if (!Number.isInteger(page) || page < 1) {
-        return res.status(400).json({ msg: 'page must be positive' });
-    }
-    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-        return res.status(400).json({ msg: 'Limit must be between 1 and 100.' })
-    }
+    // if (!Number.isInteger(page) || page < 1) {
+    //     return res.status(400).json({ msg: 'page must be positive' });
+    // }
+    // if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+    //     return res.status(400).json({ msg: 'Limit must be between 1 and 100.' })
+    // }
     if (search !== undefined &&
         (typeof search !== 'string' || !search.trim() || search.length > 100)) {
             return res.status(400).json({ msg: 'search must be 1-100 characters.' })
@@ -105,20 +102,14 @@ exports.fileList = async (req, res, next) => {
             where,
             attributes: ["id", "filename", "mime_type", "size_bytes", "created_at"],
             order: [[sort, order.toUpperCase()]],
-            limit,
-            offset: (page - 1) * limit
         });
-        const totalPages = Math.ceil(count / limit);
         return res.status(200).json({
             message: 'Files retrieved successfully.',
             files: rows,
             pagination: {
-                current_page: page,
-                per_page: limit,
+                sort,
+                order,
                 total_items: count,
-                total_pages: totalPages,
-                has_next_page: page < totalPages,
-                has_previous_page: page > 1
             }
         });
     } catch (err) {

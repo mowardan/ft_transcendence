@@ -83,7 +83,6 @@ function Files() {
           headers: { "Content-Type": "application/json" },
         });
         if (res.status === 401) {
-          localStorage.removeItem("auth_token");
           localStorage.removeItem("is_authenticated");
           navigate("/login");
         } else if (res.ok) {

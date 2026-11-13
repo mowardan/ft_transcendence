@@ -63,7 +63,6 @@ function Settings() {
           headers: { "Content-Type": "application/json" },
         });
         if (res.status === 401) {
-          localStorage.removeItem("auth_token");
           localStorage.removeItem("settings_2fa");
           localStorage.removeItem("is_authenticated");
           clearStoredApiKey();
@@ -122,8 +121,7 @@ function Settings() {
     setNotificationsErrorMsg("");
 
     try {
-      const token = localStorage.getItem("auth_token") || "";
-      const res = await updateEmailNotification(token, checked);
+      const res = await updateEmailNotification(checked);
       localStorage.setItem("settings_notifications", String(checked));
       setNotificationsSuccessMsg(
         res?.msg ||
@@ -217,8 +215,7 @@ function Settings() {
 
     setIsChangingPassword(true);
     try {
-      const token = localStorage.getItem("auth_token") || localStorage.getItem("token") || "";
-      const res = await changePassword(token, {
+      const res = await changePassword({
         currentPassword,
         newPassword,
       });

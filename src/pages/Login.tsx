@@ -56,9 +56,6 @@ function Login() {
       const data = await res.json();
       if (res.status === 200) {
         // Success
-        if (data.user.token) {
-          localStorage.setItem("auth_token", data.user.token);
-        }
         localStorage.setItem("is_authenticated", "true");
         localStorage.setItem("settings_2fa", "false");
         const name =

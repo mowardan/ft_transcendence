@@ -20,12 +20,11 @@ function Header({ user: propUser }: HeaderProps = {}) {
 
 
   const [localUser, setLocalUser] = useState<HeaderUser | null>(() => {
-    const token = localStorage.getItem("auth_token");
     const isAuth = localStorage.getItem("is_authenticated") === "true";
     const storedUsername = localStorage.getItem("user_name");
     const storedAvatar = sanitizeAvatarUrl(localStorage.getItem("user_avatar"));
 
-    if (token || isAuth || storedUsername) {
+    if (isAuth || storedUsername) {
       return {
         username: storedUsername || "User",
         avatarUrl: storedAvatar || undefined,
@@ -53,7 +52,6 @@ function Header({ user: propUser }: HeaderProps = {}) {
     })
       .then((res) => {
         if (res.status === 401) {
-          localStorage.removeItem("auth_token");
           localStorage.removeItem("is_authenticated");
           navigate("/login");
           return null;

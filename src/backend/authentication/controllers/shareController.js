@@ -71,11 +71,17 @@ async function createShare(req, res, next)
             where:{
                 email: recipientUserEmail
             },
-            attributes: ['id', 'email']
+            attributes: ['id', 'email', 'email_verified']
         });
         if(!recipient)
         {
             return res.status(400).json({msg: 'recipient user not found'});
+        }
+        if (recipient.email_verified === false) {
+            return res.status(409).json({
+                code: 'RECIPIENT_EMAIL_NOT_VERIFIED',
+                msg: 'The recipient must verify their email before receiving shared files.'
+            });
         }
         if(recipient.id === ownerId)
         {

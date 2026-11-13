@@ -131,13 +131,8 @@ function Profile() {
     localStorage.setItem("user_avatar_customized", "true");
     window.dispatchEvent(new Event("user_avatar_changed"));
 
-    const token =
-      localStorage.getItem("token") ||
-      localStorage.getItem("auth_token") ||
-      "";
-
     // Send chosen avatar URL to backend to save in database
-    updateAvatar(token, url).catch((err) => {
+    updateAvatar(url).catch((err) => {
       console.warn("Could not save avatar to backend yet:", err);
     });
   }
@@ -158,12 +153,7 @@ function Profile() {
     setIsSaving(true);
 
     try {
-      const token =
-        localStorage.getItem("token") ||
-        localStorage.getItem("auth_token") ||
-        "";
-
-      const res = await updateProfile(token, {
+      const res = await updateProfile({
         fullName: trimmedName,
         email,
       });

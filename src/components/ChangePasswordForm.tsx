@@ -49,9 +49,8 @@ function ChangePasswordForm() {
     setIsSaving(true);
 
     try {
-      const token = localStorage.getItem("auth_token") || "";
 
-      await changePassword(token, {
+      await changePassword({
         currentPassword,
         newPassword,
       });

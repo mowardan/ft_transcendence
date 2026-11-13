@@ -118,7 +118,7 @@ async function deleteShare(req, res , next)
         if(!share)
         {
             return res.status(404).json({
-            msg: 'share not found'
+                msg: 'share not found'
             });
         }
         const file = await File.findOne({
@@ -140,6 +140,7 @@ async function deleteShare(req, res , next)
     }
     catch(error)
     {
+        console.error(error);
         return next(error);
     }
 }

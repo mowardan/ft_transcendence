@@ -13,7 +13,6 @@ export function getProfile(token: string) {
 }
 
 export function updateProfile(
-  _token: string,
   data: UpdateProfileRequest
 ) {
   return apiRequest<{ msg?: string; message?: string }>("/api/auth/users/me", {
@@ -26,26 +25,23 @@ export function updateProfile(
 }
 
 export function changePassword(
-  token: string,
   data: ChangePasswordRequest
 ) {
   return apiRequest<{ msg?: string; message?: string }>(
     "/api/auth/update-password",
     {
       method: "PATCH",
-      token,
       credentials: "include",
       body: JSON.stringify(data),
     }
   );
 }
 
-export function updateAvatar(token: string, avatarUrl: string) {
+export function updateAvatar(avatarUrl: string) {
   return apiRequest<{ message?: string; status?: string; avatarUrl?: string }>(
     "/api/auth/avatar",
     {
       method: "PATCH",
-      token,
       credentials: "include",
       body: JSON.stringify({ avatarUrl }),
     }
@@ -53,14 +49,12 @@ export function updateAvatar(token: string, avatarUrl: string) {
 }
 
 export function updateEmailNotification(
-  token: string,
   email_notification: boolean
 ) {
   return apiRequest<{ msg?: string; message?: string; email_notification?: boolean }>(
     "/api/auth/email-notif",
     {
       method: "PATCH",
-      token,
       credentials: "include",
       body: JSON.stringify({
         email_notification,

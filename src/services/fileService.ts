@@ -174,20 +174,10 @@ export async function uploadPublicFile(
   const formData = new FormData();
   formData.append("file", file);
 
-  const token =
-    localStorage.getItem("token") ||
-    localStorage.getItem("auth_token") ||
-    "";
-
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
 
   const res = await fetch("/api/auth/files", {
     method: "POST",
     credentials: "include",
-    headers,
     body: formData,
   });
   if (!res.ok) {
@@ -308,20 +298,11 @@ export async function createFileShare(
 export async function downloadPublicFile(
   id: number | string
 ): Promise<Blob> {
-  const token =
-    localStorage.getItem("token") ||
-    localStorage.getItem("auth_token") ||
-    "";
 
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
 
   const res = await fetch(`/api/auth/files/${id}/download`, {
     method: "GET",
     credentials: "include",
-    headers,
   });
 
   if (!res.ok) {

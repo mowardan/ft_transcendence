@@ -79,14 +79,14 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: src/backend/authentication/package-lock.json
-
       - name: Install backend dependencies
         working-directory: src/backend/authentication
         run: npm ci
 
+      - name: Load .env file
+        run: cat ../.env >> $GITHUB_ENV
       - name: Run authentication tests
         working-directory: src/backend/authentication
-        env: ../.env
         run: npm test
 
   docker:
@@ -106,9 +106,9 @@ jobs:
 
       - name: Validate nginx Docker build
         run: docker build -t ft-transcendence-nginx:ci -f nginx/Dockerfile nginx
-
+      - name: Load .env file
+        run: cat ../.env >> $GITHUB_ENV
       - name: Prepare CI-safe backend .env for compose validation
-        env: ../.env
         run: |
           mkdir -p src/backend/authentication
           cat > src/backend/authentication/.env <<'EOF'
@@ -140,7 +140,6 @@ jobs:
 
     steps:
       - name: Check all required jobs passed
-        env: ../.env
         run: |
           if [ "${{ needs.frontend.result }}" = "success" ] && \
              [ "${{ needs.backend-tests.result }}" = "success" ] && \

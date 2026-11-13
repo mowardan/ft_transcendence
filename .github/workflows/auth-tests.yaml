@@ -20,7 +20,11 @@ jobs:
     services:
       postgres:
         image: postgres:16-alpine
-        env_file: ../.env
+        env:
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: secure_file_sharing_platform_test
+          POSTGRES_PORT: 5432
         ports:
           - 5432:5432
         options: >-
@@ -43,8 +47,21 @@ jobs:
       - name: Install backend dependencies
         working-directory: src/backend/authentication
         run: npm ci
+      - name: Load .env file
+        run: cat ../.env >> $GITHUB_ENV
 
       - name: Run backend auth tests
         working-directory: src/backend/authentication
-        env_file: ../.env
+        env:
+          NODE_ENV: test
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_DIALECT: postgres
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: secure_file_sharing_platform_test
+          JWT_SECRET_KEY: test-secret-for-ci
+          TEST_USERNAME: ci-user
+          TEST_EMAIL: ci@example.com
+          TEST_PASSWORD: ciPassword123
         run: npm test

@@ -24,7 +24,6 @@ const sequelize = new Sequelize(
 
 const ConnectToDB = async () => {
 	await sequelize.authenticate();
-	console.log("Database connection established successfully");
 }
 
 const migratorConfig = new Umzug({

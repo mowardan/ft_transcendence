@@ -224,7 +224,7 @@ exports.updatePassword = async (req, res, next) => {
                 msg: 'User not found.'
             })
         }
-        if (!(await bcrypt.compare(currentPassword, findUser.password))) {
+        if (!findUser.password || !(await bcrypt.compare(currentPassword, findUser.password))) {
             return res.status(400).json({
                 msg: 'The current password you entered is incorrect.'
             });

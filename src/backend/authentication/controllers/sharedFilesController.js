@@ -65,7 +65,7 @@ async function getSharedByMe(req, res, next)
                 'created_at'
             ]
         });
-        const result= [];
+        const result = [];
         for (const file of files)
         {
             const shares = await shared.findAll({

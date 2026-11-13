@@ -70,7 +70,7 @@ jobs:
           POSTGRES_USER: admin
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: secure_file_sharing_platform_test
-          JWT_SECRET_KEY: test-secret-for-ci
+          JWT_SECRET_KEY: ec9c24b5e24f9ac5eadbbe7dcf22f36afbb6ca43348d71bef557eff86dfc4dc0
           TEST_USERNAME: ci-user
           TEST_EMAIL: ci@example.com
           TEST_PASSWORD: ciPassword123

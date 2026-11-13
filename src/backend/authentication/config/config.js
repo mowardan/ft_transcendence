@@ -11,6 +11,7 @@ const dbConfig = {
     host : process.env.DB_HOST,
     dialect : process.env.DB_DIALECT || 'postgres',
     port : process.env.DB_PORT,
+    logging: false
 };
 
 module.exports = {

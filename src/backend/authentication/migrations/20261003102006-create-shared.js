@@ -20,6 +20,7 @@ module.exports = {
 			type: DataTypes.INTEGER,
 		},
 		file_id: {
+			allowNull: true,
 			references: {
 				model: 'Files',
 				key: 'id',
@@ -32,7 +33,7 @@ module.exports = {
 				model: 'Users',
 				key: 'id',
 			},
-			onDelete: 'SET NULL'
+			allowNull: true,
 		},
 		permission: {
 			type: DataTypes.STRING,

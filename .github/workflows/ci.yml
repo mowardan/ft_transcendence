@@ -86,6 +86,7 @@ jobs:
 
       - name: Run authentication tests
         working-directory: src/backend/authentication
+        env_file: ../.env
         env:
           NODE_ENV: test
           DB_HOST: localhost
@@ -119,6 +120,7 @@ jobs:
         run: docker build -t ft-transcendence-nginx:ci -f nginx/Dockerfile nginx
 
       - name: Prepare CI-safe backend .env for compose validation
+        env_file: ../.env
         run: |
           mkdir -p src/backend/authentication
           cat > src/backend/authentication/.env <<'EOF'

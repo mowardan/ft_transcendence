@@ -10,7 +10,7 @@ const request = require("supertest");
 const passport = require("passport");
 const jwt = require("jsonwebtoken");
 const crypto = require("node:crypto");
-require('dotenv').config({ path: require('path').resolve(__dirname, '../.env'), quiet: true });
+require('dotenv').config({ path: '/home/hounejja/ft_transcendence/.env', quiet: true });
 const app = require("../app");
 const { User } = require("../models");
 const db = require('../models');
@@ -20,7 +20,6 @@ const { runMigrations, sequelize: migrationSequelize } = require('../utils/umzug
 const loginPath = "/api/auth/login";
 const protectedPath = "/api/auth/me";
 const secret = process.env.JWT_SECRET_KEY;
-
 
 let validToken;
 let validCookie;

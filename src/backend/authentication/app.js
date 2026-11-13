@@ -7,7 +7,6 @@ const publicApis = require('./routes/publicApis');
 const apiRoutes = require('./routes/apis');
 const healthRoutes = require('./routes/health');
 const passport = require('passport');
-const cors = require('cors');
 const cookieParser = require('cookie-parser');
 
 const app = express();
@@ -15,11 +14,6 @@ const app = express();
 require('./config/passport');
 require('./strategies/google-auth');
 require('./strategies/passwordReset');
-
-app.use(cors({
-  origin: `${process.env.APP_BASE_URL}`,
-  credentials: true
-}));
 
 app.use(cookieParser());
 app.use(express.json());

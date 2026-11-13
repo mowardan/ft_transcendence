@@ -4,7 +4,6 @@ const Sequelize = require('sequelize');
 
 
 require('dotenv').config({
-    path: path.resolve(__dirname, '../.env'),
     quiet: true
 });
 
@@ -18,7 +17,7 @@ const sequelize = new Sequelize(
     process.env.POSTGRES_PASSWORD,
     {
         host: process.env.DB_HOST,
-        dialect: process.env.DB_DIALECT
+        dialect: process.env.DB_DIALECT || 'postgres'
     }
 );
 

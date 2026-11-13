@@ -1,7 +1,9 @@
 const { validationResult } = require("express-validator");
 const crypto = require('crypto');
 const jwt = require("jsonwebtoken");
-const { User, Email_verification_token, File, sequelize } = require('../models');
+const { User, Email_verification_token, File, shared, sequelize } = require('../models');
+const { Op } = require('sequelize');
+
 const bcrypt = require("bcryptjs");
 const { sendVerificationEmail } = require('../services/sendVerificationEmail');
 const sendNotification = require("../services/notificationService");
@@ -170,23 +172,33 @@ exports.profile = async (req, res) => {
             where: { owner_id: findUser.id },
             attributes: ['filename']
         });
+        const sharedFiles = await shared.findAndCountAll({
+            where: {
+                recipient_user_id: findUser.id,
+                permission: 'read',
+                expires_at: {
+                    [Op.gt]: new Date()
+                }
+            }
+        });
         necessaryUserInfo = {
             username: findUser.username,
             email: findUser.email,
             photo: findUser.picture_url,
+            shared_with_me: sharedFiles.count,
             file_count: count,
             totp_status: findUser.totp_enabled,
             email_notification: findUser.email_notification,
         };
+        return res.status(200).json({
+            msg: "this is the profile page.",
+            user: necessaryUserInfo,
+        })
     } catch (err) {
         return res.status(500).json({
             msg: 'Internal Server Error'
         });
     }
-    return res.status(200).json({
-        msg: "this is the profile page.",
-        user: necessaryUserInfo,
-    })
 }
 
 

@@ -1,4 +1,3 @@
-const { File } = require('../models');
 
 const authorizeFileAccess = async (req, res, next) => {
     try {

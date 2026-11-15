@@ -45,7 +45,7 @@ module.exports = (sequelize, DataTypes) => {
             allowNull: true
         },
         email_notification: {
-            allowNull: true,
+            defaultValue: false,
             type: DataTypes.BOOLEAN,
         },
         mfa_challenge_jti: {

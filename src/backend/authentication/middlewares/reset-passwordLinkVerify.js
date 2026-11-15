@@ -1,5 +1,4 @@
 const passport = require('passport');
-const path = require('path');
 
 exports.LinkVerification = async (req, res, next) => {
     passport.authenticate('password-reset', { session: false }, (err, user, info) => {

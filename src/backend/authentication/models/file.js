@@ -28,6 +28,7 @@ module.exports = (sequelize, DataTypes) => {
 				key: 'id'
 			},
 			type: DataTypes.INTEGER,
+			onDelete: 'CASCADE'
 		},
 		filename: {
 			allowNull: false,

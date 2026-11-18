@@ -24,7 +24,7 @@ module.exports = (sequelize, DataTypes) => {
 				key: 'id',
 			},
 			type: DataTypes.INTEGER,
-			allowNull: true,
+			allowNull: false,
 		},
 		recipient_user_id: {
 			type: DataTypes.INTEGER,
@@ -32,10 +32,12 @@ module.exports = (sequelize, DataTypes) => {
 				model: 'Users',
 				key: 'id',
 			},
-			allowNull: true,
+			allowNull: false,
+			onDelete: 'CASCADE'
 		},
 		permission: {
 			type: DataTypes.STRING,
+			allowNull: false
 		},
 		created_at: {
 			allowNull: false,

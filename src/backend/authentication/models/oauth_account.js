@@ -18,6 +18,7 @@ module.exports = (sequelize, DataTypes) => {
 				model: 'User',
 				key: 'id'
 			},
+			onDelete: 'CASCADE'
 		},
 		provider: {
 			type: DataTypes.STRING,

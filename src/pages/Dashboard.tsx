@@ -27,6 +27,7 @@ function Dashboard() {
   const [userName, setUserName] = useState(() => localStorage.getItem("user_name") || "User");
   const [files, setFiles] = useState<ApiFile[]>([]);
   const [totalFilesCount, setTotalFilesCount] = useState<number>(0);
+  const [sharedWithMeCount, setSharedWithMeCount] = useState<number>(0);
 
   const fetchDashboardFiles = useCallback(async () => {
     try {
@@ -103,6 +104,10 @@ function Dashboard() {
           user?.name ||
           data.username;
         const email = user?.email;
+        const sharedCount =
+          typeof user?.shared_with_me === "number"
+            ? user.shared_with_me
+            : 0;
 
         if (name) {
           setUserName(name);
@@ -111,6 +116,7 @@ function Dashboard() {
         if (email) {
           localStorage.setItem("user_email", email);
         }
+        setSharedWithMeCount(sharedCount);
       } catch (err) {
         console.error(err);
       }
@@ -152,7 +158,7 @@ function Dashboard() {
     },
     {
       title: t("dashboard.sharedWithMe") || "Shared Items",
-      value: 0,
+      value: sharedWithMeCount,
       icon: <Users size={24} />,
       bg: "bg-emerald-light",
     },

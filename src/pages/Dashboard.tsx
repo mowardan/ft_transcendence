@@ -16,8 +16,9 @@ import { useFiles } from "../hooks/useFiles";
 import { listPublicFiles, uploadPublicFile } from "../services/fileService";
 import type { ApiFile } from "../types/files";
 
-// 5 GB quota (demo)
-const STORAGE_QUOTA = 5 * 1024 * 1024 * 1024;
+
+// 500 MB quota
+const STORAGE_QUOTA = 0.5 * 1024 * 1024 * 1024;
 
 function Dashboard() {
   const { t } = useTranslation();

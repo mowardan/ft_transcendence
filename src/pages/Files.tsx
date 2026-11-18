@@ -444,7 +444,7 @@ function Files() {
                   onClick={() => setShowUploadModal(true)}
                 >
                   <Upload size={16} />
-                  <span>{t("files.uploadFile", "Upload File")}</span>
+                  {/* <span>{t("files.uploadFile", "Upload File")}</span> */}
                 </Button>
               )}
             </div>

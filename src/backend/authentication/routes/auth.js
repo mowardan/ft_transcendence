@@ -114,7 +114,7 @@ router.get('/google/redirect', verifyState, (req, res, next) => {
       return res.redirect(`${process.env.APP_BASE_URL}/login?error=invalid_token`);
     }
     const token = payload.token;
-    res.cookie('token', token, { httpOnly: true, secure: false, path: '/api/auth', sameSite: 'strict' });
+    res.cookie('token', token, { httpOnly: true, secure: true, path: '/api/auth', sameSite: 'strict' });
     next();
   })(req, res, next);
 }, (req, res) => {

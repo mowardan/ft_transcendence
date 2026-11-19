@@ -30,7 +30,7 @@ function ResetPassword() {
         );
 
         if (res.status === 400 || res.status === 401) {
-          window.location.href = "http://localhost:5400/api/reset-password/failed";
+          window.location.href = "/api/reset-password/failed";
           return;
         }
       } catch (err) {
@@ -94,8 +94,7 @@ function ResetPassword() {
       console.log(data);
 
       if (res.status === 400 || res.status === 401) {
-        window.location.href =
-          "http://localhost:5400/api/reset-password/failed";
+        window.location.href = "/api/reset-password/failed";
         const msg = data?.message || data?.msg || t("auth.invalidResetLink");
         setError(msg);
         return;

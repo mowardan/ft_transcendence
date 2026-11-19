@@ -201,7 +201,7 @@ exports.verifyTotpLogin = async (req, res, next) => {
 
         res.clearCookie('mfa_challenge', {
             httpOnly: true,
-            secure: false,
+            secure: true,
             sameSite: 'strict',
             path: '/api/auth'
         });

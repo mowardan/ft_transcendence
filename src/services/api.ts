@@ -1,5 +1,5 @@
 const API_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5400";
+  import.meta.env.VITE_API_URL || "";
 
 export type RequestOptions = RequestInit & {
   token?: string;

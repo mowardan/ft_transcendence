@@ -6,6 +6,7 @@ services:
     networks:
       - secure_network
     ports:
+      - "5401:443"
       - "5400:80"
     depends_on:
       - frontend
@@ -15,7 +16,7 @@ services:
     build: ./status
     container_name: status
     ports:
-      - "5401:3000"
+      - "5402:3000"
     networks:
       - secure_network
     restart: unless-stopped

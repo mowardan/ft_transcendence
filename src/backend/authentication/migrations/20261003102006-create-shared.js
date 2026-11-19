@@ -1,6 +1,5 @@
 'use strict';
 
-const { table } = require('node:console');
 const { DataTypes } = require('sequelize');
 
 /** @type {import('sequelize-cli').Migration} */
@@ -34,6 +33,7 @@ module.exports = {
 				key: 'id',
 			},
 			allowNull: true,
+			onDelete: 'CASCADE'
 		},
 		permission: {
 			type: DataTypes.STRING,
@@ -49,7 +49,7 @@ module.exports = {
     })
   },
 
-  async down ({context: queryInterface }) {
+  async down ({ context: queryInterface }) {
 	await queryInterface.dropTable('Shared');
   }
 };

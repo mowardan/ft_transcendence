@@ -66,6 +66,8 @@ exports.fileUploadMiddleware = (req, res, next) => {
 exports.fileList = async (req, res, next) => {
     const apiUserId = req?.apiUserId || req?.user?.id;
     const where = { owner_id: apiUserId };
+    const page = parseInt(req.query?.page ?? 1);
+    const limit = parseInt(req.query?.limit ?? 10);
 
     const search = req.query.search;
     const mimeType = req.query.mime_type;
@@ -77,12 +79,13 @@ exports.fileList = async (req, res, next) => {
     if (mimeType !== undefined) {
         where.mime_type = mimeType;
     }
-    // if (!Number.isInteger(page) || page < 1) {
-    //     return res.status(400).json({ msg: 'page must be positive' });
-    // }
-    // if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-    //     return res.status(400).json({ msg: 'Limit must be between 1 and 100.' })
-    // }
+    console.log(Number.isInteger(page));
+    if (!Number.isInteger(page) || page < 1) {
+        return res.status(400).json({ msg: 'page must be positive' });
+    }
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+        return res.status(400).json({ msg: 'Limit must be between 1 and 100.' })
+    }
     if (search !== undefined &&
         (typeof search !== 'string' || !search.trim() || search.length > 100)) {
             return res.status(400).json({ msg: 'search must be 1-100 characters.' })
@@ -177,7 +180,7 @@ exports.fileUpload = async (req, res, next) => {
         }
         const ownerId = req?.apiUserId || req?.user?.id;
         if (!ownerId) {
-            await fs.promises.unlink(req.file.path).catch(() => {});
+            await fs.promises.unlink(req.file.path) ;
             return res.status(401).json({ message: 'Authentication is required.' });
         }
 

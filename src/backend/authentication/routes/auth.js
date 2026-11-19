@@ -98,7 +98,12 @@ router.get('/google/redirect', verifyState, (req, res, next) => {
       }
       if (err) {
         console.error('Google OAuth failed:', err);
-        return res.redirect(`${process.env.APP_BASE_URL}/login?error=oauth_failed`);
+        return res.sendFile(
+          path.resolve(
+            __dirname,
+            '../public/google-oauth-failed.html'
+          )
+        );
       }
         if (info?.code === 'TOTP_ENABLED') {
           res.cookie('mfa_challenge', info.challenge, {

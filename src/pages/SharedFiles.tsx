@@ -414,7 +414,7 @@ function SharedFiles() {
               ? t("shared.emptyWithMeDesc")
               : t("shared.emptyByMeDesc")}
           </p>
-          {activeTab === "by-me" && (
+          {/* {activeTab === "by-me" && (
             <Button
               variant="outline"
               size="sm"
@@ -422,9 +422,9 @@ function SharedFiles() {
               onClick={handleOpenShareModal}
             >
               <Plus size={14} />
-              <span>{t("shared.shareNew")}</span>
-            </Button>
-          )}
+              {/* <span>{t("shared.shareNew")}</span> */}
+            {/* </Button> */}
+          {/* )} */}
         </div>
       ) : !listLoading ? (
         <div className="files-grid">
@@ -435,7 +435,6 @@ function SharedFiles() {
               variant="grid"
               onDownload={() => handleDownload(file)}
               onPreview={() => handlePreview(file)}
-              onShare={() => handleDirectShare(file)}
               onDelete={() => handleDeleteClick(file)}
             />
           ))}

@@ -17,6 +17,7 @@ module.exports = {
           model: 'Users',
           key: 'id'
         },
+        onDelete: 'CASCADE'
       },
       provider: {
         type: DataTypes.STRING,
@@ -50,7 +51,7 @@ module.exports = {
     )
   },
 
-  async down (queryInterface, Sequelize) {
+  async down ({ context: queryInterface }) {
     /**
      * Add reverting commands here.
      *

@@ -2,4 +2,4 @@ FROM nginx:alpine
 
 COPY conf/nginx.conf /etc/nginx/nginx.conf
 
-EXPOSE 80 443
+EXPOSE 443

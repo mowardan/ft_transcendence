@@ -52,8 +52,7 @@ function Profile() {
   });
 
   const [allFiles, setAllFiles] = useState<number>(0);
-  void allFiles;
-  const sharedCount = 0;
+  const [sharedCount, setSharedCount] = useState<number>(0);
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -91,6 +90,11 @@ function Profile() {
         const userEmail = user.email;
         const userPhoto = user.photo || user.picture;
         setAllFiles(user.file_count);
+        setSharedCount(
+          typeof user.shared_with_me === "number"
+            ? user.shared_with_me
+            : 0
+        );
 
         if (name) {
           setFullName(name);

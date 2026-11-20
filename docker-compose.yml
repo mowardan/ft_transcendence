@@ -6,8 +6,7 @@ services:
     networks:
       - secure_network
     ports:
-      - "5401:443"
-      - "5400:80"
+      - "5400:443"
     depends_on:
       - frontend
       - backend

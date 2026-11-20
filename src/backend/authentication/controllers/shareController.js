@@ -75,7 +75,7 @@ async function createShare(req, res, next)
         });
         if(!recipient)
         {
-            return res.status(400).json({msg: 'recipient user not found'});
+            return res.status(400).json({msg: 'Recipient user not found'});
         }
         if (recipient.email_verified === false) {
             return res.status(409).json({

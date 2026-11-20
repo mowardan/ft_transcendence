@@ -6,7 +6,8 @@ services:
     networks:
       - secure_network
     ports:
-      - "5400:443"
+      - "5401:443"
+      - "5400:80"
     depends_on:
       - frontend
       - backend
@@ -29,7 +30,7 @@ services:
       timeout: 5s
       retries: 3
   pg:
-    image: postgres:latest
+    image: postgres:18
     container_name: pg
     env_file: ./.env
     networks:

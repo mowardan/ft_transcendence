@@ -11,6 +11,10 @@ services:
     depends_on:
       - frontend
       - backend
+    volumes:
+      - ./certs/server.key:/etc/nginx/certs/server.key:ro
+      - ./certs/server.crt:/etc/nginx/certs/server.crt:ro
+      - ./certs/backend.crt:/etc/nginx/certs/backend.crt:ro
     restart: unless-stopped
   status:
     build: ./status
@@ -51,6 +55,8 @@ services:
       NODE_ENV: development
       BACKEND_PORT: ${BACKEND_PORT:-8081}
     volumes:
+      - ./certs/backend.crt:/run/certs/backend.crt:ro
+      - ./certs/backend.key:/run/certs/backend.key:ro 
       - uploaded_files:/app/authentication/uploads
     networks:
       - secure_network

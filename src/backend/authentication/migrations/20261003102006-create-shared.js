@@ -36,9 +36,10 @@ module.exports = {
 			onDelete: 'CASCADE'
 		},
 		permission: {
+			allowNull: false,
 			type: DataTypes.STRING,
 		},
-		created_at: {
+		createdAt: {
 			allowNull: false,
 			type: DataTypes.DATE,
 		},

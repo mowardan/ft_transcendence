@@ -42,10 +42,6 @@ module.exports = {
         type: DataTypes.DATE,
         allowNull: false,
       },
-      updatedAt: {
-        type: DataTypes.DATE,
-        allowNull: false,
-      },
     });
 
     await queryInterface.addIndex('Api_keys', ['user_id'], {

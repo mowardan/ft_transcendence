@@ -46,10 +46,10 @@ module.exports = (sequelize, DataTypes) => {
 			allowNull: false,
 			type: DataTypes.INTEGER,
 		},
-		created_at: {
+		createdAt: {
 			allowNull: false,
 			type: DataTypes.DATE,
-		}
+		},
 	},
 	{
 		sequelize,

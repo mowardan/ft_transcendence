@@ -42,10 +42,10 @@ module.exports = {
 			allowNull: false,
 			type: DataTypes.INTEGER,
 		},
-		created_at: {
+		createdAt: {
 			allowNull: false,
 			type: DataTypes.DATE
-		}
+		},
     });
 	await queryInterface.addIndex(
       "Files",

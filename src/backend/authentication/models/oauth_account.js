@@ -1,12 +1,12 @@
 'use strict';
 
 const { TableName } = require('pg-promise');
-const { Model, DATE } = require('sequelize');
+const { Model } = require('sequelize');
 
 module.exports = (sequelize, DataTypes) => {
-    class oauth_account extends Model {}
+    class Oauth_account extends Model {}
 
-    oauth_account.init({
+    Oauth_account.init({
 		id: {
 			primaryKey: true,
 			type: DataTypes.INTEGER,
@@ -37,14 +37,11 @@ module.exports = (sequelize, DataTypes) => {
 			allowNull: false,
 			type: DataTypes.DATE,
 		},
-		updatedAt: {
-			allowNull: false,
-			type: DataTypes.DATE,
-		},
     }, {
         sequelize,
-        modelName: 'oauth_account',
-		tableName: 'Oauth_accounts',
+		timestamps: false,
+        modelName: 'Oauth_account',
+		TableName: 'Oauth_accounts',
 		indexes: [
 			{
 				name: "oauth_accounts_provider_user_id_unique",
@@ -54,5 +51,5 @@ module.exports = (sequelize, DataTypes) => {
 		]
     });
 
-    return oauth_account;
+    return Oauth_account;
 };

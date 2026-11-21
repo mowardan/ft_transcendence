@@ -3,6 +3,8 @@ services:
     build: ./nginx
     container_name: nginx
     image: nginx
+    volumes:
+      - encryption_data:/etc/nginx/certs:rw
     networks:
       - secure_network
     ports:
@@ -30,8 +32,8 @@ services:
     env_file: ./.env
     networks:
       - secure_network
-    volumes:
-      - ${HOME}/goinfre/postgres-data:/var/lib/postgresql/18/docker
+    # volumes:
+    #   - ${HOME}/goinfre/postgres-data:/var/lib/postgresql/18/docker
     ports:
       - "5432:5432"
     healthcheck:
@@ -126,7 +128,7 @@ services:
       GF_SMTP_FROM_ADDRESS: "zakariamountassire556@gmail.com"
       GF_SMTP_FROM_NAME: "Grafana"
     volumes:
-      - ${HOME}/monitoring-data/grafana:/var/lib/grafana
+      - ${HOME}/goinfre/monitoring-data/grafana:/var/lib/grafana
     networks:
       - secure_network
     depends_on:
@@ -138,3 +140,4 @@ networks:
 
 volumes:
   uploaded_files:
+  encryption_data:

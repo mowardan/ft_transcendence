@@ -89,4 +89,4 @@ const sendPasswordResetEmail = async (req, res) => {
     }
 }
 
-module.exports = {sendPasswordResetEmail, getResetKey};
+module.exports = { sendPasswordResetEmail, getResetKey};

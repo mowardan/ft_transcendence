@@ -12,9 +12,7 @@ const uploadDirectory = path.resolve(
     process.env.FILE_UPLOAD_DIR || path.join(__dirname, '/..', '/uploads')
 );
 
-const maxFileSize = 500 * 1024 * 1024; // 100 MB
-
-const sortableFields = ['filename', 'size_bytes', 'created_at'];
+const maxFileSize = 512 * 1024 * 1024;
 
 const allowedMimeTypes = new Set([
     'image/jpeg',
@@ -35,7 +33,8 @@ const upload = multer({
             callback(null, uploadDirectory)
         },
         filename: (_req, _file, callback) => {
-            callback(null, crypto.randomUUID());
+            path.join(crypto.randomUUID())
+            callback(null, path.join(crypto.randomUUID()));
         }
     }),
     limits: { fileSize: maxFileSize, files: 1 },
@@ -53,7 +52,7 @@ exports.fileUploadMiddleware = (req, res, next) => {
     upload.single('file')(req, res, (err) => {
         if (!err) return next();
         if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
-            return res.status(413).json({ message: 'File must be 100 MB or smaller.' });
+            return res.status(413).json({ message: 'File must be 512 MB or smaller.' });
         }
         if (err.code === 'UNSUPPORTED_FILE_TYPE') {
             return res.status(415).json({ message: err.message });
@@ -66,54 +65,15 @@ exports.fileUploadMiddleware = (req, res, next) => {
 exports.fileList = async (req, res, next) => {
     const apiUserId = req?.apiUserId || req?.user?.id;
     const where = { owner_id: apiUserId };
-    const page = parseInt(req.query?.page ?? 1);
-    const limit = parseInt(req.query?.limit ?? 10);
-
-    const search = req.query.search;
-    const mimeType = req.query.mime_type;
-    const sort = req.query.sort ?? 'created_at';
-    const order = req.query.order ?? 'desc'
-    if (search !== undefined && typeof(search) === 'string') {
-        where.filename = { [Op.iLike]: `%${search.trim()}%` };
-    }
-    if (mimeType !== undefined) {
-        where.mime_type = mimeType;
-    }
-    console.log(Number.isInteger(page));
-    if (!Number.isInteger(page) || page < 1) {
-        return res.status(400).json({ msg: 'page must be positive' });
-    }
-    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-        return res.status(400).json({ msg: 'Limit must be between 1 and 100.' })
-    }
-    if (search !== undefined &&
-        (typeof search !== 'string' || !search.trim() || search.length > 100)) {
-            return res.status(400).json({ msg: 'search must be 1-100 characters.' })
-    }
-    if (mimeType !== undefined &&
-        (typeof mimeType !== 'string' || !allowedMimeTypes.has(mimeType))) {
-            return res.status(400).json({ msg: 'Unsupported mime type.' });
-    }
-    if (typeof sort !== 'string' || !sortableFields.includes(sort)) {
-        return res.status(400).json({ msg: 'Unsupported sort field.' })
-    }
-    if (typeof order !== 'string' || !['asc', 'desc'].includes(order.toLowerCase())) {
-        return res.status(400).json({ msg: 'order must be asc or desc.' })
-    }
     try {
         const { count, rows } = await File.findAndCountAll({
             where,
-            attributes: ["id", "filename", "mime_type", "size_bytes", "created_at"],
-            order: [[sort, order.toUpperCase()]],
+            attributes: ["id", "filename", "mime_type", "size_bytes", "createdAt"],
         });
         return res.status(200).json({
             message: 'Files retrieved successfully.',
             files: rows,
-            pagination: {
-                sort,
-                order,
-                total_items: count,
-            }
+            total_items: count,
         });
     } catch (err) {
         console.log(err);
@@ -203,7 +163,9 @@ exports.fileUpload = async (req, res, next) => {
             mime_type: req.file.mimetype,
             storage_path: req.file.path,
             size_bytes: req.file.size,
-            created_at: new Date(),
+            createdAt: new Date(),
+        }, {
+            fields: ['owner_id', 'filename', 'mime_type', 'storage_path', 'size_bytes', 'createdAt']
         });
 
         const findUser = await User.findOne({ where: { id: ownerId } });

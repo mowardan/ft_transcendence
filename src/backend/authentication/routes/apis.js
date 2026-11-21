@@ -9,12 +9,12 @@ const {
         limiterResetPassword
         } = require("../middlewares/rateLimiting");
 const path = require('path');
-const { emailVerification, resendVerification } = require('../controllers/emailVerificationController');
+const { emailVerification } = require('../controllers/emailVerificationController');
 
     
 const router = Router();
 
-router.post('/forget-password' ,limiterForgotPassword,validateEmail, validateResult, sendPasswordResetEmail);
+router.post('/forget-password', limiterForgotPassword, validateEmail, validateResult, sendPasswordResetEmail);
 
 router.get('/reset-password', LinkVerification, (req, res) => {
     res.sendStatus(200);
@@ -31,6 +31,6 @@ router.get('/reset-password/failed', (req, res) => {
     );
 });
 
-router.post('/verify-email',limiterEmailVerification ,emailVerification);
+router.post('/verify-email', limiterEmailVerification, emailVerification);
 
 module.exports = router;

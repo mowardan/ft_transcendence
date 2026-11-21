@@ -10,6 +10,7 @@ require('dotenv').config({
 
 
 const { Umzug, SequelizeStorage } = require("umzug");
+const { logger } = require('../config/mailer');
 
 const sequelize = new Sequelize(
     process.env.POSTGRES_DB,
@@ -32,6 +33,7 @@ const migratorConfig = new Umzug({
     },
     context: sequelize.getQueryInterface(),
     storage: new SequelizeStorage({ sequelize }),
+    logger: undefined
 });
 
 

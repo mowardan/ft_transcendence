@@ -1,6 +1,7 @@
 'use strict';
+
 const {
-  Model
+  Model, timeStamp
 } = require('sequelize');
 
 module.exports = (sequelize, DataTypes) => {
@@ -39,7 +40,7 @@ module.exports = (sequelize, DataTypes) => {
 			type: DataTypes.STRING,
 			allowNull: false
 		},
-		created_at: {
+		createdAt: {
 			allowNull: false,
 			type: DataTypes.DATE,
 		},
@@ -49,9 +50,9 @@ module.exports = (sequelize, DataTypes) => {
 		},
 	}, {
 		sequelize,
+		timestamps: false,
 		modelName: 'shared',
 		tableName: 'Shared',
-		timestamps: false,
 	});
 	return shared;
 };

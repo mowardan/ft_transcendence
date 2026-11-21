@@ -10,7 +10,6 @@ const port = process.env.BACKEND_PORT || 8081;
 
 async function startServer() {
 	try {
-		await ConnectToDB();
 		await runMigrations();
 		app.listen(port, () => console.log(`Server listening on port ${port}`));
 	} catch (error) {

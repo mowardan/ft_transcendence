@@ -4,6 +4,8 @@ const { execFile } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+
 const PORT = 3000;
 const CHECK_INTERVAL = 30_000;
 
@@ -114,7 +116,7 @@ async function runChecks() {
     const [backend, database, nginx] = await Promise.all([
       checkHttp("http://backend:8081/health/live"),
       checkDatabase(),
-      checkHttp("http://nginx/"),
+      checkHttp("https://nginx"),
     ]);
 
     services.backend = { name: "Backend", ...backend };

@@ -53,7 +53,8 @@ exports.revokeApiKey = async (req, res, next) => {
     
     try {
         const apiUser = await Api_key.findOne({
-            where: { id: apiId, user_id: user.id }
+            where: { id: apiId, user_id: user.id },
+            attribute: ['name', 'revoked_at']
         });
         if (!apiUser) {
             return res.status(400).json({

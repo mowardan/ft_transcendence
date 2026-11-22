@@ -80,7 +80,8 @@ async function verifyGoogleOAuth (
         }
         else {
             const findUser = await User.findOne({
-                where: { email: profile._json.email }
+                where: { email: profile._json.email },
+                attributes: ['email']
             });
             if (findUser) {
                 return done(null, false, {

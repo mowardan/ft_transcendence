@@ -28,7 +28,10 @@ exports.register = async (req, res) => {
 	try {
 		const { fullName, email, password } = req.body;
 
-        const existingEmail = await User.findOne({ where: { email } });
+        const existingEmail = await User.findOne({
+            where: { email },
+            attributes: ['id', 'email']
+        });
         if (existingEmail)
         {
 			return res.status(409).json({
@@ -127,11 +130,16 @@ exports.login = async (req, res) => {
                     expiresIn: '5min'
                 }
             );
+            res.cookie('mfa_challenge', challenge, {
+                httpOnly: true,
+                secure: true,
+                sameSite: 'strict',
+                path: '/api/auth',
+            });
             await user.update({ mfa_challenge_jti: jti });
             return res.status(403).json({
                 code: 'TOTP_ENABLED',
                 msg: 'Please enter your six-digit authenticator code.',
-                challenge
             });
         }
         const token = jwt.sign(
@@ -223,7 +231,10 @@ exports.updatePassword = async (req, res, next) => {
     const user = req.user;
     const { currentPassword, newPassword } = req.body;
     try {
-        const findUser = await User.findOne({ where: { id: user.id } });
+        const findUser = await User.findOne({
+            where: { id: user.id },
+            attributes: ['email', 'email_notification', 'password']
+        });
         if (!findUser) {
             return res.status(404).json({
                 msg: 'User not found.'
@@ -261,7 +272,10 @@ exports.updateUserInfo = async (req, res, next) => {
     const { fullName } = req.body;
     const user = req.user;
     try {
-      const findUser = await User.findOne({ where: { id: user.id } });
+      const findUser = await User.findOne({
+        where: { id: user.id },
+        attributes: ['username', 'email_notification']
+    });
       if (!findUser) {
         return res.status(404).json({
           msg: 'User not found.'

@@ -9,7 +9,7 @@ const {
 } = require('../models');
 
 const emailVerification = async (req, res) => {
-    const token = req?.body?.token || req?.query?.token;
+    const token = req.body?.token || req.query?.token;
 
     if (typeof token !== 'string' || !token) {
         return res.status(400).json({
@@ -32,6 +32,7 @@ const emailVerification = async (req, res) => {
                             [Op.gt]: new Date()
                         }
                     },
+                    attributes: ['user_id'],
                     transaction,
                     lock: transaction.LOCK.UPDATE
                 });
@@ -82,7 +83,8 @@ const resendVerification = async (req, res) => {
     try {
         const { email } = req.body;
         const findUser = await User.findOne({
-            where: { email }
+            where: { email },
+            attributes: ['id', 'username', 'email_verified']
         });
         if (!findUser || findUser.email_verified === true) {
             return res.status(200).json({

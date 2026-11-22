@@ -144,7 +144,9 @@ exports.fileUpload = async (req, res, next) => {
             return res.status(401).json({ message: 'Authentication is required.' });
         }
 
+        console.log(req.file.originalname);
         const filename = path.basename(req.file.originalname.replace(/\\/g, '/')).slice(0, 255);
+        console.log(filename)
         const { count } = await File.findAndCountAll({
             where: { owner_id: ownerId, filename },
             attributes: ['filename']
@@ -168,7 +170,10 @@ exports.fileUpload = async (req, res, next) => {
             fields: ['owner_id', 'filename', 'mime_type', 'storage_path', 'size_bytes', 'createdAt']
         });
 
-        const findUser = await User.findOne({ where: { id: ownerId } });
+        const findUser = await User.findOne({
+            where: { id: ownerId },
+            attributes: ['id', 'email', 'email_notification']
+        });
         if (!findUser) {
             return res.status(404).json({
                 msg: 'User not found'
@@ -222,7 +227,10 @@ exports.deleteFile = async (req, res, next) => {
             });
         }
 
-        const file = await File.findOne({ where: { id: req.params.id, owner_id: ownerId } });
+        const file = await File.findOne({
+            where: { id: req.params.id, owner_id: ownerId },
+            attributes: ['owner_id', 'filename', 'storage_path']
+        });
         if (!file) {
             return res.status(404).json({
                 msg: 'File not found'
@@ -230,7 +238,10 @@ exports.deleteFile = async (req, res, next) => {
         }
         const storagePath = file.storage_path;
         const filename = file.filename;
-        const findUser = await User.findOne({ where: { id: ownerId } });
+        const findUser = await User.findOne({
+            where: { id: ownerId },
+            attributes: ['id', 'email', 'email_notification']
+        });
         if (!findUser) {
             return res.status(404).json({
                 msg: 'User not found.'
@@ -310,7 +321,10 @@ exports.updateFilename = async (req, res, next) => {
             })
         }
         await file.update({ filename: trimmedFilename });
-        const findUser = await User.findOne({ where: { id: ownerId } });
+        const findUser = await User.findOne({
+            where: { id: ownerId },
+            attributes: ['id', 'email', 'email_notification']
+        });
         if (!findUser) {
             return res.status(404).json({
                 msg: 'User not found.'

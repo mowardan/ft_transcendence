@@ -27,13 +27,13 @@ services:
       timeout: 5s
       retries: 3
   pg:
-    image: postgres:latest
+    image: postgres:18
     container_name: pg
     env_file: ./.env
     networks:
       - secure_network
-    # volumes:
-    #   - ${HOME}/goinfre/postgres-data:/var/lib/postgresql/18/docker
+    volumes:
+      - ${HOME}/goinfre/postgres-data:/var/lib/postgresql/18/docker
     ports:
       - "5432:5432"
     healthcheck:
@@ -128,7 +128,7 @@ services:
       GF_SMTP_FROM_ADDRESS: "zakariamountassire556@gmail.com"
       GF_SMTP_FROM_NAME: "Grafana"
     volumes:
-      - ${HOME}/goinfre/monitoring-data/grafana:/var/lib/grafana
+      - ${HOME}/monitoring-data/grafana:/var/lib/grafana
     networks:
       - secure_network
     depends_on:

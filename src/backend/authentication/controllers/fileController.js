@@ -229,7 +229,7 @@ exports.deleteFile = async (req, res, next) => {
 
         const file = await File.findOne({
             where: { id: req.params.id, owner_id: ownerId },
-            attributes: ['owner_id', 'filename', 'storage_path']
+            attributes: ['id', 'owner_id', 'filename', 'storage_path']
         });
         if (!file) {
             return res.status(404).json({
@@ -240,7 +240,7 @@ exports.deleteFile = async (req, res, next) => {
         const filename = file.filename;
         const findUser = await User.findOne({
             where: { id: ownerId },
-            attributes: ['id', 'email', 'email_notification']
+            attributes: ['email', 'email_notification']
         });
         if (!findUser) {
             return res.status(404).json({

@@ -96,7 +96,7 @@ async function verifyGoogleOAuth (
                     email_verified,
                     createdAt: new Date(),
                 }, {
-                    fields: ["username", "email", "picture_url", "email_verified", "createdAt"],
+                    fields: ["username", "email", "password", "picture_url", "email_verified", "createdAt"],
                     transaction
                 });
                 const newOauthAccount = await oauthUser.create({

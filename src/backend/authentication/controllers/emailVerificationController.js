@@ -32,7 +32,6 @@ const emailVerification = async (req, res) => {
                             [Op.gt]: new Date()
                         }
                     },
-                    attributes: ['user_id'],
                     transaction,
                     lock: transaction.LOCK.UPDATE
                 });

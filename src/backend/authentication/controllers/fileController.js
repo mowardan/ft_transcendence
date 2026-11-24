@@ -391,7 +391,7 @@ exports.downloadFile = async (req, res, next)=>
         return res.download(
             file.storage_path,
             file.filename,
-            (error)=>
+            (error) =>
             {
                 if (!error)
                 {

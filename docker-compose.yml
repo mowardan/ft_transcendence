@@ -126,11 +126,7 @@ services:
       GF_SMTP_FROM_ADDRESS: "zakariamountassire556@gmail.com"
       GF_SMTP_FROM_NAME: "Grafana"
     volumes:
-<<<<<<< Updated upstream
-      - ${HOME}/monitoring-data/grafana:/var/lib/grafana
-=======
       - ${HOME}/monitoring-data/grafana:/var/lib/grafana:rw
->>>>>>> Stashed changes
     networks:
       - secure_network
     depends_on:

@@ -167,4 +167,4 @@ The server checks the file ID and owner, deletes the disk file and database row,
 | `413` | File is larger than 100 MiB. |
 | `415` | File MIME type is not allowed, is not recognized, or does not match its contents. |
 
-The rate limiter is **not currently connected** to the `/api/v1` routes, so these routes do not currently return `429` for rate limiting. The existing limiter is configured for a maximum of six requests per 60-second window and is used on login and 2FA login verification.
+The rate limiter is **currently connected** to the `/api/v1` routes, so these routes do return `429` for rate limiting. The existing limiter is configured for a maximum of 100 requests per 15 minutes waiting window.

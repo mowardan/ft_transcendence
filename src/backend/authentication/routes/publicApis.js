@@ -22,7 +22,7 @@ router.get('/files/:id', validateIdParameter, validateResult, apiKeyValidate, ge
 
 router.post('/files',limiterFileUpload ,validateResult, apiKeyValidate, fileUploadMiddleware, fileUpload);
 
-router.patch('/files/:id', validateFilenamePatch, validateResult, apiKeyValidate, updateFilename);
+router.put('/files/:id', validateFilenamePatch, validateResult, apiKeyValidate, updateFilename);
 
 router.delete('/files/:id', validateIdParameter, validateResult, apiKeyValidate, deleteFile);
 

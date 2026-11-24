@@ -70,43 +70,6 @@ function checkDatabase() {
   });
 }
 
-function checkTcp(host, port) {
-  return new Promise((resolve) => {
-    const socket = net.createConnection({ host, port });
-    let finished = false;
-
-    function finish(result) {
-      if (finished) return;
-      finished = true;
-      socket.destroy();
-      resolve(result);
-    }
-
-    socket.setTimeout(5000);
-
-    socket.on("connect", () => {
-      finish({
-        status: "online",
-        message: "Port is reachable",
-      });
-    });
-
-    socket.on("error", () => {
-      finish({
-        status: "offline",
-        message: "Unable to reach the service",
-      });
-    });
-
-    socket.on("timeout", () => {
-      finish({
-        status: "offline",
-        message: "Connection timed out",
-      });
-    });
-  });
-}
-
 async function runChecks() {
   if (checking) return;
 

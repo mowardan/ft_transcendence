@@ -97,12 +97,10 @@ const resendVerification = async (req, res) => {
             .createHash('sha256')
             .update(newToken)
             .digest('hex');
-        const [updateCount] = await Email_verification_token.update(
-            {
+        const [updateCount] = await Email_verification_token.update({
                 token_hash: newHashedToken,
                 expires_at: new Date(Date.now() + 15 * 60 * 1000)
-            },
-            {
+            }, {
                 where: { user_id: findUser.id }
             }
         );
@@ -111,16 +109,20 @@ const resendVerification = async (req, res) => {
                 msg: 'Unable to generate a new verification link.'
             });
         }
-        await sendVerificationEmail(email, findUser.id, newToken, findUser.username);
+        try {
+            await sendVerificationEmail(email, findUser.id, newToken, findUser.username);
+        } catch (err) {
+            console.warn(err);
+        }
+        return res.status(200).json({
+            msg: 'If an unverified account exists for this email, a verification email will be sent.'
+        });
     } catch (err) {
         console.log(err);
         return res.status(500).json({
             msg: 'Internal Server Error'
         });
     }
-    return res.status(200).json({
-        msg: 'If an unverified account exists for this email, a verification email will be sent.'
-    });
 }
 
 module.exports = { emailVerification, resendVerification };

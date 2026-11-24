@@ -8,12 +8,20 @@ const apiRoutes = require('./routes/apis');
 const healthRoutes = require('./routes/health');
 const passport = require('passport');
 const cookieParser = require('cookie-parser');
+const cors = require('cors');
 
 const app = express();
+
+
 
 require('./config/passport');
 require('./strategies/google-auth');
 require('./strategies/passwordReset');
+
+app.use(cors({
+    origin: "https://localhost:5400",
+    credentials: true,
+}))
 
 app.use(cookieParser());
 app.use(express.json());

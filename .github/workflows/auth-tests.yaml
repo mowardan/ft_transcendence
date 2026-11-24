@@ -3,7 +3,7 @@ name: Authentication Tests
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 6 * * 1'
+    - cron: '0 4 * * 1'
 
 permissions:
   contents: read
@@ -47,18 +47,6 @@ jobs:
       - name: Install backend dependencies
         working-directory: src/backend/authentication
         run: npm ci
-      - name: Load .env file
-        run: |
-          while IFS= read -r line || [ -n "$line" ]; do
-            case "$line" in
-              ''|'#'*) continue ;;
-            esac
-            key="${line%%=*}"
-            value="${line#*=}"
-            key="$(printf '%s' "$key" | xargs)"
-            value="$(printf '%s' "$value" | sed 's/^ *//; s/ *$//')"
-            [ -n "$key" ] && printf '%s=%s\n' "$key" "$value" >> "$GITHUB_ENV"
-          done < .env
 
       - name: Run backend auth tests
         working-directory: src/backend/authentication
@@ -68,7 +56,7 @@ jobs:
           DB_PORT: 5432
           DB_DIALECT: postgres
           POSTGRES_USER: admin
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_PASSWORD: 1234
           POSTGRES_DB: secure_file_sharing_platform_test
           JWT_SECRET_KEY: ec9c24b5e24f9ac5eadbbe7dcf22f36afbb6ca43348d71bef557eff86dfc4dc0
           TEST_USERNAME: ci-user

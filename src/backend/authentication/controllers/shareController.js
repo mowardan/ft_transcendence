@@ -103,7 +103,7 @@ async function createShare(req, res, next)
                 file_id: file.id,
                 recipient_user_id: recipient.id,
                 permission: 'read',
-                created_at: new Date(),
+                createdAt: new Date(),
                 expires_at: expiresAt
             });
         await sendShareEmail(recipient.email, file.filename, share.expires_at);

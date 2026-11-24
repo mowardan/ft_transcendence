@@ -12,7 +12,10 @@ exports.updateNotifStatus = async (req, res, next) => {
     }
 
     try {
-        const findUser = await User.findOne({ where: { id: user.id } });
+        const findUser = await User.findOne({
+            where: { id: user.id },
+            attributes: ['id', 'email', 'email_notification']
+        });
         if (!findUser) {
             return res.status(404).json({
                 msg: 'User not found.'
@@ -23,7 +26,7 @@ exports.updateNotifStatus = async (req, res, next) => {
             status: 'success'
         });
     } catch (err) {
-        console.log(err);
+        console.warn(err);
         return next(err);
     }
 }

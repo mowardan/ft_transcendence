@@ -5,7 +5,8 @@ async function getReadableFile(fileId, userId) {
     const file = await File.findOne({
         where: {
             id: fileId
-        }
+        },
+        attributes: ['owner_id']
     });
 
     if (!file) {

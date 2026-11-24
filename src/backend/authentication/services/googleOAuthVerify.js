@@ -3,10 +3,10 @@ const jwt = require('jsonwebtoken');
 
 const crypto = require('crypto');
 
-const { User, oauth_account } = require('../models');
+const { User, Oauth_account } = require('../models');
 const sendNotification = require('./notificationService');
 
-const oauthUser = oauth_account;
+const oauthUser = Oauth_account;
 
 
 const scopes = [
@@ -50,7 +50,7 @@ async function verifyGoogleOAuth (
         if (!email || !providerUserId || email_verified !== true) {
             throw new Error("Google profile is missing required identity fields");
         }
-        const findAuthenticatedUser = await oauthUser.findOne({ where: { provider, provider_user_id: providerUserId}});
+        const findAuthenticatedUser = await oauthUser.findOne({ where: { provider, provider_user_id: providerUserId }});
 
         let user;
         let AuthenticatedUser = findAuthenticatedUser;
@@ -80,7 +80,8 @@ async function verifyGoogleOAuth (
         }
         else {
             const findUser = await User.findOne({
-                where: { email: profile._json.email }
+                where: { email: profile._json.email },
+                attributes: ['email']
             });
             if (findUser) {
                 return done(null, false, {
@@ -92,18 +93,20 @@ async function verifyGoogleOAuth (
                     username: profile._json.name,
                     email,
                     picture_url: photo,
-                    email_verified
+                    email_verified,
+                    createdAt: new Date(),
                 }, {
-                    fields: ["username", "email", "picture_url", "email_verified"],
+                    fields: ["username", "email", "picture_url", "email_verified", "createdAt"],
                     transaction
                 });
                 const newOauthAccount = await oauthUser.create({
                     user_id: newUser.id,
                     provider,
                     provider_user_id: providerUserId,
-                    granted_scopes: scopes
+                    granted_scopes: scopes,
+                    createdAt: new Date(),
                 }, {
-                    fields: ["user_id", "provider", "provider_user_id", "granted_scopes"],
+                    fields: ["user_id", "provider", "provider_user_id", "granted_scopes", "createdAt"],
                     transaction
                 });
 
@@ -116,7 +119,7 @@ async function verifyGoogleOAuth (
             AuthenticatedUser = result.newOauthAccount;
             try {
                 await sendNotification(user, {
-                event: "google_account_created",
+                    event: "google_account_created",
                 });
             } catch (err) {
                 console.error(err);

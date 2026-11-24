@@ -18,7 +18,7 @@ let options = {
 	jwtFromRequest: ExtractJwt.fromExtractors([
 		cookieExtractor,
 	]),
-	secretOrKey: process.env.JWT_SECRET_KEY || secret,
+	secretOrKey: process.env.JWT_SECRET_KEY ?? secret,
 };
 
 

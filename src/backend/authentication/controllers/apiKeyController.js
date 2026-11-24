@@ -20,9 +20,8 @@ exports.generateApiKey = async (req, res, next) => {
         const apiKey = await Api_key.create({
             user_id: user.id,
             key_hash: hashedApiKey,
-            name: validName
-        }, {
-            fields: ['user_id', 'key_hash', 'name']
+            name: validName,
+            createdAt: new Date()
         });
         if (user.email_notification === true) {
             try {
@@ -43,6 +42,7 @@ exports.generateApiKey = async (req, res, next) => {
             apiId: apiKey.id
         })
     } catch (err) {
+        console.warn(err);
         return next(err);
     }
 }
@@ -53,7 +53,8 @@ exports.revokeApiKey = async (req, res, next) => {
     
     try {
         const apiUser = await Api_key.findOne({
-            where: { id: apiId, user_id: user.id }
+            where: { id: apiId, user_id: user.id },
+            attribute: ['name', 'revoked_at']
         });
         if (!apiUser) {
             return res.status(400).json({

@@ -160,9 +160,9 @@ router.post('/2fa/verify-login',limiterTwoFactor ,validate2FACode, validateResul
 
 router.patch('/update-password',
   limiterPasswordUpdate,
+  authenticateJWT,
   validateChangePassword,
   validateResult,
-  authenticateJWT,
   updatePassword)
 
 router.post('/2fa/disable', authenticateJWT, disableTotp);
@@ -172,7 +172,9 @@ router.post('/api-key/generate', authenticateJWT, generateApiKey);
 router.post('/logout', LogoutHandler);
 
 router.delete('/api-key/revoke/:id', authenticateJWT, validateIdParameter, validateResult, revokeApiKey);
+
 router.delete('/shared/:shared', authenticateJWT, deleteShare);
+
 router.delete('/files/:id', authenticateJWT, validateIdParameter, validateResult, deleteFile);
 
 module.exports = router;

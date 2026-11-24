@@ -69,19 +69,11 @@ async function sendNotification(user, { event, details }) {
     
     const { subject, message } = template(details);
 
-    const escapeHtml = (text) =>
-      String(text)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
-
     await transporter.sendMail({
         to: user.email,
         subject,
         text: `${message}\n\nIf you didn't make this change, contact support.`,
-        html: `<p>${escapeHtml(message)}</p><p>If you didn't make this change, contact support</p>`
+        html: `<p>If you didn't make this change, contact support</p>`
     });
 }
 

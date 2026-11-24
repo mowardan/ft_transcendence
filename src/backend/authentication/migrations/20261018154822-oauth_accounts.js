@@ -36,10 +36,6 @@ module.exports = {
         allowNull: false,
         type: DataTypes.DATE,
       },
-      updatedAt: {
-        allowNull: false,
-        type: DataTypes.DATE,
-      },
     });
     await queryInterface.addIndex(
       "Oauth_accounts",

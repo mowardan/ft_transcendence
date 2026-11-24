@@ -28,7 +28,7 @@ async function getSharedWithMe(req, res, next)
                     'filename',
                     'mime_type',
                     'size_bytes',
-                    'created_at'
+                    'createdAt'
                  ]
             });
             if(file)
@@ -62,7 +62,7 @@ async function getSharedByMe(req, res, next)
                 'filename',
                 'mime_type',
                 'size_bytes',
-                'created_at'
+                'createdAt'
             ]
         });
         const result = [];

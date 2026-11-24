@@ -1,5 +1,6 @@
 'use strict';
 
+const { timeStamp } = require('node:console');
 const { Model } = require('sequelize');
 
 module.exports = (sequelize, DataTypes) => {
@@ -45,8 +46,13 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.DATE,
       allowNull: true,
     },
+    createdAt: {
+        type: DataTypes.DATE,
+        allowNull: false,
+    },
   }, {
     sequelize,
+    timestamps: false,
     modelName: 'Api_key',
     tableName: 'Api_keys',
     indexes: [

@@ -4,6 +4,8 @@ const { execFile } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+
 const PORT = 3000;
 const CHECK_INTERVAL = 30_000;
 
@@ -68,43 +70,6 @@ function checkDatabase() {
   });
 }
 
-function checkTcp(host, port) {
-  return new Promise((resolve) => {
-    const socket = net.createConnection({ host, port });
-    let finished = false;
-
-    function finish(result) {
-      if (finished) return;
-      finished = true;
-      socket.destroy();
-      resolve(result);
-    }
-
-    socket.setTimeout(5000);
-
-    socket.on("connect", () => {
-      finish({
-        status: "online",
-        message: "Port is reachable",
-      });
-    });
-
-    socket.on("error", () => {
-      finish({
-        status: "offline",
-        message: "Unable to reach the service",
-      });
-    });
-
-    socket.on("timeout", () => {
-      finish({
-        status: "offline",
-        message: "Connection timed out",
-      });
-    });
-  });
-}
-
 async function runChecks() {
   if (checking) return;
 
@@ -114,7 +79,7 @@ async function runChecks() {
     const [backend, database, nginx] = await Promise.all([
       checkHttp("http://backend:8081/health/live"),
       checkDatabase(),
-      checkHttp("http://nginx/"),
+      checkHttp("https://nginx"),
     ]);
 
     services.backend = { name: "Backend", ...backend };

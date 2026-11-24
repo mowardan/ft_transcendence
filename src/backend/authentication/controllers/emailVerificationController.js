@@ -9,7 +9,7 @@ const {
 } = require('../models');
 
 const emailVerification = async (req, res) => {
-    const token = req?.body?.token || req?.query?.token;
+    const token = req.body?.token || req.query?.token;
 
     if (typeof token !== 'string' || !token) {
         return res.status(400).json({
@@ -32,6 +32,7 @@ const emailVerification = async (req, res) => {
                             [Op.gt]: new Date()
                         }
                     },
+                    attributes: ['user_id'],
                     transaction,
                     lock: transaction.LOCK.UPDATE
                 });
@@ -82,7 +83,8 @@ const resendVerification = async (req, res) => {
     try {
         const { email } = req.body;
         const findUser = await User.findOne({
-            where: { email }
+            where: { email },
+            attributes: ['id', 'username', 'email_verified']
         });
         if (!findUser || findUser.email_verified === true) {
             return res.status(200).json({
@@ -95,12 +97,10 @@ const resendVerification = async (req, res) => {
             .createHash('sha256')
             .update(newToken)
             .digest('hex');
-        const [updateCount] = await Email_verification_token.update(
-            {
+        const [updateCount] = await Email_verification_token.update({
                 token_hash: newHashedToken,
                 expires_at: new Date(Date.now() + 15 * 60 * 1000)
-            },
-            {
+            }, {
                 where: { user_id: findUser.id }
             }
         );
@@ -109,16 +109,20 @@ const resendVerification = async (req, res) => {
                 msg: 'Unable to generate a new verification link.'
             });
         }
-        await sendVerificationEmail(email, findUser.id, newToken, findUser.username);
+        try {
+            await sendVerificationEmail(email, findUser.id, newToken, findUser.username);
+        } catch (err) {
+            console.warn(err);
+        }
+        return res.status(200).json({
+            msg: 'If an unverified account exists for this email, a verification email will be sent.'
+        });
     } catch (err) {
         console.log(err);
         return res.status(500).json({
             msg: 'Internal Server Error'
         });
     }
-    return res.status(200).json({
-        msg: 'If an unverified account exists for this email, a verification email will be sent.'
-    });
 }
 
 module.exports = { emailVerification, resendVerification };

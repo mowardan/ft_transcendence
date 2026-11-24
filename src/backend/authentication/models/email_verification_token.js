@@ -40,12 +40,9 @@ module.exports = (sequelize, DataTypes) => {
             allowNull: false,
             type: DataTypes.DATE,
         },
-        updatedAt: {
-            allowNull: false,
-            type: DataTypes.DATE,
-        },
     }, {
         sequelize,
+        timestamps: false,
         modelName: 'Email_verification_token',
     });
     return Email_verification_token;

@@ -6,8 +6,8 @@ services:
     networks:
       - secure_network
     ports:
-      - "5401:8443"
-      - "5400:8080"
+      - "5400:8443"
+      - "5401:8080"
     depends_on:
       - frontend
       - backend
@@ -36,7 +36,7 @@ services:
     networks:
       - secure_network
     volumes:
-      - ${HOME}/goinfre/postgres-data:/var/lib/postgresql/18/docker
+      - $HOME/goinfre/postgres-data:/var/lib/postgresql/18/docker
     ports:
       - "5432:5432"
     healthcheck:
@@ -133,7 +133,7 @@ services:
       GF_SMTP_FROM_ADDRESS: "zakariamountassire556@gmail.com"
       GF_SMTP_FROM_NAME: "Grafana"
     volumes:
-      - ${HOME}/monitoring-data/grafana:/var/lib/grafana
+      - ${HOME}/monitoring-data/grafana:/var/lib/grafana:rw
     networks:
       - secure_network
     depends_on:

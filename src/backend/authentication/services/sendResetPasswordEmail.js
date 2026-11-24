@@ -15,7 +15,8 @@ const sendPasswordResetEmail = async (req, res) => {
         const { email } = req.body;
 
         const findUser = await User.findOne({
-            where: { email }
+            where: { email },
+            attributes: ['id', 'email', 'password']
         });
         if (!findUser || !findUser.password) {
             return res.status(200).json({
@@ -89,4 +90,4 @@ const sendPasswordResetEmail = async (req, res) => {
     }
 }
 
-module.exports = {sendPasswordResetEmail, getResetKey};
+module.exports = { sendPasswordResetEmail, getResetKey};

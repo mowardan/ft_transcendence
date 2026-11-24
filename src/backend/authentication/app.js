@@ -14,7 +14,7 @@ const app = express();
 
 
 
-require('./config/passport');
+require('./strategies/JWTStrategy');
 require('./strategies/google-auth');
 require('./strategies/passwordReset');
 

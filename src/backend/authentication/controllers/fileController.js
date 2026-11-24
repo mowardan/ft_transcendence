@@ -9,7 +9,7 @@ const { Op } = require('sequelize');
 const sendNotification = require('../services/notificationService');
 const { getReadableFile } = require('../services/fileAccessService');
 const uploadDirectory = path.resolve(
-    process.env.FILE_UPLOAD_DIR || path.join(__dirname, '/..', '/uploads')
+    path.join(__dirname, '/..', '/uploads')
 );
 
 const maxFileSize = 512 * 1024 * 1024;
@@ -372,7 +372,7 @@ exports.downloadFile = async (req, res, next)=>
         );
     }
     try{
-            const userId = req.user?.id || req.apiUserId;
+            const userId = req.user?.id || req?.apiUserId;
             if (!userId)
             {
                 return res.status(401).json({
@@ -380,7 +380,7 @@ exports.downloadFile = async (req, res, next)=>
                 });
             }
         const file = await getReadableFile(fileId, userId);
-        if (!file)
+        if (file === null)
         {
             return res.status(404).json(
                 {
@@ -388,6 +388,7 @@ exports.downloadFile = async (req, res, next)=>
                 }
             );
         }
+        console.log(file);
         return res.download(
             file.storage_path,
             file.filename,

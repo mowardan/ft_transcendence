@@ -1,11 +1,8 @@
+
 const passport = require('passport');
 const { ExtractJwt, Strategy: JwtStrategy,  } = require('passport-jwt');
 const { User } = require('../models');
 const crypto = require('crypto');
-
-require('dotenv').config({
-	quiet: true
-});
 
 
 const cookieExtractor = (req) => {

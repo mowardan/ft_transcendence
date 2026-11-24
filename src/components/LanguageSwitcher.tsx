@@ -32,16 +32,16 @@ const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = false }) 
   }
 
   return (
-    <div className="language-switcher" ref={dropdownRef}>
+    <div className="relative inline-flex items-center" ref={dropdownRef}>
       <button
         type="button"
-        className={`lang-trigger ${compact ? 'compact' : ''}`}
+        className={`inline-flex items-center gap-1.5 py-[5px] px-2.5 border border-border rounded-full bg-surface text-text text-sm cursor-pointer transition-colors duration-150 whitespace-nowrap hover:bg-bg ${compact ? 'py-[5px] px-2' : ''}`}
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label="Change language"
         aria-expanded={isOpen}
       >
         <Globe size={15} />
-        <span className="lang-label">{currentLang.label}</span>
+        <span className="font-medium max-md:hidden">{currentLang.label}</span>
         <ChevronDown
           size={13}
           style={{
@@ -52,15 +52,15 @@ const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = false }) 
       </button>
 
       {isOpen && (
-        <div className="lang-dropdown">
+        <div className="absolute top-[calc(100%+6px)] right-0 rtl:right-auto rtl:left-0 min-w-[150px] bg-surface border border-border rounded-md shadow-md overflow-hidden z-[100] animate-[lang-fade-in_150ms_ease]">
           {LANGUAGES.map((lang) => (
             <button
               key={lang.code}
               type="button"
-              className={`lang-option ${lang.code === language ? 'active' : ''}`}
+              className={`flex items-center gap-2 w-full py-[9px] px-3.5 border-none bg-transparent text-text-muted text-sm cursor-pointer text-start rtl:text-right transition-all duration-[120ms] hover:bg-bg hover:text-text ${lang.code === language ? 'text-text font-semibold' : ''}`}
               onClick={() => changeLanguage(lang.code)}
             >
-              <span className="lang-option-label">{lang.label}</span>
+              <span className="flex-1">{lang.label}</span>
               {lang.code === language && <Check size={14} />}
             </button>
           ))}

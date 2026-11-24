@@ -78,36 +78,30 @@ function Register() {
     } catch {
       setError(t("auth.serverError"));
     }
-
-    // Connect to the agreed authentication service here.
-    // Do not simulate a successful registration.
-    // setError(t("auth.registerNotConnected"));
   }
 
   function handleGoogleRegister() {
-    // Connect to the agreed Google OAuth flow when available.
     window.location.href = "/api/auth/google";
-    // setError(t("auth.googleNotConnected"));
   }
 
   return (
-    <main className="login-page">
-      <div className="login-language-picker">
+    <main className="min-h-screen flex items-center justify-center bg-bg p-4 relative">
+      <div className="absolute top-4 right-4 rtl:right-auto rtl:left-4 z-10">
         <LanguageSwitcher compact />
       </div>
-      <section className="login-card" aria-labelledby="register-title">
-        <Link to="/login" className="login-brand" aria-label={t("app.name")}>
+      <section className="w-full max-w-[420px] bg-surface border border-border rounded-lg shadow-md p-[clamp(1.5rem,4vw,2.5rem)] animate-[fadeIn_300ms_ease-out]" aria-labelledby="register-title">
+        <Link to="/login" className="block text-center text-xl font-bold tracking-[-0.02em] text-text mb-6 no-underline" aria-label={t("app.name")}>
           <span>{t("app.name")}</span>
         </Link>
 
-        <header className="login-heading">
-          <h1 id="register-title">{t("auth.createAccount")}</h1>
-          <p>{t("auth.registerDescription")}</p>
+        <header className="text-center mb-6">
+          <h1 id="register-title" className="m-0 text-[1.5rem] font-bold text-text">{t("auth.createAccount")}</h1>
+          <p className="mt-1.5 text-sm text-text-muted">{t("auth.registerDescription")}</p>
         </header>
 
         <form onSubmit={handleSubmit} noValidate>
-          <div className="login-field">
-            <label htmlFor="register-name">{t("auth.fullName")}</label>
+          <div className="mb-4">
+            <label htmlFor="register-name" className="block text-sm font-medium text-text mb-1.5">{t("auth.fullName")}</label>
             <input
               id="register-name"
               name="name"
@@ -119,8 +113,8 @@ function Register() {
             />
           </div>
 
-          <div className="login-field">
-            <label htmlFor="register-email">{t("auth.email")}</label>
+          <div className="mb-4">
+            <label htmlFor="register-email" className="block text-sm font-medium text-text mb-1.5">{t("auth.email")}</label>
             <input
               id="register-email"
               name="email"
@@ -132,8 +126,8 @@ function Register() {
             />
           </div>
 
-          <div className="login-field">
-            <label htmlFor="register-password">{t("auth.password")}</label>
+          <div className="mb-4">
+            <label htmlFor="register-password" className="block text-sm font-medium text-text mb-1.5">{t("auth.password")}</label>
             <input
               id="register-password"
               name="new-password"
@@ -144,13 +138,13 @@ function Register() {
               aria-describedby="register-password-help"
               required
             />
-            <p id="register-password-help" className="register-help">
+            <p id="register-password-help" className="mt-1 text-xs text-text-muted">
               {t("auth.passwordHint")}
             </p>
           </div>
 
-          <div className="login-field">
-            <label htmlFor="register-confirm-password">
+          <div className="mb-4">
+            <label htmlFor="register-confirm-password" className="block text-sm font-medium text-text mb-1.5">
               {t("auth.confirmPassword")}
             </label>
             <input
@@ -164,14 +158,14 @@ function Register() {
             />
             <button
               type="button"
-              className="login-show-password"
+              className="mt-1 bg-transparent border-none text-xs text-text-muted cursor-pointer hover:text-text transition-colors duration-150 p-0"
               onClick={() => setShowPassword((current) => !current)}
             >
               {showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
             </button>
           </div>
 
-          <div className="login-checkbox-field">
+          <div className="flex items-start gap-2 mb-4">
             <input
               id="register-terms"
               name="terms"
@@ -179,14 +173,15 @@ function Register() {
               checked={agreeTerms}
               onChange={(event) => setAgreeTerms(event.target.checked)}
               required
+              className="mt-0.5 w-4 h-4 shrink-0"
             />
-            <label htmlFor="register-terms">
+            <label htmlFor="register-terms" className="text-sm text-text-muted leading-snug">
               <span>{t("auth.agreeTermsPrefix")}</span>{" "}
               <Link
                 to="/terms"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="login-text-link"
+                className="text-text font-medium hover:underline no-underline"
               >
                 {t("auth.termsOfService")}
               </Link>{" "}
@@ -195,7 +190,7 @@ function Register() {
                 to="/privacy"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="login-text-link"
+                className="text-text font-medium hover:underline no-underline"
               >
                 {t("auth.privacyPolicy")}
               </Link>
@@ -203,65 +198,53 @@ function Register() {
           </div>
 
           {error && (
-            <p className="login-error" role="alert">
+            <p className="bg-[#fef2f2] border border-[#fecaca] text-danger rounded-sm px-3 py-2.5 text-sm mb-4" role="alert">
               {error}
             </p>
           )}
 
-          <button type="submit" className="login-submit">
+          <button type="submit" className="w-full bg-button-bg text-button-text border border-button-bg rounded-sm py-2.5 px-4 text-sm font-semibold cursor-pointer transition-colors duration-150 hover:bg-button-hover hover:border-button-hover disabled:opacity-60 disabled:cursor-not-allowed">
             {t("auth.createAccount")}
           </button>
         </form>
 
-        <div className="login-divider" aria-hidden="true">
-          <span />
-          <span>{t("auth.or")}</span>
-          <span />
+        <div className="flex items-center gap-3 my-5" aria-hidden="true">
+          <span className="flex-1 h-px bg-border" />
+          <span className="text-xs text-text-muted uppercase tracking-wider">{t("auth.or")}</span>
+          <span className="flex-1 h-px bg-border" />
         </div>
 
         <button
           type="button"
-          className="login-google"
+          className="w-full flex items-center justify-center gap-2.5 bg-surface border border-border rounded-sm py-2.5 px-4 text-sm font-medium text-text cursor-pointer transition-colors duration-150 hover:bg-bg hover:border-text-muted"
           onClick={handleGoogleRegister}
         >
           <svg
-            className="login-google-icon"
+            className="w-[18px] h-[18px] shrink-0"
             viewBox="0 0 48 48"
             aria-hidden="true"
           >
-            <path
-              fill="#EA4335"
-              d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"
-            />
-            <path
-              fill="#4285F4"
-              d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.62 5.91c4.45-4.11 7.15-10.16 7.15-17.56Z"
-            />
-            <path
-              fill="#FBBC05"
-              d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19Z"
-            />
-            <path
-              fill="#34A853"
-              d="M24 48c6.48 0 11.93-2.13 15.9-5.89l-7.62-5.91c-2.12 1.42-4.83 2.26-8.28 2.26-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"
-            />
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" />
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.62 5.91c4.45-4.11 7.15-10.16 7.15-17.56Z" />
+            <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19Z" />
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.89l-7.62-5.91c-2.12 1.42-4.83 2.26-8.28 2.26-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" />
           </svg>
           <span>{t("auth.registerWithGoogle")}</span>
         </button>
 
-        <p className="login-signup">
+        <p className="text-center text-sm text-text-muted mt-5">
           {t("auth.haveAccount")}{" "}
-          <Link to="/login" className="login-text-link">
+          <Link to="/login" className="text-text font-medium hover:underline no-underline">
             {t("auth.signIn")}
           </Link>
         </p>
 
-        <footer className="login-legal-links">
-          <Link to="/terms" target="_blank" rel="noopener noreferrer">
+        <footer className="flex items-center justify-center gap-2 text-xs text-text-muted mt-4 pt-4 border-t border-border">
+          <Link to="/terms" target="_blank" rel="noopener noreferrer" className="hover:text-text transition-colors duration-150 no-underline">
             {t("auth.termsOfService")}
           </Link>
           <span aria-hidden="true">•</span>
-          <Link to="/privacy" target="_blank" rel="noopener noreferrer">
+          <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-text transition-colors duration-150 no-underline">
             {t("auth.privacyPolicy")}
           </Link>
         </footer>

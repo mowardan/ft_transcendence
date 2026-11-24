@@ -101,7 +101,6 @@ function SharedFiles() {
   const [listLoading, setListLoading] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
 
-  // Modals state
   const [showShareModal, setShowShareModal] = useState(false);
   const [isUploadingInModal, setIsUploadingInModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -110,7 +109,6 @@ function SharedFiles() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [previewTargetFile, setPreviewTargetFile] = useState<SharedWithMeFile | SharedByMeFile | null>(null);
 
-  // Sharing form state inside modal
   const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
   const [recipientEmail, setRecipientEmail] = useState<string>("");
   const [expiresAt, setExpiresAt] = useState<string>(() => {
@@ -138,7 +136,6 @@ function SharedFiles() {
     }
   }, []);
 
-  // Fetch shared lists
   const fetchSharedLists = useCallback(async () => {
     setListLoading(true);
     setListError(null);
@@ -173,6 +170,7 @@ function SharedFiles() {
     };
 
     loadFiles();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchSharedLists();
     return () => {
       isMounted = false;
@@ -253,6 +251,7 @@ function SharedFiles() {
       navigator.clipboard.writeText(`Shared File: ${file.filename}`);
     }
   }
+  void handleDirectShare;
 
   function handleOpenShareModal() {
     setIsUploadingInModal(false);
@@ -334,17 +333,17 @@ function SharedFiles() {
   }
 
   return (
-    <div className="files-page">
+    <div className="animate-[fadeIn_300ms_ease-out]">
       {/* Page Header */}
-      <header className="files-page-header">
-        <div className="files-page-header-text">
-          <h1 className="files-page-title">{t("shared.title")}</h1>
-          <p className="files-page-subtitle">{t("shared.subtitle")}</p>
+      <header className="flex items-center justify-between gap-4 mb-5 flex-wrap">
+        <div>
+          <h1 className="m-0 text-[var(--font-size-xl)] font-bold text-text">{t("shared.title")}</h1>
+          <p className="mt-1 text-sm text-text-muted">{t("shared.subtitle")}</p>
         </div>
         <Button
           variant="primary"
           size="md"
-          className="files-upload-btn"
+          className="flex items-center gap-1.5"
           onClick={handleOpenShareModal}
         >
           <Plus size={16} />
@@ -353,31 +352,31 @@ function SharedFiles() {
       </header>
 
       {/* Tabs */}
-      <nav className="shared-tabs" aria-label="Shared files views">
+      <nav className="flex items-center gap-1 mb-5 border-b border-border" aria-label="Shared files views">
         <button
           type="button"
-          className={`shared-tab-btn ${activeTab === "with-me" ? "active" : ""}`}
+          className={`inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium border-b-2 cursor-pointer transition-colors duration-150 bg-transparent border-x-0 border-t-0 ${activeTab === "with-me" ? 'border-b-button-bg text-text' : 'border-b-transparent text-text-muted hover:text-text'}`}
           onClick={() => setActiveTab("with-me")}
         >
           <Users size={16} />
           <span>{t("shared.sharedWithMe")}</span>
-          <span className="shared-tab-badge">{sharedWithMe.length}</span>
+          <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-bg text-xs font-semibold text-text-muted">{sharedWithMe.length}</span>
         </button>
 
         <button
           type="button"
-          className={`shared-tab-btn ${activeTab === "by-me" ? "active" : ""}`}
+          className={`inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium border-b-2 cursor-pointer transition-colors duration-150 bg-transparent border-x-0 border-t-0 ${activeTab === "by-me" ? 'border-b-button-bg text-text' : 'border-b-transparent text-text-muted hover:text-text'}`}
           onClick={() => setActiveTab("by-me")}
         >
           <Share2 size={16} />
           <span>{t("shared.sharedByMe")}</span>
-          <span className="shared-tab-badge">{sharedByMe.length}</span>
+          <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-bg text-xs font-semibold text-text-muted">{sharedByMe.length}</span>
         </button>
       </nav>
 
       {/* Error Banner */}
       {listError && (
-        <div className="files-error-banner animate-fade-in">
+        <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#fef2f2] text-danger text-sm border border-[#fecaca] mb-4 animate-[fadeIn_200ms_ease-out]">
           <AlertCircle size={18} />
           <span>{listError}</span>
           <button
@@ -392,42 +391,31 @@ function SharedFiles() {
 
       {/* Loading State */}
       {listLoading && (
-        <div className="files-loading" role="status" aria-live="polite">
-          <div className="files-loading-spinner" />
-          <span>{t("common.loading") || "Loading shared files..."}</span>
+        <div className="flex flex-col items-center justify-center gap-3 py-12" role="status" aria-live="polite">
+          <div className="w-8 h-8 border-[3px] border-border border-t-button-bg rounded-full animate-spin" />
+          <span className="text-sm text-text-muted">{t("common.loading") || "Loading shared files..."}</span>
         </div>
       )}
 
       {/* Content Area */}
       {!listLoading && currentFiles.length === 0 ? (
-        <div className="files-empty-state">
-          <div className="files-empty-icon">
+        <div className="flex flex-col items-center gap-3 py-12 text-center">
+          <div className="text-text-muted">
             <FolderOpen size={36} />
           </div>
-          <h3 className="files-empty-title">
+          <h3 className="m-0 text-base font-semibold text-text">
             {activeTab === "with-me"
               ? t("shared.emptyWithMeTitle")
               : t("shared.emptyByMeTitle")}
           </h3>
-          <p className="files-empty-desc">
+          <p className="m-0 text-sm text-text-muted">
             {activeTab === "with-me"
               ? t("shared.emptyWithMeDesc")
               : t("shared.emptyByMeDesc")}
           </p>
-          {/* {activeTab === "by-me" && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="files-empty-btn"
-              onClick={handleOpenShareModal}
-            >
-              <Plus size={14} />
-              {/* <span>{t("shared.shareNew")}</span> */}
-            {/* </Button> */}
-          {/* )} */}
         </div>
       ) : !listLoading ? (
-        <div className="files-grid">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {currentFiles.map((file) => (
             <FileCard
               key={`${file.id}-${activeTab}`}
@@ -453,13 +441,12 @@ function SharedFiles() {
           }}
         >
           {isUploadingInModal ? (
-            /* Upload UI inside modal */
             <div>
               <FileUpload onUpload={handleModalUpload} />
-              <div className="modal-actions" style={{ marginTop: "1rem" }}>
+              <div className="flex justify-end gap-2 mt-4">
                 <button
                   type="button"
-                  className="modal-btn-cancel"
+                  className="bg-surface text-text border border-border rounded-sm py-2.5 px-4 font-medium cursor-pointer transition-colors duration-150 hover:bg-bg hover:border-text"
                   onClick={() => setIsUploadingInModal(false)}
                 >
                   {t("common.cancel")}
@@ -467,13 +454,12 @@ function SharedFiles() {
               </div>
             </div>
           ) : myFiles.length === 0 ? (
-            /* No uploaded files yet state */
-            <div className="share-modal-empty">
-              <FolderOpen size={40} className="share-modal-empty-icon" />
-              <h3 className="share-modal-empty-title">
+            <div className="flex flex-col items-center gap-3 py-6 text-center">
+              <FolderOpen size={40} className="text-text-muted" />
+              <h3 className="m-0 text-base font-semibold text-text">
                 {t("shared.noUploadedFiles")}
               </h3>
-              <p className="share-modal-empty-desc">
+              <p className="m-0 text-sm text-text-muted">
                 {t("shared.noUploadedFilesDesc")}
               </p>
               <Button
@@ -486,23 +472,22 @@ function SharedFiles() {
               </Button>
             </div>
           ) : (
-            /* Real uploaded files list from My Files & recipient form */
-            <div className="share-file-picker">
+            <div className="flex flex-col gap-4">
               <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                  <label className="share-file-picker-label" style={{ marginBottom: 0 }}>
+                <div className="flex justify-between items-center mb-2">
+                  <label className="text-sm font-medium text-text">
                     {t("shared.selectFileToShare")}
                   </label>
                   <button
                     type="button"
-                    className="share-upload-more-btn"
+                    className="inline-flex items-center gap-1 bg-transparent border-none text-xs text-text-muted cursor-pointer p-0 hover:text-text transition-colors duration-150"
                     onClick={() => setIsUploadingInModal(true)}
                   >
                     <Plus size={14} />
                     <span>{t("files.uploadFile", "Upload another file")}</span>
                   </button>
                 </div>
-                <div className="share-file-list" role="radiogroup">
+                <div className="flex flex-col gap-1.5 max-h-[200px] overflow-y-auto border border-border rounded-sm p-1.5" role="radiogroup">
                   {myFiles.map((file) => {
                     const isSelected = selectedFileId === String(file.id);
                     return (
@@ -511,21 +496,24 @@ function SharedFiles() {
                         type="button"
                         role="radio"
                         aria-checked={isSelected}
-                        className={`share-file-item ${isSelected ? "selected" : ""}`}
+                        className={`flex items-center gap-2.5 w-full p-2.5 rounded-sm border cursor-pointer transition-all duration-150 bg-transparent text-left ${isSelected ? 'border-button-bg bg-bg' : 'border-transparent hover:bg-bg/50'}`}
                         onClick={() => setSelectedFileId(String(file.id))}
                       >
-                        <div className="share-file-item-icon">
+                        <div className="text-text-muted shrink-0">
                           {getFileIcon(file.mime_type)}
                         </div>
-                        <div className="share-file-item-info">
-                          <span className="share-file-item-name" title={file.filename}>
+                        <div className="flex flex-col flex-1 min-w-0">
+                          <span className="text-sm font-medium text-text truncate" title={file.filename}>
                             {file.filename}
                           </span>
-                          <span className="share-file-item-meta">
-                            {formatFileSize(file.size_bytes)} · {formatRelativeDate(new Date(file.created_at), t)}
+                          <span className="text-xs text-text-muted">
+                            {formatFileSize(file.size_bytes)}
+                            {(file.created_at || file.createdAt)
+                              ? ` · ${formatRelativeDate(new Date((file.created_at || file.createdAt)!), t)}`
+                              : ""}
                           </span>
                         </div>
-                        {isSelected && <Check size={16} className="text-blue" />}
+                        {isSelected && <Check size={16} className="text-[#3b82f6]" />}
                       </button>
                     );
                   })}
@@ -533,10 +521,10 @@ function SharedFiles() {
               </div>
 
               {/* Recipient and Permission inputs */}
-              <div className="share-form" style={{ marginTop: 0 }}>
+              <div className="flex flex-col gap-3">
                 {/* Email field */}
-                <div className="share-field">
-                  <label htmlFor="modal-recipient-input">
+                <div>
+                  <label htmlFor="modal-recipient-input" className="block text-sm font-medium text-text mb-1.5">
                     {t("shared.recipient", "Recipient Email")}
                   </label>
                   <input
@@ -545,47 +533,46 @@ function SharedFiles() {
                     value={recipientEmail}
                     onChange={(e) => setRecipientEmail(e.target.value)}
                     placeholder={t("shared.recipientPlaceholder", "colleague@example.com")}
-                    className="share-input"
                   />
                 </div>
 
                 {/* Expiry */}
-                <div className="share-field">
-                  <label htmlFor="modal-expires-input">
+                <div>
+                  <label htmlFor="modal-expires-input" className="block text-sm font-medium text-text mb-1.5">
                     {t("shared.expiresAt", "Expires at")}
                   </label>
                   <input
                     id="modal-expires-input"
                     type="datetime-local"
                     value={expiresAt}
+                    // eslint-disable-next-line react-hooks/purity
                     min={new Date(Date.now() + 60000).toISOString().slice(0, 16)}
                     onChange={(e) => setExpiresAt(e.target.value)}
-                    className="share-input"
                   />
                 </div>
 
-                <div className="share-permission-note">
-                  <Eye size={14} className="share-permission-icon" />
+                <div className="flex items-center gap-1.5 text-xs text-text-muted">
+                  <Eye size={14} className="shrink-0" />
                   <span>{t("shared.viewOnlyNotice", "Sharing permission is view-only.")}</span>
                 </div>
 
                 {validationError && (
-                  <p className="share-error" role="alert">
+                  <p className="text-danger text-sm" role="alert">
                     <span>{validationError}</span>
                   </p>
                 )}
 
                 {shareNotice && (
-                  <div className="share-backend-notice" role="status">
-                    <Info size={16} style={{ flexShrink: 0, marginTop: "2px" }} />
+                  <div className="flex items-start gap-2 bg-[#f0fdf4] border border-[#bbf7d0] text-[#16a34a] rounded-sm px-3 py-2.5 text-sm" role="status">
+                    <Info size={16} className="shrink-0 mt-0.5" />
                     <span>{shareNotice}</span>
                   </div>
                 )}
 
-                <div className="modal-actions">
+                <div className="flex justify-end gap-2 pt-1">
                   <button
                     type="button"
-                    className="modal-btn-cancel"
+                    className="bg-surface text-text border border-border rounded-sm py-2.5 px-4 font-medium cursor-pointer transition-colors duration-150 hover:bg-bg hover:border-text"
                     onClick={() => {
                       setShowShareModal(false);
                       setShareNotice(null);
@@ -621,23 +608,23 @@ function SharedFiles() {
             }
           }}
         >
-          <p className="modal-message">
+          <p className="text-sm text-text-muted leading-relaxed mb-4">
             {targetShareFile
               ? t("shared.removeMessage", { name: targetShareFile.filename })
               : t("shared.removeMessageGeneric")}
           </p>
 
           {deleteError && (
-            <div className="files-error-banner animate-fade-in" style={{ margin: "1rem 0" }}>
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#fef2f2] text-danger text-sm border border-[#fecaca] my-4 animate-[fadeIn_200ms_ease-out]">
               <AlertCircle size={16} />
               <span>{deleteError}</span>
             </div>
           )}
 
-          <div className="modal-actions">
+          <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="modal-btn-cancel"
+              className="bg-surface text-text border border-border rounded-sm py-2.5 px-4 font-medium cursor-pointer transition-colors duration-150 hover:bg-bg hover:border-text"
               disabled={isDeleting}
               onClick={() => {
                 setShowDeleteModal(false);
@@ -649,7 +636,7 @@ function SharedFiles() {
             </button>
             <button
               type="button"
-              className="modal-btn-danger"
+              className="bg-danger text-white border border-danger rounded-sm py-2.5 px-4 transition-colors duration-150 hover:bg-danger-hover hover:border-danger-hover disabled:opacity-60 disabled:cursor-not-allowed"
               disabled={isDeleting}
               onClick={handleDeleteConfirm}
             >

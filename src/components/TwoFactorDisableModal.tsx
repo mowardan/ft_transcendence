@@ -76,22 +76,15 @@ function TwoFactorDisableModal({
       onClose={handleClose}
     >
       <form onSubmit={handleDisable}>
-        <p className="modal-message">
+        <p className="text-sm text-text-muted leading-relaxed mb-4">
           {t("settings.disableTwoFactorDesc") ||
             "To turn off two-factor authentication, enter the current 6-digit code from your authenticator app."}
         </p>
 
-        <div style={{ margin: "1.25rem 0 1.5rem", textAlign: "center" }}>
+        <div className="my-5 text-center">
           <label
             htmlFor="disable-2fa-code"
-            style={{
-              display: "block",
-              fontSize: "0.875rem",
-              fontWeight: 600,
-              color: "var(--text)",
-              marginBottom: "0.5rem",
-              textAlign: "center",
-            }}
+            className="block text-sm font-semibold text-text mb-2 text-center"
           >
             {t("auth.twoFactorCode") || "6-Digit Code"}
           </label>
@@ -107,7 +100,7 @@ function TwoFactorDisableModal({
               setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
               if (error) setError("");
             }}
-            className="disable-2fa-code-input"
+            className="w-full max-w-[200px] mx-auto text-center text-2xl font-bold font-mono tracking-[0.35em] py-2.5 px-3 bg-surface border border-border rounded-sm"
             autoFocus
             disabled={isDisabling}
             required
@@ -117,21 +110,16 @@ function TwoFactorDisableModal({
         {error && (
           <p
             role="alert"
-            style={{
-              color: "var(--danger)",
-              fontSize: "0.875rem",
-              margin: "-0.5rem 0 1.25rem",
-              textAlign: "center",
-            }}
+            className="text-danger text-sm -mt-2 mb-5 text-center"
           >
             {error}
           </p>
         )}
 
-        <div className="modal-actions">
+        <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
-            className="modal-btn-cancel"
+            className="bg-surface text-text border border-border rounded-sm py-2.5 px-4 font-medium cursor-pointer transition-colors duration-150 hover:bg-bg hover:border-text"
             onClick={handleClose}
             disabled={isDisabling}
           >
@@ -139,7 +127,7 @@ function TwoFactorDisableModal({
           </button>
           <button
             type="submit"
-            className="modal-btn-danger"
+            className="bg-danger text-white border border-danger rounded-sm py-2.5 px-4 transition-colors duration-150 hover:bg-danger-hover hover:border-danger-hover disabled:opacity-60 disabled:cursor-not-allowed"
             disabled={code.length !== 6 || isDisabling}
           >
             {isDisabling

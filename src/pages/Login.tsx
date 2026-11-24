@@ -55,7 +55,6 @@ function Login() {
       });
       const data = await res.json();
       if (res.status === 200) {
-        // Success
         localStorage.setItem("is_authenticated", "true");
         localStorage.setItem("settings_2fa", "false");
         const name =
@@ -83,13 +82,11 @@ function Login() {
         return;
       }
       if (res.status === 400) {
-        // Validation error from backend
         const firstError = data.errors?.[0]?.msg ?? data.msg ?? t("auth.fillAllFields");
         setError(firstError);
         return;
       }
       if (res.status === 401) {
-        // Wrong email or password
         setError(t("auth.invalidCredentials") ?? "Invalid email or password.");
         return;
       }
@@ -104,7 +101,6 @@ function Login() {
           return;
         }
 
-        // Unverified email check
         const isEmailNotVerified =
           data.code === "EMAIL_NOT_VERIFIED" ||
           (typeof data.msg === "string" && data.msg.toLowerCase().includes("verify"));
@@ -123,14 +119,11 @@ function Login() {
         return;
       }
       if (res.status === 500) {
-        // Server-side error
         setError(t("auth.serverError") ?? "Server error. Please try again later.");
         return;
       }
-      // Unexpected status
       setError(data.msg ?? t("auth.loginNotConnected"));
     } catch {
-      // Network failure / backend unreachable
       setError(t("auth.serverError") ?? "Unable to reach the server. Check your connection.");
     } finally {
       setIsLoading(false);
@@ -139,33 +132,31 @@ function Login() {
 
   function handleGoogleLogin() {
     window.location.href = "/api/auth/google";
-    // Connect this button to the agreed Google OAuth flow.
-    // Do not claim authentication succeeded before OAuth completes.
   }
 
   return (
-    <main className="login-page">
-      <div className="login-language-picker">
+    <main className="min-h-screen flex items-center justify-center bg-bg p-4 relative">
+      <div className="absolute top-4 right-4 rtl:right-auto rtl:left-4 z-10">
         <LanguageSwitcher compact />
       </div>
-      <section className="login-card" aria-labelledby="login-title">
+      <section className="w-full max-w-[420px] bg-surface border border-border rounded-lg shadow-md p-[clamp(1.5rem,4vw,2.5rem)] animate-[fadeIn_300ms_ease-out]" aria-labelledby="login-title">
         <Link
           to="/login"
-          className="login-brand"
+          className="block text-center text-xl font-bold tracking-[-0.02em] text-text mb-6 no-underline"
           aria-label={t("app.name")}
         >
           <span>{t("app.name")}</span>
         </Link>
 
 
-        <header className="login-heading">
-          <h1 id="login-title">{t("auth.welcomeBack")}</h1>
-          <p>{t("auth.loginDescription")}</p>
+        <header className="text-center mb-6">
+          <h1 id="login-title" className="m-0 text-[1.5rem] font-bold text-text">{t("auth.welcomeBack")}</h1>
+          <p className="mt-1.5 text-sm text-text-muted">{t("auth.loginDescription")}</p>
         </header>
 
         <form onSubmit={handleSubmit} noValidate>
-          <div className="login-field">
-            <label htmlFor="login-email">
+          <div className="mb-4">
+            <label htmlFor="login-email" className="block text-sm font-medium text-text mb-1.5">
               {t("auth.email")}
             </label>
             <input
@@ -180,17 +171,17 @@ function Login() {
             />
           </div>
 
-          <div className="login-field">
-            <div className="login-password-heading">
-              <label htmlFor="login-password">
+          <div className="mb-4">
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor="login-password" className="text-sm font-medium text-text">
                 {t("auth.password")}
               </label>
-              <Link to="/forgot-password" className="login-text-link">
+              <Link to="/forgot-password" className="text-xs text-text-muted hover:text-text transition-colors duration-150 no-underline">
                 {t("auth.forgotPassword")}
               </Link>
             </div>
 
-            <div className="login-password-input">
+            <div className="relative">
               <input
                 id="login-password"
                 name="password"
@@ -203,7 +194,7 @@ function Login() {
               />
               <button
                 type="button"
-                className="login-show-password"
+                className="absolute right-2 rtl:right-auto rtl:left-2 top-1/2 -translate-y-1/2 bg-transparent border-none text-xs text-text-muted cursor-pointer hover:text-text transition-colors duration-150 py-1 px-1.5"
                 onClick={() => setShowPassword((current) => !current)}
                 aria-label={
                   showPassword
@@ -219,19 +210,19 @@ function Login() {
           </div>
 
           {error && (
-            <div className="login-error" role="alert">
+            <div className="bg-[#fef2f2] border border-[#fecaca] text-danger rounded-sm px-3 py-2.5 text-sm mb-4" role="alert">
               <div>{error}</div>
               {isUnverified && (
-                <div className="login-resend-wrapper">
+                <div className="mt-2">
                   <button
                     type="button"
-                    className="login-resend-btn"
+                    className="inline-flex items-center gap-1.5 bg-transparent border-none text-danger underline text-sm cursor-pointer p-0 hover:text-danger-hover"
                     onClick={handleResendVerification}
                     disabled={isResending}
                   >
                     {isResending ? (
                       <>
-                        <Loader2 className="verify-spinner-icon" size={14} />
+                        <Loader2 className="animate-spin" size={14} />
                         <span>{t("auth.resendingVerification") || "Sending..."}</span>
                       </>
                     ) : (
@@ -244,33 +235,33 @@ function Login() {
           )}
 
           {resendError && (
-            <div className="login-error" role="alert">
+            <div className="bg-[#fef2f2] border border-[#fecaca] text-danger rounded-sm px-3 py-2.5 text-sm mb-4" role="alert">
               <div>{resendError}</div>
             </div>
           )}
 
           <button
             type="submit"
-            className="login-submit"
+            className="w-full bg-button-bg text-button-text border border-button-bg rounded-sm py-2.5 px-4 text-sm font-semibold cursor-pointer transition-colors duration-150 hover:bg-button-hover hover:border-button-hover disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             disabled={isLoading}
           >
             {isLoading ? t("auth.signingIn") : t("auth.signIn")}
           </button>
         </form>
 
-        <div className="login-divider" aria-hidden="true">
-          <span />
-          <span>{t("auth.or")}</span>
-          <span />
+        <div className="flex items-center gap-3 my-5" aria-hidden="true">
+          <span className="flex-1 h-px bg-border" />
+          <span className="text-xs text-text-muted uppercase tracking-wider">{t("auth.or")}</span>
+          <span className="flex-1 h-px bg-border" />
         </div>
 
         <button
           type="button"
-          className="login-google"
+          className="w-full flex items-center justify-center gap-2.5 bg-surface border border-border rounded-sm py-2.5 px-4 text-sm font-medium text-text cursor-pointer transition-colors duration-150 hover:bg-bg hover:border-text-muted"
           onClick={handleGoogleLogin}
         >
           <svg
-            className="login-google-icon"
+            className="w-[18px] h-[18px] shrink-0"
             viewBox="0 0 48 48"
             aria-hidden="true"
           >
@@ -294,19 +285,19 @@ function Login() {
           <span>{t("auth.continueWithGoogle")}</span>
         </button>
 
-        <p className="login-signup">
+        <p className="text-center text-sm text-text-muted mt-5">
           {t("auth.noAccount")}{" "}
-          <Link to="/register" className="login-text-link">
+          <Link to="/register" className="text-text font-medium hover:underline no-underline">
             {t("auth.signUp")}
           </Link>
         </p>
 
-        <footer className="login-legal-links">
-          <Link to="/terms" target="_blank" rel="noopener noreferrer">
+        <footer className="flex items-center justify-center gap-2 text-xs text-text-muted mt-4 pt-4 border-t border-border">
+          <Link to="/terms" target="_blank" rel="noopener noreferrer" className="hover:text-text transition-colors duration-150 no-underline">
             {t("auth.termsOfService")}
           </Link>
           <span aria-hidden="true">•</span>
-          <Link to="/privacy" target="_blank" rel="noopener noreferrer">
+          <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-text transition-colors duration-150 no-underline">
             {t("auth.privacyPolicy")}
           </Link>
         </footer>

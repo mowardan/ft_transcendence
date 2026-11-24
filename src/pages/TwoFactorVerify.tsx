@@ -70,36 +70,36 @@ function TwoFactorVerify() {
   };
 
   return (
-    <main className="login-page">
-      <div className="login-language-picker">
+    <main className="min-h-screen flex items-center justify-center bg-bg p-4 relative">
+      <div className="absolute top-4 right-4 rtl:right-auto rtl:left-4 z-10">
         <LanguageSwitcher compact />
       </div>
-      <section className="login-card" aria-labelledby="two-factor-title">
-        <Link to="/login" className="login-brand" aria-label={t("app.name")}>
+      <section className="w-full max-w-[420px] bg-surface border border-border rounded-lg shadow-md p-[clamp(1.5rem,4vw,2.5rem)] animate-[fadeIn_300ms_ease-out]" aria-labelledby="two-factor-title">
+        <Link to="/login" className="block text-center text-xl font-bold tracking-[-0.02em] text-text mb-6 no-underline" aria-label={t("app.name")}>
           <span>{t("app.name")}</span>
         </Link>
 
-        <div className="verify-icon-wrapper verify-icon-pending" style={{ margin: "0 auto 1.25rem" }}>
+        <div className="flex items-center justify-center w-16 h-16 rounded-full bg-bg border border-border text-text-muted mx-auto mb-5">
           <ShieldCheck size={38} />
         </div>
 
-        <header className="login-heading" style={{ textAlign: "center" }}>
-          <h1 id="two-factor-title">{t("auth.twoFactorTitle") || "Two-Factor Authentication"}</h1>
-          <p>
+        <header className="text-center mb-5">
+          <h1 id="two-factor-title" className="m-0 text-[1.5rem] font-bold text-text">{t("auth.twoFactorTitle") || "Two-Factor Authentication"}</h1>
+          <p className="mt-1.5 text-sm text-text-muted">
             {t("auth.twoFactorSubtitle") ||
               "Enter the 6-digit code from your authenticator app to complete sign in."}
           </p>
         </header>
 
         {email && (
-          <div className="verify-email-badge" style={{ marginBottom: "1.25rem" }}>
-            <span>{email}</span>
+          <div className="flex items-center justify-center mb-5">
+            <span className="inline-block bg-bg border border-border rounded-full px-3 py-1 text-sm text-text-muted">{email}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} noValidate>
-          <div className="login-field">
-            <label htmlFor="totp-code" style={{ textAlign: "center", display: "block" }}>
+          <div className="mb-4">
+            <label htmlFor="totp-code" className="block text-sm font-medium text-text mb-1.5 text-center">
               {t("auth.twoFactorCode") || "6-Digit Code"}
             </label>
             <input
@@ -129,19 +129,19 @@ function TwoFactorVerify() {
           </div>
 
           {error && (
-            <p className="login-error" role="alert">
+            <p className="bg-[#fef2f2] border border-[#fecaca] text-danger rounded-sm px-3 py-2.5 text-sm mb-4" role="alert">
               {error}
             </p>
           )}
 
           <button
             type="submit"
-            className="login-submit"
+            className="w-full bg-button-bg text-button-text border border-button-bg rounded-sm py-2.5 px-4 text-sm font-semibold cursor-pointer transition-colors duration-150 hover:bg-button-hover hover:border-button-hover disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             disabled={isVerifying || code.length !== 6}
           >
             {isVerifying ? (
               <>
-                <Loader2 className="verify-spinner-icon" size={18} />
+                <Loader2 className="animate-spin" size={18} />
                 <span>{t("auth.twoFactorVerifying") || "Verifying..."}</span>
               </>
             ) : (
@@ -149,8 +149,8 @@ function TwoFactorVerify() {
             )}
           </button>
 
-          <p className="login-signup">
-            <Link to="/login" className="login-text-link">
+          <p className="text-center text-sm text-text-muted mt-5">
+            <Link to="/login" className="text-text font-medium hover:underline no-underline">
               ← {t("auth.backToLogin") || "Back to Login"}
             </Link>
           </p>

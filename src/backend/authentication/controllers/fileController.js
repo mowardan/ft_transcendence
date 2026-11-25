@@ -81,7 +81,8 @@ exports.fileList = async (req, res, next) => {
     }
 }
 
-exports.getFilebyId = async (req, res, next) => {
+exports.getFilebyId = async (req, res, next) => 
+{
     const fileId = req.params?.id;
     if (!fileId) {
         return res.status(400).json({ msg: 'File id is required.'})

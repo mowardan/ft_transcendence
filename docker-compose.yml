@@ -52,6 +52,7 @@ services:
     volumes:
       - uploaded_files:/app/authentication/uploads
     networks:
+      - vault_network
       - secure_network
     depends_on:
       pg:
@@ -98,6 +99,16 @@ services:
     restart: unless-stopped
     depends_on:
       - cadvisor
+  vault:
+    image: hashicorp/vault:2.2.2
+    container_name: valut
+    command: ['server']
+    restart: unless-stopped
+    volumes:
+      - ./vault/config/vault.hcl:/vault/config/vault.hcl:ro
+      - ./cert/backend:/vault/tls:ro
+    networks:
+      - vault_network
   node-exporter:
     image: prom/node-exporter:v1.9.1
     container_name: node-exporter
@@ -135,6 +146,9 @@ services:
 networks:
   secure_network:
     driver: bridge
+  vault_network:
+    driver: bridge
+    internal: true
 
 volumes:
   uploaded_files:

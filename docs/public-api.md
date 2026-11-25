@@ -73,19 +73,21 @@ Success returns `200 OK`:
 
 ```json
 {
-  "userFiles": [
+  "message": "Files retrieved successfully.",
+  "files": [
     {
       "id": 12,
       "filename": "image.png",
       "mime_type": "image/png",
       "size_bytes": 120,
-      "created_at": "2026-10-29T12:00:00.000Z"
+      "createdAt": "2026-10-29T12:00:00.000Z"
     }
-  ]
+  ],
+  "total_items": 1
 }
 ```
 
-The response omits the storage path and owner ID. The endpoint currently returns all files for the key owner with pagination.
+The response omits the storage path and owner ID. It returns all files for the key owner in one response; pagination is not implemented.
 
 ### Get one file
 
@@ -94,7 +96,7 @@ GET /api/v1/files/12
 X-API-Key: <your-api-key>
 ```
 
-Success returns `200 OK` with metadata in a `file` object: `id`, `filename`, `mime_type`, `size_bytes`, and `created_at`. A missing file or a file owned by someone else returns `404 Not Found`.
+Success returns `200 OK` with metadata in a `file` object: `id`, `filename`, and `mime_type`, `size_bytes`. A missing file or a file owned by someone else returns `404 Not Found`. The handler currently reads the timestamp from `created_at`, while the model stores it as `createdAt`, so the timestamp is omitted from this response.
 
 ### Upload a file
 
@@ -106,7 +108,7 @@ curl -X POST 'https://<host>/api/v1/files' \
   -F 'file=@image.png;type=image/png'
 ```
 
-The server accepts one file up to 100 MiB. Allowed MIME types are JPEG, PNG, GIF, WebP, PDF, MP4, and WebM. Multer checks the submitted MIME type, then `file-type` checks the file signature; the detected MIME type must match the submitted one. Rejected uploads are removed from disk.
+The server accepts one file up to 512 MiB. Allowed MIME types are JPEG, PNG, GIF, WebP, PDF, MP4, WebM, and plain text (`text/plain`). Multer checks the submitted MIME type. For non-text files, `file-type` checks the file signature and the detected MIME type must match the submitted one; plain-text files must contain valid UTF-8. Rejected uploads are removed from disk.
 
 Success returns `201 Created`:
 
@@ -116,8 +118,7 @@ Success returns `201 Created`:
     "id": 12,
     "filename": "image.png",
     "mime_type": "image/png",
-    "size_bytes": 120,
-    "created_at": "2026-10-29T12:00:00.000Z"
+    "size_bytes": 120
   }
 }
 ```
@@ -135,7 +136,7 @@ curl -X PUT 'https://<host>/api/v1/files/12' \
   -d '{"filename":"project-image.png"}'
 ```
 
-The filename must be a non-empty string; leading and trailing spaces are removed. Only the file owner can rename the file. Success returns `200 OK`:
+The ID must be a positive integer. The filename must be a non-empty string of at most 255 characters and cannot contain path separators or control characters; leading and trailing spaces are removed. Only the file owner can rename the file. Success returns `200 OK`:
 
 ```json
 {
@@ -164,7 +165,9 @@ The server checks the file ID and owner, deletes the disk file and database row,
 | `400` | Required input is missing or invalid; revocation target was not found for this user. |
 | `401` | API key is missing, invalid, or revoked. |
 | `404` | File does not exist or is not owned by this API-key user. |
-| `413` | File is larger than 100 MiB. |
+| `409` | A file with the same display filename already exists for this owner. |
+| `413` | File is larger than 512 MiB. |
 | `415` | File MIME type is not allowed, is not recognized, or does not match its contents. |
+| `429` | A rate limit was exceeded. |
 
-The rate limiter is **currently connected** to the `/api/v1` routes, so these routes do return `429` for rate limiting. The existing limiter is configured for a maximum of 100 requests per 15 minutes waiting window.
+The `/api/v1` routes share a limit of 100 requests per 15 minutes. Upload requests also pass through a separate limit of 10 uploads per 15 minutes. These limits use the client IP address by default, rather than the API key. The server returns `429` when a limit is exceeded.

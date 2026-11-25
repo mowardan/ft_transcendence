@@ -88,7 +88,10 @@ exports.getFilebyId = async (req, res, next) => {
     }
     try {
         const ownerId = req?.user?.id || req?.apiUserId;
-        const file = await getReadableFile(fileId, ownerId);
+        const file = await File.findOne({
+            where: { id: fileId, owner_id: ownerId },
+            attributes: ['id', 'filename', 'mime_type', 'size_bytes', 'createdAt']
+        });
         if (!file) {
             return res.status(404).json({
                 msg: 'File not found'
@@ -100,7 +103,7 @@ exports.getFilebyId = async (req, res, next) => {
                 filename: file.filename,
                 mime_type: file.mime_type,
                 size_bytes: file.size_bytes,
-                created_at: file.created_at
+                created_at: file.createdAt
             }
         })
     } catch (err) {

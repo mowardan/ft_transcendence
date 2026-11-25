@@ -121,27 +121,27 @@ function Header({ user: propUser }: HeaderProps = {}) {
   }, []);
 
   return (
-    <header className="app-header">
-      <div className="app-header-brand">
-        <Link to="/dashboard">
+    <header className="app-header h-16 max-md:h-[52px] sticky top-0 z-50 flex items-center justify-between px-6 max-md:px-3 max-md:gap-2 bg-surface border-b border-border text-text">
+      <div className="text-lg font-bold tracking-[-0.02em]">
+        <Link to="/dashboard" className="inline-flex items-center max-md:text-base max-md:whitespace-nowrap max-md:overflow-hidden max-md:text-ellipsis">
           {t("app.name")}
         </Link>
       </div>
 
-      <div className="app-header-actions">
+      <div className="flex items-center gap-4 max-md:gap-1.5 max-md:shrink-0">
         <LanguageSwitcher />
 
         {user ? (
           <Link
             to="/profile"
-            className="header-user-profile"
+            className="inline-flex items-center gap-1 py-1 px-2.5 rounded-full no-underline text-text bg-surface border border-border text-sm font-medium transition-colors duration-150 hover:bg-bg hover:border-text-muted max-md:p-[3px] max-md:gap-0"
             title={t("navigation.profile")}
           >
             {user.avatarUrl ? (
               <img
                 src={user.avatarUrl}
                 alt={user.username}
-                className="header-avatar-img"
+                className="w-[22px] h-[22px] rounded-full object-cover"
                 referrerPolicy="no-referrer"
                 onError={() => {
                   setLocalUser((prev) =>
@@ -152,16 +152,16 @@ function Header({ user: propUser }: HeaderProps = {}) {
                 }}
               />
             ) : (
-              <div className="header-avatar-placeholder">
+              <div className="flex items-center justify-center w-[22px] h-[22px] rounded-full text-text-muted">
                 <UserIcon size={18} />
               </div>
             )}
-            <span className="header-username">{user.username}</span>
+            <span className="leading-none max-md:hidden">{user.username}</span>
           </Link>
         ) : (
           <Link
             to="/login"
-            className="app-header-login-btn"
+            className="inline-flex items-center gap-1.5 py-1.5 px-3.5 rounded-sm bg-button-bg text-button-text text-sm font-medium no-underline transition-colors duration-150 hover:bg-button-hover hover:text-button-text"
             title={t("navigation.login")}
           >
             <LogIn size={16} />

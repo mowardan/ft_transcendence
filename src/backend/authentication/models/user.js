@@ -25,7 +25,6 @@ module.exports = (sequelize, DataTypes) => {
         password: {
             type: DataTypes.STRING,
             allowNull: true,
-            defaultValue: 'null',
         },
         picture_url: {
             type: DataTypes.STRING,

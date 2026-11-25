@@ -47,8 +47,9 @@ exports.register = async (req, res) => {
                 email,
                 password: hashedPassword,
                 email_verified: false,
+                createdAt: new Date(),
             }, {
-                fields: ['username', 'email', 'password', 'email_verified'],
+                fields: ['username', 'email', 'password', 'email_verified', 'createdAt'],
                 transaction
             }
             );
@@ -62,8 +63,9 @@ exports.register = async (req, res) => {
                     user_id: newUser.id,
                     token_hash: hashedToken,
                     expires_at: new Date(Date.now() + 15 * 60 * 1000),
+                    createdAt: new Date()
                 }, {
-                    fields: ['user_id', 'token_hash', 'expires_at'],
+                    fields: ['user_id', 'token_hash', 'expires_at', 'createdAt'],
                     transaction
             });
             return { newUser, token };
@@ -274,7 +276,7 @@ exports.updateUserInfo = async (req, res, next) => {
     try {
       const findUser = await User.findOne({
         where: { id: user.id },
-        attributes: ['username', 'email_notification']
+        attributes: ['id', 'username', 'email_notification']
     });
       if (!findUser) {
         return res.status(404).json({

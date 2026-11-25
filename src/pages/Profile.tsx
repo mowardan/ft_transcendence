@@ -60,6 +60,12 @@ function Profile() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!success) return;
+    const timer = setTimeout(() => setSuccess(""), 4000);
+    return () => clearTimeout(timer);
+  }, [success]);
+
+  useEffect(() => {
 
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
@@ -135,7 +141,6 @@ function Profile() {
     localStorage.setItem("user_avatar_customized", "true");
     window.dispatchEvent(new Event("user_avatar_changed"));
 
-    // Send chosen avatar URL to backend to save in database
     updateAvatar(url).catch((err) => {
       console.warn("Could not save avatar to backend yet:", err);
     });
@@ -176,26 +181,26 @@ function Profile() {
   }
 
   return (
-    <div className="profile-page animate-fade-in">
-      <div className="page-header-row">
+    <div className="animate-[fadeIn_300ms_ease-out]">
+      <div className="mb-6">
         <div>
-          <h1 className="page-title">{t("profile.title")}</h1>
-          <p className="page-subtitle">
+          <h1 className="m-0 text-[var(--font-size-xl)] font-bold text-text">{t("profile.title")}</h1>
+          <p className="mt-1 text-sm text-text-muted">
             Manage your personal information and view account summary.
           </p>
         </div>
       </div>
 
-      <div className="profile-grid">
+      <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-5 items-start max-[860px]:grid-cols-1">
         {/* Left Column: Avatar & Quick Stats */}
-        <div className="profile-card profile-sidebar-card">
-          <div className="profile-avatar-section">
-            <div className="profile-avatar-wrap">
+        <div className="bg-surface border border-border rounded-lg p-5">
+          <div className="flex flex-col items-center text-center">
+            <div className="mb-3">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
                   alt={fullName || "User"}
-                  className="profile-avatar-large"
+                  className="w-24 h-24 rounded-full object-cover border-2 border-border"
                   referrerPolicy="no-referrer"
                   onError={() => {
                     setAvatarUrl("");
@@ -205,66 +210,66 @@ function Profile() {
                   }}
                 />
               ) : (
-                <div className="profile-avatar-fallback">
+                <div className="w-24 h-24 rounded-full bg-bg border-2 border-border flex items-center justify-center text-text-muted">
                   <UserIcon size={54} />
                 </div>
               )}
             </div>
 
-            <h2 className="profile-username-main">{fullName || "User"}</h2>
-            <span className="profile-email-main">
+            <h2 className="m-0 text-base font-bold text-text">{fullName || "User"}</h2>
+            <span className="text-sm text-text-muted mt-0.5">
               {email || "user@example.com"}
             </span>
 
             {/* Avatar Switcher Gallery */}
-            <div className="avatar-switcher-box">
-              <span className="avatar-switcher-label">
+            <div className="w-full mt-5 pt-4 border-t border-border">
+              <span className="block text-xs font-medium text-text-muted mb-2">
                 {t("profile.chooseAvatar") || "Choose Avatar"}
               </span>
-              <div className="avatar-thumbnails-list">
+              <div className="flex items-center justify-center gap-2 flex-wrap">
                 {AVATAR_OPTIONS.map((url, idx) => (
                   <button
                     key={idx}
                     type="button"
-                    className={`avatar-thumbnail-btn ${avatarUrl === url ? "active" : ""}`}
+                    className={`w-9 h-9 rounded-full overflow-hidden border-2 cursor-pointer transition-all duration-150 p-0 bg-transparent ${avatarUrl === url ? 'border-button-bg scale-110' : 'border-border hover:border-text-muted'}`}
                     onClick={() => handleSelectAvatar(url)}
                     title={`Avatar ${idx + 1}`}
                   >
-                    <img src={url} alt={`Avatar ${idx + 1}`} />
+                    <img src={url} alt={`Avatar ${idx + 1}`} className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="profile-stats-list">
-              <div className="profile-stat-row">
+            <div className="w-full mt-5 pt-4 border-t border-border flex flex-col gap-3">
+              <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <FolderOpen size={18} className="text-blue" />
-                  <span>{t("profile.totalFiles") || "Total Files"}</span>
+                  <FolderOpen size={18} className="text-[#3b82f6]" />
+                  <span className="text-sm text-text">{t("profile.totalFiles") || "Total Files"}</span>
                 </div>
-                {<span className="font-semibold">{allFiles}</span>}
+                <span className="font-semibold text-sm text-text">{allFiles}</span>
               </div>
 
-              <div className="profile-stat-row">
+              <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck size={18} className="text-emerald" />
-                  <span>{t("profile.sharedFiles") || "Shared Files"}</span>
+                  <ShieldCheck size={18} className="text-[#10b981]" />
+                  <span className="text-sm text-text">{t("profile.sharedFiles") || "Shared Files"}</span>
                 </div>
-                <span className="font-semibold">{sharedCount}</span>
+                <span className="font-semibold text-sm text-text">{sharedCount}</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Right Column: Edit Account Form */}
-        <div className="profile-details-column">
-          <div className="profile-card profile-details-card">
-            <h3 className="section-title">
+        <div>
+          <div className="bg-surface border border-border rounded-lg p-5">
+            <h3 className="m-0 text-base font-bold text-text mb-4">
               {t("profile.accountDetails") || "Account Details"}
             </h3>
 
             {success && (
-              <div className="feedback-alert success animate-fade-in">
+              <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#f0fdf4] text-[#16a34a] text-sm border border-[#bbf7d0] mb-4 animate-[fadeIn_200ms_ease-out]">
                 <CheckCircle2 size={18} />
                 <span>{success}</span>
               </div>
@@ -272,8 +277,8 @@ function Profile() {
 
             {error && <ErrorMessage message={error} />}
 
-            <form onSubmit={handleSubmit} className="profile-form">
-              <div className="profile-form-fields">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
                   id="name"
                   label={t("auth.fullName", "Full Name")}
@@ -281,7 +286,7 @@ function Profile() {
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your name"
                   required
-                  leftIcon={<UserIcon size={18} className="text-muted" />}
+                  leftIcon={<UserIcon size={18} className="text-text-muted" />}
                 />
 
                 <Input
@@ -292,11 +297,11 @@ function Profile() {
                   readOnly
                   disabled
                   helperText={t("profile.emailReadOnly", "Email address cannot be changed.")}
-                  leftIcon={<Mail size={18} className="text-muted" />}
+                  leftIcon={<Mail size={18} className="text-text-muted" />}
                 />
               </div>
 
-              <div className="form-actions-row">
+              <div className="flex justify-end mt-2">
                 <Button type="submit" variant="primary" disabled={isSaving}>
                   {isSaving ? t("common.loading") : t("common.save")}
                 </Button>

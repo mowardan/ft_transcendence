@@ -110,33 +110,33 @@ function VerifyEmail() {
   };
 
   return (
-    <main className="login-page">
-      <section className="login-card verify-card" aria-labelledby="verify-card-title">
-        <Link to="/login" className="login-brand" aria-label={t("app.name")}>
+    <main className="min-h-screen flex items-center justify-center bg-bg p-4">
+      <section className="w-full max-w-[420px] bg-surface border border-border rounded-lg shadow-md p-[clamp(1.5rem,4vw,2.5rem)] animate-[fadeIn_300ms_ease-out]" aria-labelledby="verify-card-title">
+        <Link to="/login" className="block text-center text-xl font-bold tracking-[-0.02em] text-text mb-6 no-underline" aria-label={t("app.name")}>
           <span>{t("app.name")}</span>
         </Link>
 
         {verificationState === "ready" && (
-          <div className="verify-content">
-            <div className="verify-icon-wrapper verify-icon-pending">
+          <div className="flex flex-col items-center">
+            <div className="flex items-center justify-center w-16 h-16 rounded-full bg-bg border border-border text-text-muted mb-5">
               <MailCheck size={38} />
             </div>
 
-            <header className="login-heading">
-              <h1 id="verify-card-title">{t("auth.verifyEmailTitle")}</h1>
-              <p>{t("auth.confirmVerificationPrompt")}</p>
+            <header className="text-center mb-5">
+              <h1 id="verify-card-title" className="m-0 text-[1.5rem] font-bold text-text">{t("auth.verifyEmailTitle")}</h1>
+              <p className="mt-1.5 text-sm text-text-muted">{t("auth.confirmVerificationPrompt")}</p>
             </header>
 
-            <div className="verify-actions">
+            <div className="w-full flex flex-col items-center gap-3">
               <button
                 type="button"
-                className="login-submit verify-submit-btn"
+                className="w-full bg-button-bg text-button-text border border-button-bg rounded-sm py-2.5 px-4 text-sm font-semibold cursor-pointer transition-colors duration-150 hover:bg-button-hover hover:border-button-hover disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 onClick={handleVerifyEmail}
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="verify-spinner-icon" size={18} />
+                    <Loader2 className="animate-spin" size={18} />
                     <span>{t("auth.verifyingEmail")}</span>
                   </>
                 ) : (
@@ -144,8 +144,8 @@ function VerifyEmail() {
                 )}
               </button>
 
-              <p className="login-signup">
-                <Link to="/login" className="login-text-link">
+              <p className="text-center text-sm text-text-muted mt-3">
+                <Link to="/login" className="text-text font-medium hover:underline no-underline">
                   ← {t("auth.backToLogin")}
                 </Link>
               </p>
@@ -154,18 +154,18 @@ function VerifyEmail() {
         )}
 
         {verificationState === "success" && (
-          <div className="verify-content" role="status">
-            <div className="verify-icon-wrapper verify-icon-success">
+          <div className="flex flex-col items-center" role="status">
+            <div className="flex items-center justify-center w-16 h-16 rounded-full bg-[#f0fdf4] border border-[#bbf7d0] text-[#16a34a] mb-5">
               <CheckCircle2 size={40} />
             </div>
 
-            <header className="login-heading">
-              <h1 id="verify-card-title">{t("auth.emailVerifiedSuccess")}</h1>
-              <p>{t("auth.emailVerifiedMessage")}</p>
+            <header className="text-center mb-5">
+              <h1 id="verify-card-title" className="m-0 text-[1.5rem] font-bold text-text">{t("auth.emailVerifiedSuccess")}</h1>
+              <p className="mt-1.5 text-sm text-text-muted">{t("auth.emailVerifiedMessage")}</p>
             </header>
 
-            <p className="login-signup">
-              <Link to="/login" className="login-text-link">
+            <p className="text-center text-sm text-text-muted">
+              <Link to="/login" className="text-text font-medium hover:underline no-underline">
                 ← {t("auth.backToLogin")}
               </Link>
             </p>
@@ -173,27 +173,27 @@ function VerifyEmail() {
         )}
 
         {verificationState === "error" && (
-          <div className="verify-content" role="alert">
-            <div className="verify-icon-wrapper verify-icon-error">
+          <div className="flex flex-col items-center" role="alert">
+            <div className="flex items-center justify-center w-16 h-16 rounded-full bg-[#fef2f2] border border-[#fecaca] text-danger mb-5">
               <AlertCircle size={40} />
             </div>
 
-            <header className="login-heading">
-              <h1 id="verify-card-title">{t("auth.verificationFailed")}</h1>
-              <p>{errorMessage || t("auth.invalidVerificationLink")}</p>
+            <header className="text-center mb-5">
+              <h1 id="verify-card-title" className="m-0 text-[1.5rem] font-bold text-text">{t("auth.verificationFailed")}</h1>
+              <p className="mt-1.5 text-sm text-text-muted">{errorMessage || t("auth.invalidVerificationLink")}</p>
             </header>
 
             {email && (
-              <div className="verify-actions" style={{ marginBottom: "1rem" }}>
+              <div className="w-full flex flex-col items-center gap-3 mb-4">
                 <button
                   type="button"
-                  className="login-submit verify-submit-btn"
+                  className="w-full bg-button-bg text-button-text border border-button-bg rounded-sm py-2.5 px-4 text-sm font-semibold cursor-pointer transition-colors duration-150 hover:bg-button-hover hover:border-button-hover disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   onClick={handleResend}
                   disabled={isResending}
                 >
                   {isResending ? (
                     <>
-                      <Loader2 className="verify-spinner-icon" size={18} />
+                      <Loader2 className="animate-spin" size={18} />
                       <span>{t("auth.resendingVerification") || "Sending..."}</span>
                     </>
                   ) : (
@@ -201,15 +201,15 @@ function VerifyEmail() {
                   )}
                 </button>
                 {resendSuccess && (
-                  <p className="login-success" style={{ marginTop: "1rem" }} role="status">
+                  <p className="bg-[#f0fdf4] border border-[#bbf7d0] text-[#16a34a] rounded-sm px-3 py-2.5 text-sm w-full text-center" role="status">
                     {t("auth.verificationEmailSent") || "If your account requires verification, a new verification email will be sent."}
                   </p>
                 )}
               </div>
             )}
 
-            <p className="login-signup">
-              <Link to="/login" className="login-text-link">
+            <p className="text-center text-sm text-text-muted">
+              <Link to="/login" className="text-text font-medium hover:underline no-underline">
                 ← {t("auth.backToLogin") || "Back to login"}
               </Link>
             </p>
@@ -217,30 +217,30 @@ function VerifyEmail() {
         )}
 
         {verificationState === "pending" && (
-          <div className="verify-content">
-            <header className="login-heading">
-              <h1 id="verify-card-title">{t("auth.checkYourEmail")}</h1>
-              <p>{t("auth.verificationSentDescription")}</p>
+          <div className="flex flex-col items-center">
+            <header className="text-center mb-5">
+              <h1 id="verify-card-title" className="m-0 text-[1.5rem] font-bold text-text">{t("auth.checkYourEmail")}</h1>
+              <p className="mt-1.5 text-sm text-text-muted">{t("auth.verificationSentDescription")}</p>
             </header>
 
             {email && (
-              <div className="verify-email-badge">
-                <span>{email}</span>
+              <div className="flex items-center justify-center mb-5">
+                <span className="inline-block bg-bg border border-border rounded-full px-3 py-1 text-sm text-text-muted">{email}</span>
               </div>
             )}
 
-            <div className="verify-instruction-box">
-              <p>{t("auth.verificationInstructions")}</p>
+            <div className="w-full bg-bg border border-border rounded-sm p-3 mb-4">
+              <p className="m-0 text-sm text-text-muted text-center">{t("auth.verificationInstructions")}</p>
             </div>
 
-            <p className="verify-spam-note">{t("auth.spamNotice")}</p>
+            <p className="text-xs text-text-muted text-center mb-4">{t("auth.spamNotice")}</p>
 
-            <div className="verify-actions" style={{ display: "flex", justifyContent: "center" }}>
+            <div className="flex justify-center mb-4">
               <a
                 href="https://mail.google.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="verify-gmail-btn"
+                className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-bg border border-border transition-colors duration-150 hover:bg-surface hover:border-text-muted"
                 title="Open Gmail"
                 aria-label="Open Gmail"
               >
@@ -248,8 +248,8 @@ function VerifyEmail() {
               </a>
             </div>
 
-            <p className="login-signup">
-              <Link to="/login" className="login-text-link">
+            <p className="text-center text-sm text-text-muted">
+              <Link to="/login" className="text-text font-medium hover:underline no-underline">
                 ← {t("auth.backToLogin")}
               </Link>
             </p>

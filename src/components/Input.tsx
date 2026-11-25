@@ -40,15 +40,15 @@ function Input({
   const errorId = `${inputId}-error`;
 
   return (
-    <div className={`input-group ${className}`.trim()}>
-      <label htmlFor={inputId}>
+    <div className={`flex flex-col gap-1.5 w-full ${className}`.trim()}>
+      <label htmlFor={inputId} className="text-sm font-medium text-text">
         {label}
         {required && showAsterisk && " *"}
       </label>
 
       {leftIcon ? (
-        <div className="input-with-icon">
-          <span className="input-left-icon" aria-hidden="true">
+        <div className="relative flex items-center w-full">
+          <span className="absolute left-3 rtl:left-auto rtl:right-3 inline-flex items-center justify-center pointer-events-none text-text-muted z-10" aria-hidden="true">
             {leftIcon}
           </span>
           <input
@@ -60,6 +60,7 @@ function Input({
             placeholder={placeholder}
             disabled={disabled}
             readOnly={readOnly}
+            className="w-full h-10 !pl-10 rtl:!pl-3 rtl:!pr-10 px-3 text-sm bg-surface text-text border border-border rounded-sm transition-colors duration-150 focus:outline-none focus:border-text disabled:opacity-70 disabled:cursor-not-allowed"
             aria-invalid={Boolean(error)}
             aria-describedby={
               error ? errorId : undefined
@@ -76,6 +77,7 @@ function Input({
           placeholder={placeholder}
           disabled={disabled}
           readOnly={readOnly}
+          className="w-full h-10 px-3 text-sm bg-surface text-text border border-border rounded-sm transition-colors duration-150 focus:outline-none focus:border-text disabled:opacity-70 disabled:cursor-not-allowed"
           aria-invalid={Boolean(error)}
           aria-describedby={
             error ? errorId : undefined
@@ -84,14 +86,14 @@ function Input({
       )}
 
       {error && (
-        <p id={errorId} role="alert" className="input-field-error">
+        <p id={errorId} role="alert" className="flex items-center gap-1.5 text-danger text-[0.825rem] mt-1 font-medium">
           <AlertCircle size={14} />
           <span>{error}</span>
         </p>
       )}
 
       {helperText && !error && (
-        <p className="input-field-helper">
+        <p className="text-[0.8rem] text-text-muted mt-0.5">
           <span>{helperText}</span>
         </p>
       )}

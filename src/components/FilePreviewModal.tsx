@@ -28,6 +28,7 @@ export function FilePreviewModal({
 
   useEffect(() => {
     if (!file) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPreviewUrl(null);
       setTextContent(null);
       setError(null);
@@ -89,21 +90,21 @@ export function FilePreviewModal({
 
   return (
     <Modal title={file.filename} onClose={onClose} size="lg">
-      <div className="preview-container">
+      <div className="flex flex-col items-center">
         {loading && (
-          <div className="files-loading" role="status" aria-live="polite">
-            <div className="files-loading-spinner" />
-            <span>{t("common.loading", "Loading preview...")}</span>
+          <div className="flex flex-col items-center justify-center gap-3 py-8" role="status" aria-live="polite">
+            <div className="w-8 h-8 border-[3px] border-border border-t-button-bg rounded-full animate-spin" />
+            <span className="text-sm text-text-muted">{t("common.loading", "Loading preview...")}</span>
           </div>
         )}
 
         {error && !loading && (
-          <div className="files-empty-state" style={{ padding: "2rem 1rem" }}>
-            <div className="files-empty-icon" style={{ color: "var(--danger, #ef4444)" }}>
+          <div className="flex flex-col items-center gap-3 py-8 px-4 text-center">
+            <div className="text-danger">
               <AlertCircle size={36} />
             </div>
-            <h3 className="files-empty-title">{t("files.previewError", "Could not load preview")}</h3>
-            <p className="files-empty-desc">{error}</p>
+            <h3 className="m-0 text-base font-semibold text-text">{t("files.previewError", "Could not load preview")}</h3>
+            <p className="m-0 text-sm text-text-muted">{error}</p>
           </div>
         )}
 
@@ -113,7 +114,7 @@ export function FilePreviewModal({
               <img
                 src={previewUrl}
                 alt={file.filename}
-                className="preview-image"
+                className="max-w-full max-h-[65vh] object-contain rounded-sm"
               />
             )}
 
@@ -121,7 +122,7 @@ export function FilePreviewModal({
               <iframe
                 src={previewUrl}
                 title={file.filename}
-                className="preview-pdf"
+                className="w-full h-[65vh] border-none rounded-sm"
               />
             )}
 
@@ -129,7 +130,7 @@ export function FilePreviewModal({
               <video
                 src={previewUrl}
                 controls
-                className="preview-video"
+                className="max-w-full max-h-[65vh] rounded-sm"
               >
                 <track kind="captions" />
                 Your browser does not support video playback.
@@ -137,18 +138,18 @@ export function FilePreviewModal({
             )}
 
             {isText && textContent !== null && (
-              <pre className="preview-text">{textContent}</pre>
+              <pre className="w-full max-h-[65vh] overflow-auto p-4 bg-bg rounded-sm text-sm font-mono whitespace-pre-wrap break-words border border-border">{textContent}</pre>
             )}
 
             {!isImage && !isPdf && !isVideo && !isText && (
-              <div className="files-empty-state" style={{ padding: "2rem 1rem" }}>
-                <div className="files-empty-icon">
+              <div className="flex flex-col items-center gap-3 py-8 px-4 text-center">
+                <div className="text-text-muted">
                   <FileText size={36} />
                 </div>
-                <h3 className="files-empty-title">
+                <h3 className="m-0 text-base font-semibold text-text">
                   {t("files.noInlinePreview", "No inline preview available")}
                 </h3>
-                <p className="files-empty-desc">
+                <p className="m-0 text-sm text-text-muted">
                   {t("files.downloadToView", "You can download this file to open it on your device.")}
                 </p>
               </div>
@@ -157,13 +158,13 @@ export function FilePreviewModal({
         )}
       </div>
 
-      <div className="preview-meta-row">
-        <div className="preview-meta-info">
+      <div className="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-border">
+        <div className="flex items-center gap-1 text-sm text-text-muted">
           <span>{formatFileSize(file.size_bytes)}</span>
           {file.mime_type && <span> · {file.mime_type}</span>}
         </div>
 
-        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+        <div className="flex gap-2 items-center">
           {previewUrl && (
             <Button
               variant="outline"

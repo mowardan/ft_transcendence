@@ -12,7 +12,7 @@ function ErrorMessage({
   return (
     <div
       role="alert"
-      className={`feedback-alert error animate-fade-in ${className}`.trim()}
+      className={`flex items-center gap-2 py-2 px-4 rounded-sm mb-4 text-sm font-medium bg-[rgba(185,28,28,0.08)] text-danger border border-[rgba(185,28,28,0.22)] animate-[fadeIn_280ms_ease_forwards] ${className}`.trim()}
     >
       <AlertCircle size={18} />
       <span>{message}</span>

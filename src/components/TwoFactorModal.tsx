@@ -149,31 +149,31 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
 
   return (
     <Modal title={t("twoFactor.modalTitle") || "Two-Factor Authentication (2FA)"} onClose={handleModalClose}>
-      <div className="two-factor-modal-content">
-        <div className="two-factor-steps">
-          <div className="two-factor-step">
-            <div className="step-badge">1</div>
-            <div className="step-details">
-              <h4 className="step-title">
-                <QrCode size={18} className="inline mr-2" />
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-5">
+          <div className="flex gap-3 items-start">
+            <div className="flex items-center justify-center w-7 h-7 rounded-full bg-button-bg text-button-text text-sm font-bold shrink-0">1</div>
+            <div className="flex flex-col gap-2 flex-1">
+              <h4 className="m-0 text-sm font-semibold text-text flex items-center gap-2">
+                <QrCode size={18} className="inline" />
                 <span>{t("twoFactor.scanQrTitle") || "Scan QR Code"}</span>
               </h4>
-              <p className="step-description">
+              <p className="m-0 text-xs text-text-muted">
                 {t("twoFactor.scanQrDesc") || "Scan with Google Authenticator, Microsoft Authenticator, Authy, or 1Password."}
               </p>
 
-              <div className="qr-code-wrapper">
+              <div className="flex items-center justify-center py-3">
                 {isLoading ? (
-                  <div className="qr-loading">
-                    <Loader2 size={32} className="verify-spinner-icon" />
-                    <span>{t("twoFactor.loadingQr") || "Loading QR Code..."}</span>
+                  <div className="flex flex-col items-center gap-2 py-4 text-text-muted">
+                    <Loader2 size={32} className="animate-spin" />
+                    <span className="text-xs">{t("twoFactor.loadingQr") || "Loading QR Code..."}</span>
                   </div>
                 ) : (
-                  <div className="qr-image-container">
+                  <div className="p-2 bg-white rounded-lg border border-border">
                     <img
                       src={qrCodeUrl}
                       alt="2FA QR Code"
-                      className="qr-image"
+                      className="w-[180px] h-[180px] block"
                       onLoad={() => setIsLoading(false)}
                     />
                   </div>
@@ -183,38 +183,38 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
           </div>
 
           {secret && (
-            <div className="manual-entry-box">
-              <span className="manual-entry-label">
-                <Key size={13} className="inline mr-1" />
+            <div className="bg-bg rounded-sm border border-border p-3">
+              <span className="flex items-center gap-1 text-xs text-text-muted font-medium mb-2">
+                <Key size={13} className="inline" />
                 {t("twoFactor.manualEntry") || "Or enter key manually:"}
               </span>
-              <div className="secret-code-row">
-                <code className="secret-code">{secret}</code>
+              <div className="flex items-center gap-2 flex-wrap">
+                <code className="px-2 py-1 bg-surface rounded text-sm font-mono tracking-wider text-text break-all select-all">{secret}</code>
                 <button
                   type="button"
-                  className="copy-secret-btn"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-transparent border border-border text-xs text-text-muted cursor-pointer transition-colors duration-150 hover:bg-surface hover:text-text"
                   onClick={handleCopySecret}
                   aria-label={t("twoFactor.copySecretKey") || "Copy secret key"}
                 >
-                  {copied ? <Check size={14} className="text-emerald" /> : <Copy size={14} />}
+                  {copied ? <Check size={14} className="text-[#10b981]" /> : <Copy size={14} />}
                   <span>{copied ? t("common.copied") : t("common.copy")}</span>
                 </button>
               </div>
             </div>
           )}
 
-          <div className="two-factor-step">
-            <div className="step-badge">2</div>
-            <div className="step-details">
-              <h4 className="step-title">
-                <ShieldCheck size={18} className="inline mr-2" />
+          <div className="flex gap-3 items-start">
+            <div className="flex items-center justify-center w-7 h-7 rounded-full bg-button-bg text-button-text text-sm font-bold shrink-0">2</div>
+            <div className="flex flex-col gap-2 flex-1">
+              <h4 className="m-0 text-sm font-semibold text-text flex items-center gap-2">
+                <ShieldCheck size={18} className="inline" />
                 <span>{t("twoFactor.enterCodeTitle") || "Enter 6-Digit Code"}</span>
               </h4>
-              <p className="step-description">
+              <p className="m-0 text-xs text-text-muted">
                 {t("twoFactor.enterCodeDesc") || "Type the 6-digit confirmation code from your phone to verify."}
               </p>
 
-              <form onSubmit={handleVerify} className="verify-code-form">
+              <form onSubmit={handleVerify} className="flex flex-col gap-3 mt-1">
                 <input
                   type="text"
                   inputMode="numeric"
@@ -226,18 +226,18 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
                     setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
                     if (error) setError("");
                   }}
-                  className="totp-code-input"
+                  className="w-full text-center text-2xl font-bold font-mono tracking-[0.35em] py-2.5 px-3 bg-surface border border-border rounded-sm"
                   autoFocus
                 />
 
                 {error && (
-                  <div className="feedback-alert error">
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-sm bg-[#fef2f2] text-danger text-sm border border-[#fecaca]">
                     <AlertCircle size={16} />
                     <span>{error}</span>
                   </div>
                 )}
 
-                <div className="modal-actions">
+                <div className="flex justify-end gap-2 pt-2">
                   <Button type="button" variant="secondary" onClick={handleModalClose} disabled={isVerifying}>
                     {t("common.cancel") || "Cancel"}
                   </Button>

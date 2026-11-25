@@ -38,7 +38,6 @@ function Settings() {
   const [isDisable2FAModalOpen, setIsDisable2FAModalOpen] = useState(false);
   const [twoFactorSuccessMsg, setTwoFactorSuccessMsg] = useState("");
 
-  // api key
   const [apiKey, setApiKey] = useState<string>(() => getStoredApiKey());
   const [apiId, setApiId] = useState<string>(() => getStoredApiId());
   const [showApiKey, setShowApiKey] = useState(false);
@@ -53,6 +52,30 @@ function Settings() {
   const [passwordError, setPasswordError] = useState("");
   const [passwordSuccess, setPasswordSuccess] = useState("");
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+  useEffect(() => {
+    if (!apiKeyMsg) return;
+    const timer = setTimeout(() => setApiKeyMsg(""), 4000);
+    return () => clearTimeout(timer);
+  }, [apiKeyMsg]);
+
+  useEffect(() => {
+    if (!apiKeyError) return;
+    const timer = setTimeout(() => setApiKeyError(""), 5000);
+    return () => clearTimeout(timer);
+  }, [apiKeyError]);
+
+  useEffect(() => {
+    if (!passwordSuccess) return;
+    const timer = setTimeout(() => setPasswordSuccess(""), 4000);
+    return () => clearTimeout(timer);
+  }, [passwordSuccess]);
+
+  useEffect(() => {
+    if (!twoFactorSuccessMsg) return;
+    const timer = setTimeout(() => setTwoFactorSuccessMsg(""), 4000);
+    return () => clearTimeout(timer);
+  }, [twoFactorSuccessMsg]);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -77,7 +100,6 @@ function Settings() {
           if (id) {
             localStorage.setItem("user_id", String(id));
           }
-          // sync api key for this account
           setApiKey(getStoredApiKey());
           setApiId(getStoredApiId());
 
@@ -232,29 +254,29 @@ function Settings() {
     }
   }
   return (
-    <div className="settings-page animate-fade-in">
-      <div className="page-header-row">
-        <h1 className="page-title">{t("settings.title")}</h1>
-        <p className="page-subtitle">
+    <div className="animate-[fadeIn_300ms_ease-out]">
+      <div className="mb-6">
+        <h1 className="m-0 text-[var(--font-size-xl)] font-bold text-text">{t("settings.title")}</h1>
+        <p className="mt-1 text-sm text-text-muted">
           {t("settings.description")}
         </p>
       </div>
 
-      <div className="settings-grid">
-        <div className="settings-card">
-          <h3 className="settings-section-title">
-            <Shield size={20} className="text-emerald" />
+      <div className="flex flex-col gap-5">
+        <div className="bg-surface border border-border rounded-lg p-5">
+          <h3 className="m-0 text-base font-bold text-text flex items-center gap-2 mb-4">
+            <Shield size={20} className="text-[#10b981]" />
             <span>{t("settings.security")}</span>
           </h3>
 
-          <div className="settings-row">
+          <div className="flex items-start justify-between gap-4 py-3">
             <div>
-              <p className="setting-label">{t("settings.twoFactor")}</p>
-              <p className="setting-desc">{t("settings.twoFactorDesc")}</p>
+              <p className="m-0 text-sm font-medium text-text">{t("settings.twoFactor")}</p>
+              <p className="m-0 mt-0.5 text-xs text-text-muted">{t("settings.twoFactorDesc")}</p>
               {twoFactor && (
-                <div className="two-factor-active-status">
-                  <span className="two-factor-status-indicator">
-                    <span className="two-factor-dot" />
+                <div className="mt-1.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-[#16a34a]">
+                    <span className="w-2 h-2 rounded-full bg-[#16a34a]" />
                     <span>{t("common.active", "Active")}</span>
                   </span>
                 </div>
@@ -271,34 +293,34 @@ function Settings() {
           </div>
 
           {twoFactorSuccessMsg && (
-            <div className="feedback-alert success animate-fade-in mt-3">
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#f0fdf4] text-[#16a34a] text-sm border border-[#bbf7d0] mt-3 animate-[fadeIn_200ms_ease-out]">
               <CheckCircle2 size={18} />
               <span>{twoFactorSuccessMsg}</span>
             </div>
           )}
 
-          <div className="settings-divider" />
+          <div className="h-px bg-border my-4" />
 
-          <h4 className="sub-heading mb-4">
-            <Key size={18} className="inline mr-2 text-muted" />
+          <h4 className="m-0 text-sm font-semibold text-text flex items-center gap-2 mb-4">
+            <Key size={18} className="text-text-muted" />
             <span>{t("profile.changePassword")}</span>
           </h4>
 
           {passwordSuccess && (
-            <div className="feedback-alert success animate-fade-in">
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#f0fdf4] text-[#16a34a] text-sm border border-[#bbf7d0] mb-3 animate-[fadeIn_200ms_ease-out]">
               <CheckCircle2 size={18} />
               <span>{passwordSuccess}</span>
             </div>
           )}
 
           {passwordError && (
-            <div className="feedback-alert error animate-fade-in">
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#fef2f2] text-danger text-sm border border-[#fecaca] mb-3 animate-[fadeIn_200ms_ease-out]">
               <AlertCircle size={18} />
               <span>{passwordError}</span>
             </div>
           )}
 
-          <form onSubmit={handlePasswordChange} className="password-form-grid">
+          <form onSubmit={handlePasswordChange} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Input
               label={t("profile.currentPassword", "Current Password")}
               type="password"
@@ -323,7 +345,7 @@ function Settings() {
               placeholder="••••••••"
               required
             />
-            <div className="mt-2">
+            <div className="sm:col-span-3 mt-2 flex justify-start">
               <Button
                 type="submit"
                 variant="secondary"
@@ -336,36 +358,36 @@ function Settings() {
           </form>
         </div>
 
-        <div className="settings-card">
-          <h3 className="settings-section-title">
-            <Key size={20} className="text-emerald" />
+        <div className="bg-surface border border-border rounded-lg p-5">
+          <h3 className="m-0 text-base font-bold text-text flex items-center gap-2 mb-1">
+            <Key size={20} className="text-[#10b981]" />
             <span>{t("settings.apiKeysTitle")}</span>
           </h3>
-          <p className="setting-desc mb-4">
+          <p className="m-0 text-xs text-text-muted mb-4">
             {t("settings.apiKeysDesc")}
           </p>
 
           {apiKeyMsg && (
-            <div className="feedback-alert success animate-fade-in mb-3">
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#f0fdf4] text-[#16a34a] text-sm border border-[#bbf7d0] mb-3 animate-[fadeIn_200ms_ease-out]">
               <CheckCircle2 size={18} />
               <span>{apiKeyMsg}</span>
             </div>
           )}
 
           {apiKeyError && (
-            <div className="feedback-alert error animate-fade-in mb-3">
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#fef2f2] text-danger text-sm border border-[#fecaca] mb-3 animate-[fadeIn_200ms_ease-out]">
               <AlertCircle size={18} />
               <span>{apiKeyError}</span>
             </div>
           )}
 
-          <div className="settings-row">
+          <div className="flex items-start justify-between gap-4 py-3">
             <div>
-              <p className="setting-label">{t("settings.activeApiKey")}</p>
+              <p className="m-0 text-sm font-medium text-text">{t("settings.activeApiKey")}</p>
               {apiKey ? (
                 <div className="mt-2 flex items-center flex-wrap gap-2">
                   <span
-                    className="api-key-badge font-mono text-sm px-2 py-1 bg-surface border border-border rounded max-w-full break-all select-all"
+                    className="inline-flex items-center h-8 font-mono text-xs sm:text-sm px-2.5 bg-bg border border-border rounded-sm max-w-full break-all select-all"
                     title={showApiKey ? "API Key (Click to select)" : "Masked API Key"}
                   >
                     {showApiKey ? apiKey : "••••••••••••••••••••••••••••••••"}
@@ -393,12 +415,12 @@ function Settings() {
                     }}
                     title={t("common.copy")}
                   >
-                    {apiKeyCopied ? <Check size={14} className="text-emerald" /> : <Copy size={14} />}
+                    {apiKeyCopied ? <Check size={14} className="text-[#10b981]" /> : <Copy size={14} />}
                     <span>{apiKeyCopied ? t("common.copied") : t("common.copy")}</span>
                   </Button>
                 </div>
               ) : (
-                <p className="setting-desc mt-1">{t("settings.noApiKey")}</p>
+                <p className="m-0 mt-1 text-xs text-text-muted">{t("settings.noApiKey")}</p>
               )}
             </div>
 
@@ -426,24 +448,24 @@ function Settings() {
           </div>
         </div>
 
-        <div className="settings-card">
-          <h3 className="settings-section-title">
-            <Bell size={20} className="text-blue" />
+        <div className="bg-surface border border-border rounded-lg p-5">
+          <h3 className="m-0 text-base font-bold text-text flex items-center gap-2 mb-4">
+            <Bell size={20} className="text-[#3b82f6]" />
             <span>{t("settings.preferences")}</span>
           </h3>
 
-          <div className="settings-row">
+          <div className="flex items-start justify-between gap-4 py-3">
             <div>
-              <p className="setting-label">{t("settings.notifications")}</p>
-              <p className="setting-desc">{t("settings.notificationsDesc")}</p>
+              <p className="m-0 text-sm font-medium text-text">{t("settings.notifications")}</p>
+              <p className="m-0 mt-0.5 text-xs text-text-muted">{t("settings.notificationsDesc")}</p>
               {notificationsSuccessMsg && (
-                <p style={{ fontSize: "0.825rem", marginTop: "6px", color: "#16a34a", display: "flex", alignItems: "center", gap: "4px" }}>
+                <p className="m-0 mt-1.5 text-xs text-[#16a34a] flex items-center gap-1">
                   <CheckCircle2 size={14} />
                   <span>{notificationsSuccessMsg}</span>
                 </p>
               )}
               {notificationsErrorMsg && (
-                <p style={{ fontSize: "0.825rem", marginTop: "6px", color: "var(--danger)", display: "flex", alignItems: "center", gap: "4px" }}>
+                <p className="m-0 mt-1.5 text-xs text-danger flex items-center gap-1">
                   <AlertCircle size={14} />
                   <span>{notificationsErrorMsg}</span>
                 </p>

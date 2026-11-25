@@ -45,23 +45,19 @@ function Files() {
   const navigate = useNavigate();
   const { allFiles, addFile } = useFiles();
 
-  // File data state
   const [files, setFiles] = useState<ApiFile[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Filter, sort
   const [searchQuery, setSearchQuery] = useState("");
   const [category, setCategory] = useState<FileCategory>("all");
   const [sortField, setSortField] = useState<SortField>("date");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
 
-  // Pagination state
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
 
-  // Modals state
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showRenameModal, setShowRenameModal] = useState(false);
@@ -73,7 +69,6 @@ function Files() {
   const [renameError, setRenameError] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Auth check
   useEffect(() => {
     const checkAuth = async () => {
       try {
@@ -103,11 +98,9 @@ function Files() {
     checkAuth();
   }, [navigate]);
 
-  // Map sort field to backend sort column
   const backendSortField =
     SORT_OPTIONS.find((opt) => opt.key === sortField)?.backendKey || "created_at";
 
-  // reload file list
   const fetchFiles = useCallback(async () => {
 
     setIsLoading(true);
@@ -168,7 +161,6 @@ function Files() {
     };
   }, [page, searchQuery, backendSortField, sortDirection]);
 
-  // Upload file via POST /api/auth/files
   async function handleUpload(file: File) {
     try {
       await uploadPublicFile(file);
@@ -224,7 +216,6 @@ function Files() {
     setTimeout(revoke, 1000);
   }
 
-  // Rename file via PATCH /api/auth/files/:id
   function openRenameModal(file: ApiFile) {
     setTargetFile(file);
     setRenameInput(file.filename);
@@ -259,7 +250,6 @@ function Files() {
     }
   }
 
-  // Delete file via DELETE /api/auth/files/:id
   function openDeleteModal(file: ApiFile) {
     setTargetFile(file);
     setShowDeleteModal(true);
@@ -283,7 +273,6 @@ function Files() {
     }
   }
 
-  // Filter files by category
   const filteredFiles = files.filter((f) => {
     if (category === "all") return true;
     const mime = f.mime_type.toLowerCase();
@@ -310,12 +299,12 @@ function Files() {
   const hasSearchOrFilter = searchQuery.trim() !== "" || category !== "all";
 
   return (
-    <div className="files-page animate-fade-in">
+    <div className="animate-[fadeIn_300ms_ease-out]">
       {/* Header */}
-      <header className="files-page-header">
-        <div className="files-page-header-text">
-          <h1 className="files-page-title">{t("files.title", "My Files")}</h1>
-          <p className="files-page-subtitle">
+      <header className="flex items-center justify-between gap-4 mb-5 flex-wrap">
+        <div>
+          <h1 className="m-0 text-[var(--font-size-xl)] font-bold text-text">{t("files.title", "My Files")}</h1>
+          <p className="mt-1 text-sm text-text-muted">
             {t("files.subtitle", "Manage and organize your files.")}
           </p>
         </div>
@@ -323,7 +312,7 @@ function Files() {
           variant="primary"
           size="md"
           onClick={() => setShowUploadModal(true)}
-          className="files-upload-btn"
+          className="flex items-center gap-1.5"
         >
           <Upload size={16} />
           <span>{t("files.uploadFile", "Upload File")}</span>
@@ -331,13 +320,13 @@ function Files() {
       </header>
 
       {/* Toolbar */}
-      <div className="files-toolbar">
+      <div className="flex flex-col gap-3 mb-5">
         {/* Search */}
-        <div className="files-search-wrapper">
-          <Search size={16} className="files-search-icon" />
+        <div className="relative">
+          <Search size={16} className="absolute left-3 rtl:left-auto rtl:right-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none z-10" />
           <input
             type="text"
-            className="files-search-input"
+            className="w-full h-10 !pl-10 rtl:!pl-3 rtl:!pr-10 pr-3 bg-surface border border-border rounded-sm text-sm text-text"
             placeholder={t("files.searchPlaceholder", "Search files...")}
             value={searchQuery}
             onChange={(e) => {
@@ -349,13 +338,13 @@ function Files() {
         </div>
 
         {/* Bottom toolbar row: Categories on left, Sort on right */}
-        <div className="files-toolbar-bottom">
-          <div className="files-categories">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="files-categories flex items-center gap-1.5 overflow-x-auto max-md:pb-1">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.key}
                 type="button"
-                className={`files-category-btn ${category === cat.key ? "active" : ""}`}
+                className={`whitespace-nowrap h-8 px-3.5 rounded-full text-xs font-medium border cursor-pointer transition-colors duration-150 ${category === cat.key ? 'bg-button-bg text-button-text border-button-bg' : 'bg-transparent text-text-muted border-border hover:bg-bg hover:text-text'}`}
                 onClick={() => {
                   setCategory(cat.key);
                   setPage(1);
@@ -366,9 +355,9 @@ function Files() {
             ))}
           </div>
 
-          <div className="files-toolbar-right">
+          <div className="flex items-center gap-2">
             <select
-              className="files-sort-select"
+              className="h-8 bg-surface border border-border rounded-sm px-2 text-xs text-text cursor-pointer"
               value={sortField}
               onChange={(e) => setSortField(e.target.value as SortField)}
               aria-label={t("files.sortBy", "Sort by")}
@@ -382,12 +371,12 @@ function Files() {
 
             <button
               type="button"
-              className="files-sort-dir-btn"
+              className="inline-flex items-center justify-center gap-1 h-8 px-2.5 bg-surface border border-border rounded-sm text-xs text-text-muted cursor-pointer transition-colors duration-150 hover:bg-bg hover:text-text"
               onClick={toggleSortDirection}
               title={sortDirection === "asc" ? "Ascending" : "Descending"}
             >
-              <ArrowUpDown size={16} />
-              <span className="files-sort-dir-label">
+              <ArrowUpDown size={14} />
+              <span className="font-medium">
                 {sortDirection === "asc" ? "↑" : "↓"}
               </span>
             </button>
@@ -397,7 +386,7 @@ function Files() {
 
       {/* Error Banner */}
       {error && (
-        <div className="files-error-banner animate-fade-in">
+        <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#fef2f2] text-danger text-sm border border-[#fecaca] mb-4 animate-[fadeIn_200ms_ease-out]">
           <AlertCircle size={18} />
           <span>{error}</span>
           <button
@@ -412,9 +401,9 @@ function Files() {
 
       {/* Loading State */}
       {isLoading && (
-        <div className="files-loading" role="status" aria-live="polite">
-          <div className="files-loading-spinner" />
-          <span>{t("common.loading", "Loading files...")}</span>
+        <div className="flex flex-col items-center justify-center gap-3 py-12" role="status" aria-live="polite">
+          <div className="w-8 h-8 border-[3px] border-border border-t-button-bg rounded-full animate-spin" />
+          <span className="text-sm text-text-muted">{t("common.loading", "Loading files...")}</span>
         </div>
       )}
 
@@ -422,17 +411,16 @@ function Files() {
       {!isLoading && (
         <>
           {filteredFiles.length === 0 ? (
-            /* Empty state */
-            <div className="files-empty-state">
-              <div className="files-empty-icon">
+            <div className="flex flex-col items-center gap-3 py-12 text-center">
+              <div className="text-text-muted">
                 {hasSearchOrFilter ? <Search size={44} /> : <FolderOpen size={44} />}
               </div>
-              <h3 className="files-empty-title">
+              <h3 className="m-0 text-base font-semibold text-text">
                 {hasSearchOrFilter
                   ? t("files.noResults", "No files found")
                   : t("files.emptyTitle", "No files uploaded yet")}
               </h3>
-              <p className="files-empty-desc">
+              <p className="m-0 text-sm text-text-muted">
                 {hasSearchOrFilter
                   ? t("files.noResultsDesc", "Try adjusting your search or category filter.")
                   : t("files.emptyDesc", "Upload your first file to get started.")}
@@ -444,12 +432,11 @@ function Files() {
                   onClick={() => setShowUploadModal(true)}
                 >
                   <Upload size={16} />
-                  {/* <span>{t("files.uploadFile", "Upload File")}</span> */}
                 </Button>
               )}
             </div>
           ) : (
-            <div className="files-grid">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredFiles.map((file) => (
                 <FileCard
                   key={file.id}
@@ -466,7 +453,7 @@ function Files() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="files-pagination">
+            <div className="flex items-center justify-center gap-3 mt-6">
               <Button
                 variant="secondary"
                 size="sm"
@@ -475,7 +462,7 @@ function Files() {
               >
                 {t("common.previous") || "Previous"}
               </Button>
-              <span className="files-page-indicator">
+              <span className="text-sm text-text-muted">
                 {t("files.pageIndicator", { page, totalPages, totalItems }) || `Page ${page} of ${totalPages} (${totalItems} files)`}
               </span>
               <Button
@@ -491,7 +478,7 @@ function Files() {
         </>
       )}
 
-      {/* Upload Modal (POST /api/auth/files) */}
+      {/* Upload Modal */}
       {showUploadModal && (
         <Modal
           title={t("files.uploadTitle", "Upload File")}
@@ -509,7 +496,7 @@ function Files() {
         </Modal>
       )}
 
-      {/* Rename Modal (PUT /api/auth/files/:id) */}
+      {/* Rename Modal */}
       {showRenameModal && targetFile && (
         <Modal
           title={t("files.renameTitle") || "Rename File"}
@@ -527,10 +514,10 @@ function Files() {
               required
               error={renameError}
             />
-            <div className="modal-actions mt-4">
+            <div className="flex justify-end gap-2 mt-4">
               <button
                 type="button"
-                className="modal-btn-cancel"
+                className="bg-surface text-text border border-border rounded-sm py-2.5 px-4 font-medium cursor-pointer transition-colors duration-150 hover:bg-bg hover:border-text"
                 onClick={() => {
                   setShowRenameModal(false);
                   setTargetFile(null);
@@ -551,7 +538,7 @@ function Files() {
         </Modal>
       )}
 
-      {/* Delete Confirmation Modal (DELETE /api/auth/files/:id) */}
+      {/* Delete Confirmation Modal */}
       {showDeleteModal && targetFile && (
         <Modal
           title={t("files.deleteTitle", "Delete File")}
@@ -560,15 +547,15 @@ function Files() {
             setTargetFile(null);
           }}
         >
-          <p className="modal-message">
+          <p className="text-sm text-text-muted leading-relaxed mb-4">
             {t("files.deleteConfirmMessage", { name: targetFile.filename }) || (
               <>Are you sure you want to delete <strong>"{targetFile.filename}"</strong>? This will permanently remove the file from disk and database.</>
             )}
           </p>
-          <div className="modal-actions">
+          <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="modal-btn-cancel"
+              className="bg-surface text-text border border-border rounded-sm py-2.5 px-4 font-medium cursor-pointer transition-colors duration-150 hover:bg-bg hover:border-text"
               onClick={() => {
                 setShowDeleteModal(false);
                 setTargetFile(null);
@@ -578,7 +565,7 @@ function Files() {
             </button>
             <button
               type="button"
-              className="modal-btn-danger"
+              className="bg-danger text-white border border-danger rounded-sm py-2.5 px-4 transition-colors duration-150 hover:bg-danger-hover hover:border-danger-hover disabled:opacity-60 disabled:cursor-not-allowed"
               onClick={handleDeleteConfirm}
               disabled={isDeleting}
             >

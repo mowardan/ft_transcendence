@@ -1,4 +1,4 @@
-jest.mock('../config/passport', () => ({}));
+jest.mock('../strategies/JWTStrategy', () => ({}));
 jest.mock('../strategies/google-auth', () => ({}));
 jest.mock('../strategies/passwordReset', () => ({}));
 jest.mock('../utils/umzug', () => ({

@@ -54,7 +54,8 @@ export interface ApiFile {
   filename: string;
   mime_type: string;
   size_bytes: number;
-  created_at: string;
+  created_at?: string;
+  createdAt?: string;
 }
 
 export interface ApiFileListResponse {

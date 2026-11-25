@@ -6,7 +6,7 @@ async function getReadableFile(fileId, userId) {
         where: {
             id: fileId
         },
-        attributes: ['owner_id']
+        attributes: ['id', 'owner_id', 'filename', 'storage_path', 'size_bytes']
     });
 
     if (!file) {

@@ -98,9 +98,9 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   };
 
   return (
-    <div className="file-upload-wrapper">
+    <div className="file-upload-wrapper flex flex-col gap-3">
       <div
-        className={`file-dropzone ${isDragging ? 'is-dragging' : ''} ${isUploading ? 'is-uploading' : ''}`}
+        className={`file-dropzone relative flex flex-col items-center justify-center gap-3 p-8 rounded-lg border-2 border-dashed border-border bg-bg/60 text-center cursor-pointer transition-all duration-200 ${isDragging ? 'is-dragging border-[#a5b4fc] bg-[rgba(99,102,241,0.04)]' : ''} ${isUploading ? 'pointer-events-none opacity-70' : ''}`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
@@ -109,24 +109,23 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         <input
           ref={fileInputRef}
           type="file"
-          className="hidden-file-input"
           onChange={handleFileChange}
           accept={acceptedTypes ? acceptedTypes.join(',') : undefined}
           style={{ display: 'none' }}
         />
 
-        <div className="dropzone-icon-container">
-          <UploadCloud className="dropzone-icon" size={48} />
+        <div className="dropzone-icon-container flex items-center justify-center w-16 h-16 rounded-2xl bg-surface border border-border shadow-sm transition-all duration-300">
+          <UploadCloud className="dropzone-icon text-text-muted transition-colors duration-200" size={48} />
         </div>
 
-        <h4 className="dropzone-title">{t('dashboard.quickUpload')}</h4>
-        <p className="dropzone-desc">{t('dashboard.dragDrop')}</p>
+        <h4 className="m-0 text-base font-semibold text-text">{t('dashboard.quickUpload')}</h4>
+        <p className="m-0 text-sm text-text-muted">{t('dashboard.dragDrop')}</p>
 
         <Button
           type="button"
           variant="outline"
           size="sm"
-          className="dropzone-browse-btn"
+          className="mt-1"
           disabled={isUploading}
           onClick={(e) => {
             e.stopPropagation();
@@ -138,11 +137,11 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       </div>
 
       {isUploading && (
-        <div className="upload-progress-container animate-fade-in">
-          <div className="progress-bar-track">
-            <div className="progress-bar-fill" style={{ width: `${uploadProgress}%` }} />
+        <div className="animate-[fadeIn_200ms_ease-out] flex flex-col gap-2">
+          <div className="h-2 bg-border rounded-full overflow-hidden">
+            <div className="h-full bg-button-bg rounded-full transition-[width] duration-200 ease-out" style={{ width: `${uploadProgress}%` }} />
           </div>
-          <div className="progress-info">
+          <div className="flex justify-between text-xs text-text-muted">
             <span>{t("files.uploading") || "Uploading..."}</span>
             <span>{uploadProgress}%</span>
           </div>
@@ -150,7 +149,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       )}
 
       {statusMessage && (
-        <div className={`upload-status-alert ${statusMessage.type} animate-fade-in`}>
+        <div className={`flex items-center gap-2 px-3 py-2.5 rounded-sm text-sm animate-[fadeIn_200ms_ease-out] ${statusMessage.type === 'success' ? 'bg-[#f0fdf4] text-[#16a34a] border border-[#bbf7d0]' : 'bg-[#fef2f2] text-danger border border-[#fecaca]'}`}>
           {statusMessage.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
           <span>{statusMessage.text}</span>
         </div>

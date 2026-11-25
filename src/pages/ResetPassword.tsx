@@ -114,48 +114,48 @@ function ResetPassword() {
   }
 
   return (
-    <main className="login-page">
-      <section className="login-card" aria-labelledby="reset-password-title">
-        <Link to="/login" className="login-brand" aria-label={t("app.name")}>
+    <main className="min-h-screen flex items-center justify-center bg-bg p-4">
+      <section className="w-full max-w-[420px] bg-surface border border-border rounded-lg shadow-md p-[clamp(1.5rem,4vw,2.5rem)] animate-[fadeIn_300ms_ease-out]" aria-labelledby="reset-password-title">
+        <Link to="/login" className="block text-center text-xl font-bold tracking-[-0.02em] text-text mb-6 no-underline" aria-label={t("app.name")}>
           <span>{t("app.name")}</span>
         </Link>
 
-        <header className="login-heading">
-          <h1 id="reset-password-title">{t("auth.resetPasswordTitle")}</h1>
-          <p>{t("auth.resetPasswordDescription")}</p>
+        <header className="text-center mb-6">
+          <h1 id="reset-password-title" className="m-0 text-[1.5rem] font-bold text-text">{t("auth.resetPasswordTitle")}</h1>
+          <p className="mt-1.5 text-sm text-text-muted">{t("auth.resetPasswordDescription")}</p>
         </header>
 
         {isVerifying ? (
-          <p style={{ textAlign: "center", color: "var(--text-secondary, #666)", padding: "1rem" }}>
+          <p className="text-center text-text-muted py-4">
             {t("common.loading") || "Verifying reset link..."}
           </p>
         ) : isLinkInvalid ? (
           <div>
-            <p className="login-error" role="alert" style={{ marginBottom: "1.5rem" }}>
+            <p className="bg-[#fef2f2] border border-[#fecaca] text-danger rounded-sm px-3 py-2.5 text-sm mb-6" role="alert">
               {t("auth.invalidResetLink")}
             </p>
-            <p className="login-signup">
-              <Link to="/forgot-password" className="login-text-link">
+            <p className="text-center text-sm text-text-muted mt-5">
+              <Link to="/forgot-password" className="text-text font-medium hover:underline no-underline">
                 ← {t("auth.forgotPasswordTitle")}
               </Link>
             </p>
           </div>
         ) : successMessage ? (
           <div>
-            <div className="login-success" role="status">
+            <div className="bg-[#f0fdf4] border border-[#bbf7d0] text-[#16a34a] rounded-sm px-3 py-2.5 text-sm mb-4" role="status">
               {successMessage}
             </div>
-            <p className="login-signup">
-              <Link to="/login" className="login-text-link">
+            <p className="text-center text-sm text-text-muted mt-5">
+              <Link to="/login" className="text-text font-medium hover:underline no-underline">
                 ← {t("auth.backToLogin")}
               </Link>
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate>
-            <div className="login-field">
-              <label htmlFor="new-password">{t("auth.newPassword")}</label>
-              <div className="login-password-wrapper">
+            <div className="mb-4">
+              <label htmlFor="new-password" className="block text-sm font-medium text-text mb-1.5">{t("auth.newPassword")}</label>
+              <div className="relative">
                 <input
                   id="new-password"
                   name="password"
@@ -169,7 +169,7 @@ function ResetPassword() {
                 />
                 <button
                   type="button"
-                  className="login-show-password"
+                  className="absolute right-2 rtl:right-auto rtl:left-2 top-1/2 -translate-y-1/2 bg-transparent border-none text-xs text-text-muted cursor-pointer hover:text-text transition-colors duration-150 py-1 px-1.5"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={
                     showPassword ? t("auth.hidePassword") : t("auth.showPassword")
@@ -178,11 +178,11 @@ function ResetPassword() {
                   {showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
                 </button>
               </div>
-              <span className="login-hint">{t("auth.passwordHint")}</span>
+              <span className="block mt-1 text-xs text-text-muted">{t("auth.passwordHint")}</span>
             </div>
 
-            <div className="login-field">
-              <label htmlFor="confirm-password">{t("auth.confirmPassword")}</label>
+            <div className="mb-4">
+              <label htmlFor="confirm-password" className="block text-sm font-medium text-text mb-1.5">{t("auth.confirmPassword")}</label>
               <input
                 id="confirm-password"
                 name="confirmPassword"
@@ -197,17 +197,17 @@ function ResetPassword() {
             </div>
 
             {error && (
-              <p className="login-error" role="alert">
+              <p className="bg-[#fef2f2] border border-[#fecaca] text-danger rounded-sm px-3 py-2.5 text-sm mb-4" role="alert">
                 {error}
               </p>
             )}
 
-            <button type="submit" className="login-submit" disabled={isLoading}>
+            <button type="submit" className="w-full bg-button-bg text-button-text border border-button-bg rounded-sm py-2.5 px-4 text-sm font-semibold cursor-pointer transition-colors duration-150 hover:bg-button-hover hover:border-button-hover disabled:opacity-60 disabled:cursor-not-allowed" disabled={isLoading}>
               {isLoading ? t("auth.resettingPassword") : t("auth.resetPasswordButton")}
             </button>
 
-            <p className="login-signup">
-              <Link to="/login" className="login-text-link">
+            <p className="text-center text-sm text-text-muted mt-5">
+              <Link to="/login" className="text-text font-medium hover:underline no-underline">
                 ← {t("auth.backToLogin")}
               </Link>
             </p>

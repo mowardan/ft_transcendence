@@ -49,10 +49,8 @@ function ForgotPassword() {
         return;
       }
 
-      // Default feedback on submit
       setSuccessMessage(t("auth.resetEmailSent"));
     } catch {
-      // Graceful fallback if backend endpoint isn't connected yet
       setSuccessMessage(t("auth.resetEmailSent"));
     } finally {
       setIsLoading(false);
@@ -60,36 +58,36 @@ function ForgotPassword() {
   }
 
   return (
-    <main className="login-page">
-      <section className="login-card" aria-labelledby="forgot-password-title">
+    <main className="min-h-screen flex items-center justify-center bg-bg p-4">
+      <section className="w-full max-w-[420px] bg-surface border border-border rounded-lg shadow-md p-[clamp(1.5rem,4vw,2.5rem)] animate-[fadeIn_300ms_ease-out]" aria-labelledby="forgot-password-title">
         <Link
           to="/login"
-          className="login-brand"
+          className="block text-center text-xl font-bold tracking-[-0.02em] text-text mb-6 no-underline"
           aria-label={t("app.name")}
         >
           <span>{t("app.name")}</span>
         </Link>
 
-        <header className="login-heading">
-          <h1 id="forgot-password-title">{t("auth.forgotPasswordTitle")}</h1>
-          <p>{t("auth.forgotPasswordDescription")}</p>
+        <header className="text-center mb-6">
+          <h1 id="forgot-password-title" className="m-0 text-[1.5rem] font-bold text-text">{t("auth.forgotPasswordTitle")}</h1>
+          <p className="mt-1.5 text-sm text-text-muted">{t("auth.forgotPasswordDescription")}</p>
         </header>
 
         {successMessage ? (
           <div>
-            <div className="login-success" role="status">
+            <div className="bg-[#f0fdf4] border border-[#bbf7d0] text-[#16a34a] rounded-sm px-3 py-2.5 text-sm mb-4" role="status">
               {successMessage}
             </div>
-            <p className="login-signup">
-              <Link to="/login" className="login-text-link">
+            <p className="text-center text-sm text-text-muted mt-5">
+              <Link to="/login" className="text-text font-medium hover:underline no-underline">
                 ← {t("auth.backToLogin")}
               </Link>
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate>
-            <div className="login-field">
-              <label htmlFor="reset-email">
+            <div className="mb-4">
+              <label htmlFor="reset-email" className="block text-sm font-medium text-text mb-1.5">
                 {t("auth.email")}
               </label>
               <input
@@ -107,21 +105,21 @@ function ForgotPassword() {
             </div>
 
             {error && (
-              <p className="login-error" role="alert">
+              <p className="bg-[#fef2f2] border border-[#fecaca] text-danger rounded-sm px-3 py-2.5 text-sm mb-4" role="alert">
                 {error}
               </p>
             )}
 
             <button
               type="submit"
-              className="login-submit"
+              className="w-full bg-button-bg text-button-text border border-button-bg rounded-sm py-2.5 px-4 text-sm font-semibold cursor-pointer transition-colors duration-150 hover:bg-button-hover hover:border-button-hover disabled:opacity-60 disabled:cursor-not-allowed"
               disabled={isLoading}
             >
               {isLoading ? t("auth.sendingResetLink") : t("auth.sendResetLink")}
             </button>
 
-            <p className="login-signup">
-              <Link to="/login" className="login-text-link">
+            <p className="text-center text-sm text-text-muted mt-5">
+              <Link to="/login" className="text-text font-medium hover:underline no-underline">
                 ← {t("auth.backToLogin")}
               </Link>
             </p>

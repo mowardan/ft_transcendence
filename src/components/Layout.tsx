@@ -36,10 +36,10 @@ function Layout() {
     <>
       <Header />
 
-      <div className="app-layout">
+      <div className="flex min-h-[calc(100vh-var(--header-height))] bg-bg max-md:flex-col max-md:min-h-[calc(100vh-52px)] max-md:max-w-[100vw]">
         <Sidebar />
 
-        <main className="app-main">
+        <main className="flex-1 min-w-0 p-[clamp(0.75rem,2vw,1.25rem)] px-[clamp(0.75rem,2.5vw,var(--space-xl))] flex flex-col max-md:p-3 max-md:w-full max-md:max-w-[100vw] max-md:box-border">
           <Outlet />
         </main>
       </div>

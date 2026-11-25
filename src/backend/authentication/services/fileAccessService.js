@@ -28,7 +28,7 @@ async function getReadableFile(fileId, userId) {
         },
         order: [['expires_at', 'DESC'], ['id', 'DESC']]
     });
-
+    console.log(share);
     return share ? file : null;
 }
 

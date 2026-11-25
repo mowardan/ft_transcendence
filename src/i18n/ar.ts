@@ -46,6 +46,7 @@ const ar = {
       details: "التفاصيل",
       rename: "إعادة التسمية",
       me: "أنا",
+      info: "معلومات",
     },
 
 
@@ -68,6 +69,7 @@ const ar = {
       googleNotConnected: "تسجيل الدخول عبر Google غير متصل بعد.",
       invalidCredentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
       serverError: "خطأ في الخادم. حاول مرة أخرى لاحقاً.",
+      accessForbidden: "تم رفض الوصول.",
       forgotPassword: "هل نسيت كلمة المرور؟",
       showPassword: "إظهار كلمة المرور",
       hidePassword: "إخفاء كلمة المرور",
@@ -215,6 +217,11 @@ const ar = {
       pageIndicator: "صفحة {{page}} من {{totalPages}} ({{totalItems}} ملف)",
       renameTitle: "إعادة تسمية الملف",
       newFilename: "اسم الملف الجديد",
+      filenameEmpty: "لا يمكن أن يكون اسم الملف فارغاً.",
+      previewError: "تعذّر تحميل المعاينة",
+      noInlinePreview: "لا تتوفر معاينة مباشرة",
+      downloadToView: "يمكنك تنزيل هذا الملف لفتحه على جهازك.",
+      openNewTab: "فتح في تبويب جديد",
       deleteConfirmMessage: "هل أنت متأكد من رغبتك في حذف «{{name}}»؟ سيؤدي ذلك إلى إزالة الملف نهائياً من القرص وقاعدة البيانات.",
       deleting: "جارٍ الحذف...",
     },
@@ -239,6 +246,10 @@ const ar = {
       selectFileToShare: "اختر ملفًا لمشاركته",
       recipient: "المستلم",
       recipientPlaceholder: "أدخل البريد الإلكتروني أو اسم المستخدم",
+      expiresAt: "ينتهي في",
+      expirationRequired: "يرجى اختيار تاريخ انتهاء الصلاحية.",
+      expirationFuture: "يجب أن يكون تاريخ انتهاء الصلاحية في المستقبل.",
+      shareSuccess: "تمت مشاركة الملف بنجاح!",
       backendSharePending: "نقطة نهاية مشاركة الملفات غير متوفرة بعد في الخادم الخلفي. البيانات جاهزة وسيتم إرسالها بمجرد تجهيز الواجهة البرمجية.",
       viewOnlyNotice: "إذن المشاركة للعرض فقط.",
     },
@@ -266,6 +277,9 @@ const ar = {
       chooseAvatar: "اختر صورة شخصية",
       randomAvatar: "صورة عشوائية",
       switchAvatar: "تغيير الصورة",
+      emailReadOnly: "لا يمكن تغيير عنوان البريد الإلكتروني.",
+      nameTooShort: "يجب أن يتكون اسم المستخدم من 4 أحرف على الأقل.",
+      currentPasswordRequired: "كلمة المرور الحالية مطلوبة.",
     },
 
     settings: {

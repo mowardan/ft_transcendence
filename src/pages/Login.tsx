@@ -115,7 +115,7 @@ function Login() {
           return;
         }
 
-        setError(data.msg ?? "Access forbidden.");
+        setError(data.msg ?? t("auth.accessForbidden", "Access forbidden."));
         return;
       }
       if (res.status === 500) {

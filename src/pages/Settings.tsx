@@ -223,7 +223,7 @@ function Settings() {
     setPasswordSuccess("");
 
     if (!currentPassword) {
-      setPasswordError(t("profile.currentPassword") + " is required");
+      setPasswordError(t("profile.currentPasswordRequired", "Current password is required."));
       return;
     }
     if (newPassword.length < 8) {

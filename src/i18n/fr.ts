@@ -46,6 +46,7 @@ const fr = {
       details: "Détails",
       rename: "Renommer",
       me: "Moi",
+      info: "Infos",
     },
 
 
@@ -68,6 +69,7 @@ const fr = {
       googleNotConnected: "La connexion Google n'est pas encore connectée.",
       invalidCredentials: "Email ou mot de passe invalide.",
       serverError: "Erreur serveur. Veuillez réessayer plus tard.",
+      accessForbidden: "Accès interdit.",
       forgotPassword: "Mot de passe oublié ?",
       showPassword: "Afficher le mot de passe",
       hidePassword: "Masquer le mot de passe",
@@ -215,6 +217,11 @@ const fr = {
       pageIndicator: "Page {{page}} sur {{totalPages}} ({{totalItems}} fichiers)",
       renameTitle: "Renommer le fichier",
       newFilename: "Nouveau nom de fichier",
+      filenameEmpty: "Le nom du fichier ne peut pas être vide.",
+      previewError: "Impossible de charger l'aperçu",
+      noInlinePreview: "Aucun aperçu direct disponible",
+      downloadToView: "Vous pouvez télécharger ce fichier pour l'ouvrir sur votre appareil.",
+      openNewTab: "Ouvrir dans un nouvel onglet",
       deleteConfirmMessage: "Êtes-vous sûr de vouloir supprimer « {{name}} » ? Cela supprimera définitivement le fichier du disque et de la base de données.",
       deleting: "Suppression en cours...",
     },
@@ -239,6 +246,10 @@ const fr = {
       selectFileToShare: "Sélectionnez un fichier à partager",
       recipient: "Destinataire",
       recipientPlaceholder: "Entrez l'adresse e-mail ou l'identifiant",
+      expiresAt: "Expire le",
+      expirationRequired: "Veuillez choisir une date d'expiration.",
+      expirationFuture: "La date d'expiration doit être une date future valide.",
+      shareSuccess: "Fichier partagé avec succès !",
       backendSharePending: "Le point de terminaison de partage sur le serveur n'est pas encore disponible. La demande est prête et sera transmise dès que l'API sera implémentée.",
       viewOnlyNotice: "L'autorisation de partage est en lecture seule.",
     },
@@ -266,6 +277,9 @@ const fr = {
       chooseAvatar: "Choisir un avatar",
       randomAvatar: "Avatar aléatoire",
       switchAvatar: "Changer d'avatar",
+      emailReadOnly: "L'adresse e-mail ne peut pas être modifiée.",
+      nameTooShort: "Le nom d'utilisateur doit contenir au moins 4 caractères.",
+      currentPasswordRequired: "Le mot de passe actuel est requis.",
     },
 
     settings: {

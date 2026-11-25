@@ -282,13 +282,13 @@ function SharedFiles() {
     }
 
     if (!expiresAt) {
-      setValidationError("Please choose an expiration date.");
+      setValidationError(t("shared.expirationRequired", "Please choose an expiration date."));
       return;
     }
 
     const expiresDate = new Date(expiresAt);
     if (Number.isNaN(expiresDate.getTime()) || expiresDate <= new Date()) {
-      setValidationError("Expiration date must be a valid future date.");
+      setValidationError(t("shared.expirationFuture", "Expiration date must be a valid future date."));
       return;
     }
 

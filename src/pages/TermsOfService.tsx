@@ -1,7 +1,6 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FileText, ArrowLeft, Shield, Lock, Scale, AlertCircle } from "lucide-react";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 
 const TermsOfService: React.FC = () => {
@@ -18,8 +17,7 @@ const TermsOfService: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <Link to="/privacy" className="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text transition-colors duration-150 no-underline">
-            <Shield size={16} />
+          <Link to="/privacy" className="text-sm text-text-muted hover:text-text transition-colors duration-150 no-underline">
             <span>{t("terms.viewPrivacyPolicy")}</span>
           </Link>
           <LanguageSwitcher compact />
@@ -32,16 +30,14 @@ const TermsOfService: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate("/register")}
-              className="inline-flex items-center gap-1.5 bg-transparent border-none text-sm text-text-muted cursor-pointer p-0 hover:text-text transition-colors duration-150"
+              className="bg-transparent border-none text-sm text-text-muted cursor-pointer p-0 hover:text-text transition-colors duration-150"
             >
-              <ArrowLeft size={16} />
-              <span>{t("terms.backToRegister")}</span>
+              <span>&larr; {t("terms.backToRegister")}</span>
             </button>
           </div>
 
           <header className="mb-8">
-            <div className="inline-flex items-center gap-1.5 bg-bg border border-border rounded-full px-2.5 py-1 text-xs font-medium text-text-muted mb-3">
-              <Scale size={14} />
+            <div className="inline-block bg-bg border border-border rounded-full px-2.5 py-1 text-xs font-medium text-text-muted mb-3">
               <span>{t("terms.badge")}</span>
             </div>
             <h1 className="m-0 text-2xl font-bold text-text">{t("terms.title")}</h1>
@@ -52,24 +48,21 @@ const TermsOfService: React.FC = () => {
           </header>
 
           <section className="mb-6">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-text mb-2">
-              <FileText size={18} />
+            <h2 className="text-lg font-semibold text-text mb-2">
               {t("terms.section1Title")}
             </h2>
             <p className="text-sm text-text-muted leading-relaxed">{t("terms.section1Text")}</p>
           </section>
 
           <section className="mb-6">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-text mb-2">
-              <Lock size={18} />
+            <h2 className="text-lg font-semibold text-text mb-2">
               {t("terms.section2Title")}
             </h2>
             <p className="text-sm text-text-muted leading-relaxed">{t("terms.section2Text")}</p>
           </section>
 
           <section className="mb-6">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-text mb-2">
-              <AlertCircle size={18} />
+            <h2 className="text-lg font-semibold text-text mb-2">
               {t("terms.section3Title")}
             </h2>
             <p className="text-sm text-text-muted leading-relaxed">{t("terms.section3Text")}</p>
@@ -83,8 +76,7 @@ const TermsOfService: React.FC = () => {
           </section>
 
           <section className="mb-6">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-text mb-2">
-              <Shield size={18} />
+            <h2 className="text-lg font-semibold text-text mb-2">
               {t("terms.section4Title")}
             </h2>
             <p className="text-sm text-text-muted leading-relaxed">{t("terms.section4Text")}</p>

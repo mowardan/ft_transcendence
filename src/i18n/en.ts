@@ -46,6 +46,7 @@ const en = {
       details: "Details",
       rename: "Rename",
       me: "Me",
+      info: "Info",
     },
 
 
@@ -68,6 +69,7 @@ const en = {
       googleNotConnected: "Google sign-in is not connected yet.",
       invalidCredentials: "Invalid email or password.",
       serverError: "Server error. Please try again later.",
+      accessForbidden: "Access forbidden.",
       forgotPassword: "Forgot password?",
       showPassword: "Show password",
       hidePassword: "Hide password",
@@ -215,6 +217,11 @@ const en = {
       pageIndicator: "Page {{page}} of {{totalPages}} ({{totalItems}} files)",
       renameTitle: "Rename File",
       newFilename: "New Filename",
+      filenameEmpty: "Filename cannot be empty.",
+      previewError: "Could not load preview",
+      noInlinePreview: "No inline preview available",
+      downloadToView: "You can download this file to open it on your device.",
+      openNewTab: "Open in new tab",
       deleteConfirmMessage: "Are you sure you want to delete \"{{name}}\"? This will permanently remove the file from disk and database.",
       deleting: "Deleting...",
     },
@@ -239,6 +246,10 @@ const en = {
       selectFileToShare: "Select a file to share",
       recipient: "Recipient",
       recipientPlaceholder: "Enter email or username",
+      expiresAt: "Expires at",
+      expirationRequired: "Please choose an expiration date.",
+      expirationFuture: "Expiration date must be a valid future date.",
+      shareSuccess: "File shared successfully!",
       backendSharePending: "The backend sharing API endpoint is not yet implemented on the server. The request payload is prepared and will be sent once the endpoint is ready.",
       viewOnlyNotice: "Sharing permission is view-only.",
     },
@@ -266,6 +277,9 @@ const en = {
       chooseAvatar: "Choose Avatar",
       randomAvatar: "Random Avatar",
       switchAvatar: "Switch Avatar",
+      emailReadOnly: "Email address cannot be changed.",
+      nameTooShort: "Username must be at least 4 characters long.",
+      currentPasswordRequired: "Current password is required.",
     },
 
     settings: {

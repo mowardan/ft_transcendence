@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import {
   Search,
   Upload,
-  ArrowUpDown,
   FolderOpen,
   AlertCircle,
 } from "lucide-react";
@@ -17,8 +16,7 @@ import Input from "../components/Input";
 import { Button } from "../components/Button";
 import { useFiles } from "../hooks/useFiles";
 import { formatFileSize } from "../utils/fileSize";
-import type { FileCategory, SortField } from "../types/files";
-import type { ApiFile } from "../types/files";
+import type { FileCategory, ApiFile } from "../types/files";
 import {
   listPublicFiles,
   uploadPublicFile,
@@ -34,12 +32,6 @@ const CATEGORIES: { key: FileCategory; labelKey: string }[] = [
   { key: "videos", labelKey: "files.categoryVideos" },
 ];
 
-const SORT_OPTIONS: { key: SortField; backendKey: "created_at" | "filename" | "size_bytes"; labelKey: string }[] = [
-  { key: "date", backendKey: "created_at", labelKey: "files.sortDate" },
-  { key: "name", backendKey: "filename", labelKey: "files.sortName" },
-  { key: "size", backendKey: "size_bytes", labelKey: "files.sortSize" },
-];
-
 function Files() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -51,8 +43,6 @@ function Files() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [category, setCategory] = useState<FileCategory>("all");
-  const [sortField, setSortField] = useState<SortField>("date");
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
 
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -98,9 +88,6 @@ function Files() {
     checkAuth();
   }, [navigate]);
 
-  const backendSortField =
-    SORT_OPTIONS.find((opt) => opt.key === sortField)?.backendKey || "created_at";
-
   const fetchFiles = useCallback(async () => {
 
     setIsLoading(true);
@@ -111,8 +98,6 @@ function Files() {
         page,
         limit: 12,
         search: searchQuery.trim() || undefined,
-        sort: backendSortField,
-        order: sortDirection,
       });
       setFiles(res.files || []);
       if (res.pagination) {
@@ -126,7 +111,7 @@ function Files() {
     } finally {
       setIsLoading(false);
     }
-  }, [page, searchQuery, backendSortField, sortDirection]);
+  }, [page, searchQuery]);
 
   useEffect(() => {
     let ignore = false;
@@ -135,8 +120,6 @@ function Files() {
       page,
       limit: 12,
       search: searchQuery.trim() || undefined,
-      sort: backendSortField,
-      order: sortDirection,
     })
       .then((res) => {
         if (!ignore) {
@@ -159,7 +142,7 @@ function Files() {
     return () => {
       ignore = true;
     };
-  }, [page, searchQuery, backendSortField, sortDirection]);
+  }, [page, searchQuery]);
 
   async function handleUpload(file: File) {
     try {
@@ -229,7 +212,7 @@ function Files() {
 
     const trimmed = renameInput.trim();
     if (!trimmed) {
-      setRenameError("Filename cannot be empty.");
+      setRenameError(t("files.filenameEmpty", "Filename cannot be empty."));
       return;
     }
 
@@ -292,10 +275,6 @@ function Files() {
     return true;
   });
 
-  const toggleSortDirection = () => {
-    setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
-  };
-
   const hasSearchOrFilter = searchQuery.trim() !== "" || category !== "all";
 
   return (
@@ -353,33 +332,6 @@ function Files() {
                 {t(cat.labelKey)}
               </button>
             ))}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <select
-              className="h-8 bg-surface border border-border rounded-sm px-2 text-xs text-text cursor-pointer"
-              value={sortField}
-              onChange={(e) => setSortField(e.target.value as SortField)}
-              aria-label={t("files.sortBy", "Sort by")}
-            >
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.key} value={opt.key}>
-                  {t(opt.labelKey)}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              className="inline-flex items-center justify-center gap-1 h-8 px-2.5 bg-surface border border-border rounded-sm text-xs text-text-muted cursor-pointer transition-colors duration-150 hover:bg-bg hover:text-text"
-              onClick={toggleSortDirection}
-              title={sortDirection === "asc" ? "Ascending" : "Descending"}
-            >
-              <ArrowUpDown size={14} />
-              <span className="font-medium">
-                {sortDirection === "asc" ? "↑" : "↓"}
-              </span>
-            </button>
           </div>
         </div>
       </div>

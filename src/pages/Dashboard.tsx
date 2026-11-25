@@ -153,9 +153,9 @@ function Dashboard() {
     },
     {
       title: t("dashboard.storage") || "Storage Used",
-      value: formatFileSize(storageUsed),
+      value: <span dir="ltr">{formatFileSize(storageUsed)}</span>,
       icon: <HardDrive size={24} />,
-      bg: "bg-[rgba(168,85,247,0.1)]",
+      bg: "bg-[rgba(168,85,247,0.1)]",  
       color: "text-[#a855f7]",
     },
     {
@@ -288,7 +288,7 @@ function Dashboard() {
               </div>
             </div>
 
-            <p className="text-center text-sm font-semibold text-text">
+            <p dir="ltr" className="text-center text-sm font-semibold text-text">
               {formatFileSize(storageUsed)}{" "}
               <span className="font-normal text-text-muted">
                 / {formatFileSize(STORAGE_QUOTA)}

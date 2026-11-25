@@ -1,5 +1,7 @@
 services:
   nginx:
+    environment:
+      ALLOWED_METHODS: "GET HEAD POST OPTIONS PATCH DELETE"
     build : ./nginx
     container_name: nginx
     image: nginx_waf

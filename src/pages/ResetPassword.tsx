@@ -1,6 +1,7 @@
 import { useState, useEffect, type FormEvent, type ChangeEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { CheckCircle2, AlertCircle } from "lucide-react";
 
 function ResetPassword() {
   const { t } = useTranslation();
@@ -131,9 +132,10 @@ function ResetPassword() {
           </p>
         ) : isLinkInvalid ? (
           <div>
-            <p className="bg-[#fef2f2] border border-[#fecaca] text-danger rounded-sm px-3 py-2.5 text-sm mb-6" role="alert">
-              {t("auth.invalidResetLink")}
-            </p>
+            <div className="flex items-center gap-2 text-danger px-3 py-1 text-sm mb-6 animate-[fadeIn_200ms_ease-out]" role="alert">
+              <AlertCircle size={18} className="shrink-0" />
+              <span>{t("auth.invalidResetLink")}</span>
+            </div>
             <p className="text-center text-sm text-text-muted mt-5">
               <Link to="/forgot-password" className="text-text font-medium hover:underline no-underline">
                 ← {t("auth.forgotPasswordTitle")}
@@ -142,8 +144,9 @@ function ResetPassword() {
           </div>
         ) : successMessage ? (
           <div>
-            <div className="bg-[#f0fdf4] border border-[#bbf7d0] text-[#16a34a] rounded-sm px-3 py-2.5 text-sm mb-4" role="status">
-              {successMessage}
+            <div className="flex items-center gap-2 text-[#16a34a] px-3 py-1 text-sm mb-4 animate-[fadeIn_200ms_ease-out]" role="status">
+              <CheckCircle2 size={18} className="shrink-0" />
+              <span>{successMessage}</span>
             </div>
             <p className="text-center text-sm text-text-muted mt-5">
               <Link to="/login" className="text-text font-medium hover:underline no-underline">
@@ -197,9 +200,10 @@ function ResetPassword() {
             </div>
 
             {error && (
-              <p className="bg-[#fef2f2] border border-[#fecaca] text-danger rounded-sm px-3 py-2.5 text-sm mb-4" role="alert">
-                {error}
-              </p>
+              <div className="flex items-center gap-2 text-danger px-3 py-1 text-sm mb-4 animate-[fadeIn_200ms_ease-out]" role="alert">
+                <AlertCircle size={18} className="shrink-0" />
+                <span>{error}</span>
+              </div>
             )}
 
             <button type="submit" className="w-full bg-button-bg text-button-text border border-button-bg rounded-sm py-2.5 px-4 text-sm font-semibold cursor-pointer transition-colors duration-150 hover:bg-button-hover hover:border-button-hover disabled:opacity-60 disabled:cursor-not-allowed" disabled={isLoading}>

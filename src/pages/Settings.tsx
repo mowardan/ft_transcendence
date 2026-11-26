@@ -299,7 +299,7 @@ function Settings() {
           </div>
 
           {twoFactorSuccessMsg && (
-            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#f0fdf4] text-[#16a34a] text-sm border border-[#bbf7d0] mt-3 animate-[fadeIn_200ms_ease-out]">
+            <div className="flex items-center gap-2 px-3 py-1 rounded-sm text-[#16a34a] text-sm mt-3 animate-[fadeIn_200ms_ease-out]">
               <CheckCircle2 size={18} />
               <span>{twoFactorSuccessMsg}</span>
             </div>
@@ -338,19 +338,19 @@ function Settings() {
               required
             />
             {passwordSuccess && (
-            <div className="flex items-center gap-2 px-3 py-1 rounded-sm text-[#16a34a] text-sm mt-3 animate-[fadeIn_200ms_ease-out]">
-              <CheckCircle2 size={18} />
-              <span>{passwordSuccess}</span>
-            </div>
-          )}
+              <div className="sm:col-span-3 flex items-center gap-2 px-3 py-1 rounded-sm text-[#16a34a] text-sm animate-[fadeIn_200ms_ease-out]">
+                <CheckCircle2 size={18} />
+                <span>{passwordSuccess}</span>
+              </div>
+            )}
 
-          {passwordError && (
-            <div className="flex items-center gap-2 px-3 py-1 rounded-sm text-danger text-sm mt-3 animate-[fadeIn_200ms_ease-out]">
-              <AlertCircle size={18} />
-              <span>{passwordError}</span>
-            </div>
-          )}
-            <div className="sm:col-span-3 mt-2 flex justify-start">
+            {passwordError && (
+              <div className="sm:col-span-3 flex items-center gap-2 px-3 py-1 rounded-sm text-danger text-sm animate-[fadeIn_200ms_ease-out]">
+                <AlertCircle size={18} />
+                <span>{passwordError}</span>
+              </div>
+            )}
+            <div className="sm:col-span-3 flex justify-start">
               <Button
                 type="submit"
                 variant="secondary"
@@ -437,13 +437,13 @@ function Settings() {
             </div>
           </div>
           {apiKeyMsg && (
-            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm text-[#16a34a] text-sm mt-3 animate-[fadeIn_200ms_ease-out]">
+            <div className="flex items-center gap-2 px-3 py-1 rounded-sm text-[#16a34a] text-sm mt-3 animate-[fadeIn_200ms_ease-out]">
               <CheckCircle2 size={18} />
               <span>{apiKeyMsg}</span>
             </div>
           )}
           {apiKeyError && (
-            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm text-danger text-sm mt-3 animate-[fadeIn_200ms_ease-out]">
+            <div className="flex items-center gap-2 px-3 py-1 rounded-sm text-danger text-sm mt-3 animate-[fadeIn_200ms_ease-out]">
               <AlertCircle size={18} />
               <span>{apiKeyError}</span>
             </div>

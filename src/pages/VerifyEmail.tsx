@@ -201,9 +201,10 @@ function VerifyEmail() {
                   )}
                 </button>
                 {resendSuccess && (
-                  <p className="bg-[#f0fdf4] border border-[#bbf7d0] text-[#16a34a] rounded-sm px-3 py-2.5 text-sm w-full text-center" role="status">
-                    {t("auth.verificationEmailSent") || "If your account requires verification, a new verification email will be sent."}
-                  </p>
+                  <div className="flex items-center justify-center gap-2 text-[#16a34a] px-3 py-1 text-sm w-full animate-[fadeIn_200ms_ease-out]" role="status">
+                    <CheckCircle2 size={18} className="shrink-0" />
+                    <span>{t("auth.verificationEmailSent") || "If your account requires verification, a new verification email will be sent."}</span>
+                  </div>
                 )}
               </div>
             )}

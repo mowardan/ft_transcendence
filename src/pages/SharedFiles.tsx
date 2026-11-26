@@ -6,7 +6,6 @@ import {
   Plus,
   FolderOpen,
   Upload,
-  Info,
   Check,
   FileText,
   Image as ImageIcon,
@@ -376,7 +375,7 @@ function SharedFiles() {
 
       {/* Error Banner */}
       {listError && (
-        <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#fef2f2] text-danger text-sm border border-[#fecaca] mb-4 animate-[fadeIn_200ms_ease-out]">
+        <div className="flex items-center gap-2 px-3 py-1 rounded-sm text-danger text-sm mb-4 animate-[fadeIn_200ms_ease-out]">
           <AlertCircle size={18} />
           <span>{listError}</span>
           <button
@@ -557,14 +556,15 @@ function SharedFiles() {
                 </div>
 
                 {validationError && (
-                  <p className="text-danger text-sm" role="alert">
+                  <div className="flex items-center gap-2 px-3 py-1 rounded-sm text-danger text-sm animate-[fadeIn_200ms_ease-out]" role="alert">
+                    <AlertCircle size={18} />
                     <span>{validationError}</span>
-                  </p>
+                  </div>
                 )}
 
                 {shareNotice && (
-                  <div className="flex items-start gap-2 bg-[#f0fdf4] border border-[#bbf7d0] text-[#16a34a] rounded-sm px-3 py-2.5 text-sm" role="status">
-                    <Info size={16} className="shrink-0 mt-0.5" />
+                  <div className="flex items-center gap-2 px-3 py-1 rounded-sm text-[#16a34a] text-sm animate-[fadeIn_200ms_ease-out]" role="status">
+                    <Check size={18} />
                     <span>{shareNotice}</span>
                   </div>
                 )}
@@ -615,8 +615,8 @@ function SharedFiles() {
           </p>
 
           {deleteError && (
-            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#fef2f2] text-danger text-sm border border-[#fecaca] my-4 animate-[fadeIn_200ms_ease-out]">
-              <AlertCircle size={16} />
+            <div className="flex items-center gap-2 px-3 py-1 rounded-sm text-danger text-sm my-3 animate-[fadeIn_200ms_ease-out]">
+              <AlertCircle size={18} />
               <span>{deleteError}</span>
             </div>
           )}

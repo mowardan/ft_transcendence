@@ -338,7 +338,7 @@ function Files() {
 
       {/* Error Banner */}
       {error && (
-        <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#fef2f2] text-danger text-sm border border-[#fecaca] mb-4 animate-[fadeIn_200ms_ease-out]">
+        <div className="flex items-center gap-2 px-3 py-1 rounded-sm text-danger text-sm mb-4 animate-[fadeIn_200ms_ease-out]">
           <AlertCircle size={18} />
           <span>{error}</span>
           <button

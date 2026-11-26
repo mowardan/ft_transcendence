@@ -231,8 +231,8 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
                 />
 
                 {error && (
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-sm bg-[#fef2f2] text-danger text-sm border border-[#fecaca]">
-                    <AlertCircle size={16} />
+                  <div className="flex items-center gap-2 px-3 py-1 rounded-sm text-danger text-sm animate-[fadeIn_200ms_ease-out]">
+                    <AlertCircle size={18} />
                     <span>{error}</span>
                   </div>
                 )}

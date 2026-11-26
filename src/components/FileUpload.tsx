@@ -149,7 +149,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       )}
 
       {statusMessage && (
-        <div className={`flex items-center gap-2 px-3 py-2.5 rounded-sm text-sm animate-[fadeIn_200ms_ease-out] ${statusMessage.type === 'success' ? 'bg-[#f0fdf4] text-[#16a34a] border border-[#bbf7d0]' : 'bg-[#fef2f2] text-danger border border-[#fecaca]'}`}>
+        <div className={`flex items-center gap-2 px-3 py-1 rounded-sm text-sm animate-[fadeIn_200ms_ease-out] ${statusMessage.type === 'success' ? 'text-[#16a34a]' : 'text-danger'}`}>
           {statusMessage.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
           <span>{statusMessage.text}</span>
         </div>

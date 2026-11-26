@@ -1,7 +1,7 @@
 import { useState, useEffect, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ShieldCheck, Loader2 } from "lucide-react";
+import { ShieldCheck, Loader2, AlertCircle } from "lucide-react";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 
 function TwoFactorVerify() {
@@ -129,9 +129,10 @@ function TwoFactorVerify() {
           </div>
 
           {error && (
-            <p className="bg-[#fef2f2] border border-[#fecaca] text-danger rounded-sm px-3 py-2.5 text-sm mb-4" role="alert">
-              {error}
-            </p>
+            <div className="flex items-center gap-2 text-danger px-3 py-1 text-sm mb-4 animate-[fadeIn_200ms_ease-out]" role="alert">
+              <AlertCircle size={18} className="shrink-0" />
+              <span>{error}</span>
+            </div>
           )}
 
           <button

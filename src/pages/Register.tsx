@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { AlertCircle } from "lucide-react";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 
 function Register() {
@@ -198,9 +199,10 @@ function Register() {
           </div>
 
           {error && (
-            <p className="bg-[#fef2f2] border border-[#fecaca] text-danger rounded-sm px-3 py-2.5 text-sm mb-4" role="alert">
-              {error}
-            </p>
+            <div className="flex items-center gap-2 text-danger px-3 py-1 text-sm mb-4 animate-[fadeIn_200ms_ease-out]" role="alert">
+              <AlertCircle size={18} className="shrink-0" />
+              <span>{error}</span>
+            </div>
           )}
 
           <button type="submit" className="w-full bg-button-bg text-button-text border border-button-bg rounded-sm py-2.5 px-4 text-sm font-semibold cursor-pointer transition-colors duration-150 hover:bg-button-hover hover:border-button-hover disabled:opacity-60 disabled:cursor-not-allowed">

@@ -22,7 +22,7 @@ module.exports = {
                 unique: true,
             },
             password: {
-                type: DataTypes.STRING,
+                type: DataTypes.STRING(60),
                 allowNull: true,
             },
             picture_url: {

@@ -83,12 +83,14 @@ router.get('/google', (req, res, next) => {
   passport.authenticate("google", {
     prompt: "consent",
     scope: ['email', 'profile'],
+    session: false,
     state
+
   })(req, res, next);
 });
 
 router.get('/google/redirect', verifyState, (req, res, next) => {
-  passport.authenticate("google", { prompt: "consent", session: false }, (err, payload, info) => {
+  passport.authenticate("google", { session: false }, (err, payload, info) => {
     if (info?.code === 'GOOGLE_ACCOUNT_LINK_REQUIRED') {
       return res.sendFile(
         path.resolve(
@@ -116,7 +118,12 @@ router.get('/google/redirect', verifyState, (req, res, next) => {
           return res.redirect(`${process.env.APP_BASE_URL}/2fa-verify?source=google`);
       }
     if (!payload) {
-      return res.redirect(`${process.env.APP_BASE_URL}/login?error=invalid_token`);
+      return res.sendFile(
+        path.resolve(
+          __dirname,
+          '../public/google-oauth-failed.html'
+        )
+      )
     }
     const token = payload.token;
     res.cookie('token', token, { httpOnly: true, secure: true, path: '/api/auth', sameSite: 'strict' });

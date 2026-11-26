@@ -363,7 +363,7 @@ exports.updateFilename = async (req, res, next) => {
     }
 }
 
-exports.downloadFile = async (req, res, next)=>
+exports.downloadFile = async (req, res, next) =>
 {
     const fileId =  req.params.id;
     if(!fileId)
@@ -379,7 +379,7 @@ exports.downloadFile = async (req, res, next)=>
             if (!userId)
             {
                 return res.status(401).json({
-                    msg: 'Authentication is require'
+                    msg: 'Authentication is required'
                 });
             }
         const file = await getReadableFile(fileId, userId);
@@ -391,7 +391,6 @@ exports.downloadFile = async (req, res, next)=>
                 }
             );
         }
-        console.log(file);
         return res.download(
             file.storage_path,
             file.filename,

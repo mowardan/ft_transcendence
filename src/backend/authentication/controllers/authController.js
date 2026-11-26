@@ -288,7 +288,13 @@ exports.updateUserInfo = async (req, res, next) => {
             msg: 'This username is identical to the current username.'
         });
       }
-      await findUser.update({ username: fullName });
+	  const [consumed] = await User.update(
+		{ username: fullName },
+		{ where: { id: findUser.id } }
+	);
+      if (consumed !== 1) {
+        return res.status(401).json({ msg: 'You\'re not authorized to this action.' });
+      }
       if (findUser.email_notification === true) {
         try {
             await sendNotification(findUser, {

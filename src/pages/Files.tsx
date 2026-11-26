@@ -97,7 +97,6 @@ function Files() {
       const res = await listPublicFiles({
         page,
         limit: 12,
-        search: searchQuery.trim() || undefined,
       });
       setFiles(res.files || []);
       if (res.pagination) {
@@ -111,7 +110,7 @@ function Files() {
     } finally {
       setIsLoading(false);
     }
-  }, [page, searchQuery]);
+  }, [page]);
 
   useEffect(() => {
     let ignore = false;
@@ -119,7 +118,6 @@ function Files() {
     listPublicFiles({
       page,
       limit: 12,
-      search: searchQuery.trim() || undefined,
     })
       .then((res) => {
         if (!ignore) {
@@ -142,7 +140,7 @@ function Files() {
     return () => {
       ignore = true;
     };
-  }, [page, searchQuery]);
+  }, [page]);
 
   async function handleUpload(file: File) {
     try {
@@ -257,6 +255,8 @@ function Files() {
   }
 
   const filteredFiles = files.filter((f) => {
+    const filter = f.filename.toLowerCase().includes(searchQuery.trim().toLowerCase())
+    if(!filter) return false;
     if (category === "all") return true;
     const mime = f.mime_type.toLowerCase();
     if (category === "documents") {

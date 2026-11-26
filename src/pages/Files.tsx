@@ -44,10 +44,6 @@ function Files() {
   const [searchQuery, setSearchQuery] = useState("");
   const [category, setCategory] = useState<FileCategory>("all");
 
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
-
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showRenameModal, setShowRenameModal] = useState(false);
@@ -94,15 +90,8 @@ function Files() {
     setError(null);
 
     try {
-      const res = await listPublicFiles({
-        page,
-        limit: 12,
-      });
+      const res = await listPublicFiles();
       setFiles(res.files || []);
-      if (res.pagination) {
-        setTotalPages(res.pagination.totalPages || 1);
-        setTotalItems(res.pagination.totalItems || 0);
-      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to load files from public API."
@@ -110,22 +99,15 @@ function Files() {
     } finally {
       setIsLoading(false);
     }
-  }, [page]);
+  }, []);
 
   useEffect(() => {
     let ignore = false;
 
-    listPublicFiles({
-      page,
-      limit: 12,
-    })
+    listPublicFiles()
       .then((res) => {
         if (!ignore) {
           setFiles(res.files || []);
-          if (res.pagination) {
-            setTotalPages(res.pagination.totalPages || 1);
-            setTotalItems(res.pagination.totalItems || 0);
-          }
           setError(null);
         }
       })
@@ -140,7 +122,7 @@ function Files() {
     return () => {
       ignore = true;
     };
-  }, [page]);
+  }, []);
 
   async function handleUpload(file: File) {
     try {
@@ -310,7 +292,6 @@ function Files() {
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
-              setPage(1);
             }}
             aria-label={t("files.searchPlaceholder", "Search files...")}
           />
@@ -326,7 +307,6 @@ function Files() {
                 className={`whitespace-nowrap h-8 px-3.5 rounded-full text-xs font-medium border cursor-pointer transition-colors duration-150 ${category === cat.key ? 'bg-button-bg text-button-text border-button-bg' : 'bg-transparent text-text-muted border-border hover:bg-bg hover:text-text'}`}
                 onClick={() => {
                   setCategory(cat.key);
-                  setPage(1);
                 }}
               >
                 {t(cat.labelKey)}
@@ -400,31 +380,6 @@ function Files() {
                   onDelete={() => openDeleteModal(file)}
                 />
               ))}
-            </div>
-          )}
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-3 mt-6">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page <= 1 || isLoading}
-              >
-                {t("common.previous") || "Previous"}
-              </Button>
-              <span className="text-sm text-text-muted">
-                {t("files.pageIndicator", { page, totalPages, totalItems }) || `Page ${page} of ${totalPages} (${totalItems} files)`}
-              </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page >= totalPages || isLoading}
-              >
-                {t("common.next") || "Next"}
-              </Button>
             </div>
           )}
         </>

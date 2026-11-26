@@ -34,13 +34,7 @@ function Dashboard() {
       const res = await listPublicFiles({ limit: 100 });
       const fetchedFiles = res.files || [];
       setFiles(fetchedFiles);
-      const count =
-        typeof res.pagination?.total_items === "number"
-          ? res.pagination.total_items
-          : typeof res.pagination?.totalItems === "number"
-          ? res.pagination.totalItems
-          : fetchedFiles.length;
-      setTotalFilesCount(count);
+      setTotalFilesCount(fetchedFiles.length);
     } catch (err) {
       console.warn("Could not load files for dashboard:", err);
     }
@@ -54,13 +48,7 @@ function Dashboard() {
         if (!isMounted) return;
         const fetchedFiles = res.files || [];
         setFiles(fetchedFiles);
-        const count =
-          typeof res.pagination?.total_items === "number"
-            ? res.pagination.total_items
-            : typeof res.pagination?.totalItems === "number"
-            ? res.pagination.totalItems
-            : fetchedFiles.length;
-        setTotalFilesCount(count);
+        setTotalFilesCount(fetchedFiles.length);
       } catch (err) {
         console.warn("Could not load files for dashboard:", err);
       }

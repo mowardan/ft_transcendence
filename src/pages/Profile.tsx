@@ -61,9 +61,15 @@ function Profile() {
 
   useEffect(() => {
     if (!success) return;
-    const timer = setTimeout(() => setSuccess(""), 4000);
+    const timer = setTimeout(() => setSuccess(""), 1000);
     return () => clearTimeout(timer);
   }, [success]);
+
+  useEffect(() => {
+    if (!error) return;
+    const timer = setTimeout(() => setError(""), 1000);
+    return () => clearTimeout(timer);
+  }, [error]);
 
   useEffect(() => {
 
@@ -268,15 +274,6 @@ function Profile() {
               {t("profile.accountDetails") || "Account Details"}
             </h3>
 
-            {success && (
-              <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#f0fdf4] text-[#16a34a] text-sm border border-[#bbf7d0] mb-4 animate-[fadeIn_200ms_ease-out]">
-                <CheckCircle2 size={18} />
-                <span>{success}</span>
-              </div>
-            )}
-
-            {error && <ErrorMessage message={error} />}
-
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
@@ -300,6 +297,13 @@ function Profile() {
                   leftIcon={<Mail size={18} className="text-text-muted" />}
                 />
               </div>
+                 {success && (
+              <div className="flex items-center gap-2 px-3 py-1 rounded-sm text-[#16a34a] text-sm mt-2 animate-[fadeIn_200ms_ease-out]">
+                <CheckCircle2 size={18} />
+                <span>{success}</span>
+              </div>
+            )}
+            {error && <ErrorMessage message={error} />}
 
               <div className="flex justify-end mt-2">
                 <Button type="submit" variant="primary" disabled={isSaving}>

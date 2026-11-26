@@ -55,25 +55,31 @@ function Settings() {
 
   useEffect(() => {
     if (!apiKeyMsg) return;
-    const timer = setTimeout(() => setApiKeyMsg(""), 4000);
+    const timer = setTimeout(() => setApiKeyMsg(""), 1000);
     return () => clearTimeout(timer);
   }, [apiKeyMsg]);
 
   useEffect(() => {
     if (!apiKeyError) return;
-    const timer = setTimeout(() => setApiKeyError(""), 5000);
+    const timer = setTimeout(() => setApiKeyError(""), 1000);
     return () => clearTimeout(timer);
   }, [apiKeyError]);
 
   useEffect(() => {
     if (!passwordSuccess) return;
-    const timer = setTimeout(() => setPasswordSuccess(""), 4000);
+    const timer = setTimeout(() => setPasswordSuccess(""), 1000);
     return () => clearTimeout(timer);
   }, [passwordSuccess]);
 
+   useEffect(() => {
+    if (!passwordError) return;
+    const timer = setTimeout(() => setPasswordError(""), 1000);
+    return () => clearTimeout(timer);
+  }, [passwordError]);
+
   useEffect(() => {
     if (!twoFactorSuccessMsg) return;
-    const timer = setTimeout(() => setTwoFactorSuccessMsg(""), 4000);
+    const timer = setTimeout(() => setTwoFactorSuccessMsg(""), 1000);
     return () => clearTimeout(timer);
   }, [twoFactorSuccessMsg]);
 
@@ -306,20 +312,6 @@ function Settings() {
             <span>{t("profile.changePassword")}</span>
           </h4>
 
-          {passwordSuccess && (
-            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#f0fdf4] text-[#16a34a] text-sm border border-[#bbf7d0] mb-3 animate-[fadeIn_200ms_ease-out]">
-              <CheckCircle2 size={18} />
-              <span>{passwordSuccess}</span>
-            </div>
-          )}
-
-          {passwordError && (
-            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#fef2f2] text-danger text-sm border border-[#fecaca] mb-3 animate-[fadeIn_200ms_ease-out]">
-              <AlertCircle size={18} />
-              <span>{passwordError}</span>
-            </div>
-          )}
-
           <form onSubmit={handlePasswordChange} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Input
               label={t("profile.currentPassword", "Current Password")}
@@ -345,6 +337,19 @@ function Settings() {
               placeholder="••••••••"
               required
             />
+            {passwordSuccess && (
+            <div className="flex items-center gap-2 px-3 py-1 rounded-sm text-[#16a34a] text-sm mt-3 animate-[fadeIn_200ms_ease-out]">
+              <CheckCircle2 size={18} />
+              <span>{passwordSuccess}</span>
+            </div>
+          )}
+
+          {passwordError && (
+            <div className="flex items-center gap-2 px-3 py-1 rounded-sm text-danger text-sm mt-3 animate-[fadeIn_200ms_ease-out]">
+              <AlertCircle size={18} />
+              <span>{passwordError}</span>
+            </div>
+          )}
             <div className="sm:col-span-3 mt-2 flex justify-start">
               <Button
                 type="submit"
@@ -366,21 +371,6 @@ function Settings() {
           <p className="m-0 text-xs text-text-muted mb-4">
             {t("settings.apiKeysDesc")}
           </p>
-
-          {apiKeyMsg && (
-            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#f0fdf4] text-[#16a34a] text-sm border border-[#bbf7d0] mb-3 animate-[fadeIn_200ms_ease-out]">
-              <CheckCircle2 size={18} />
-              <span>{apiKeyMsg}</span>
-            </div>
-          )}
-
-          {apiKeyError && (
-            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm bg-[#fef2f2] text-danger text-sm border border-[#fecaca] mb-3 animate-[fadeIn_200ms_ease-out]">
-              <AlertCircle size={18} />
-              <span>{apiKeyError}</span>
-            </div>
-          )}
-
           <div className="flex items-start justify-between gap-4 py-3">
             <div>
               <p className="m-0 text-sm font-medium text-text">{t("settings.activeApiKey")}</p>
@@ -446,8 +436,19 @@ function Settings() {
               )}
             </div>
           </div>
+          {apiKeyMsg && (
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm text-[#16a34a] text-sm mt-3 animate-[fadeIn_200ms_ease-out]">
+              <CheckCircle2 size={18} />
+              <span>{apiKeyMsg}</span>
+            </div>
+          )}
+          {apiKeyError && (
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-sm text-danger text-sm mt-3 animate-[fadeIn_200ms_ease-out]">
+              <AlertCircle size={18} />
+              <span>{apiKeyError}</span>
+            </div>
+          )}
         </div>
-
         <div className="bg-surface border border-border rounded-lg p-5">
           <h3 className="m-0 text-base font-bold text-text flex items-center gap-2 mb-4">
             <Bell size={20} className="text-[#3b82f6]" />

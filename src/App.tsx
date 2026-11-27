@@ -15,6 +15,7 @@ import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
 import TermsOfService from "./pages/TermsOfService";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
+import PublicApiDoc from "./pages/PublicApiDoc";
 
 function App() {
   return (
@@ -32,6 +33,7 @@ function App() {
       <Route path="/verify" element={<VerifyEmail />} />
       <Route path="/2fa-verify" element={<TwoFactorVerify />} />
       <Route path="/verify-2fa" element={<TwoFactorVerify />} />
+      <Route path="/api-docs" element={<PublicApiDoc/>} />
 
       <Route element={<Layout />}>
         <Route path="/dashboard" element={<Dashboard />} />

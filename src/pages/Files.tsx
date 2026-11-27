@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  Search,
   Upload,
   FolderOpen,
   AlertCircle,
@@ -16,7 +15,7 @@ import Input from "../components/Input";
 import { Button } from "../components/Button";
 import { useFiles } from "../hooks/useFiles";
 import { formatFileSize } from "../utils/fileSize";
-import type { FileCategory, ApiFile } from "../types/files";
+import type { ApiFile } from "../types/files";
 import {
   listPublicFiles,
   uploadPublicFile,
@@ -24,13 +23,6 @@ import {
   deletePublicFile,
   downloadPublicFile,
 } from "../services/fileService";
-
-const CATEGORIES: { key: FileCategory; labelKey: string }[] = [
-  { key: "all", labelKey: "files.categoryAll" },
-  { key: "documents", labelKey: "files.categoryDocuments" },
-  { key: "images", labelKey: "files.categoryImages" },
-  { key: "videos", labelKey: "files.categoryVideos" },
-];
 
 function Files() {
   const { t } = useTranslation();
@@ -40,9 +32,6 @@ function Files() {
   const [files, setFiles] = useState<ApiFile[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const [searchQuery, setSearchQuery] = useState("");
-  const [category, setCategory] = useState<FileCategory>("all");
 
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -236,29 +225,6 @@ function Files() {
     }
   }
 
-  const filteredFiles = files.filter((f) => {
-    const filter = f.filename.toLowerCase().includes(searchQuery.trim().toLowerCase())
-    if(!filter) return false;
-    if (category === "all") return true;
-    const mime = f.mime_type.toLowerCase();
-    if (category === "documents") {
-      return (
-        mime.includes("pdf") ||
-        mime.includes("document") ||
-        mime.includes("text")
-      );
-    }
-    if (category === "images") {
-      return mime.startsWith("image/");
-    }
-    if (category === "videos") {
-      return mime.startsWith("video/");
-    }
-    return true;
-  });
-
-  const hasSearchOrFilter = searchQuery.trim() !== "" || category !== "all";
-
   return (
     <div className="animate-[fadeIn_300ms_ease-out]">
       {/* Header */}
@@ -279,42 +245,6 @@ function Files() {
           <span>{t("files.uploadFile", "Upload File")}</span>
         </Button>
       </header>
-
-      {/* Toolbar */}
-      <div className="flex flex-col gap-3 mb-5">
-        {/* Search */}
-        <div className="relative">
-          <Search size={16} className="absolute left-3 rtl:left-auto rtl:right-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none z-10" />
-          <input
-            type="text"
-            className="w-full h-10 !pl-10 rtl:!pl-3 rtl:!pr-10 pr-3 bg-surface border border-border rounded-sm text-sm text-text"
-            placeholder={t("files.searchPlaceholder", "Search files...")}
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-            }}
-            aria-label={t("files.searchPlaceholder", "Search files...")}
-          />
-        </div>
-
-        {/* Bottom toolbar row: Categories on left, Sort on right */}
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="files-categories flex items-center gap-1.5 overflow-x-auto max-md:pb-1">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat.key}
-                type="button"
-                className={`whitespace-nowrap h-8 px-3.5 rounded-full text-xs font-medium border cursor-pointer transition-colors duration-150 ${category === cat.key ? 'bg-button-bg text-button-text border-button-bg' : 'bg-transparent text-text-muted border-border hover:bg-bg hover:text-text'}`}
-                onClick={() => {
-                  setCategory(cat.key);
-                }}
-              >
-                {t(cat.labelKey)}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
 
       {/* Error Banner */}
       {error && (
@@ -342,34 +272,28 @@ function Files() {
       {/* Content */}
       {!isLoading && (
         <>
-          {filteredFiles.length === 0 ? (
+          {files.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-12 text-center">
               <div className="text-text-muted">
-                {hasSearchOrFilter ? <Search size={44} /> : <FolderOpen size={44} />}
+                <FolderOpen size={44} />
               </div>
               <h3 className="m-0 text-base font-semibold text-text">
-                {hasSearchOrFilter
-                  ? t("files.noResults", "No files found")
-                  : t("files.emptyTitle", "No files uploaded yet")}
+                {t("files.emptyTitle", "No files uploaded yet")}
               </h3>
               <p className="m-0 text-sm text-text-muted">
-                {hasSearchOrFilter
-                  ? t("files.noResultsDesc", "Try adjusting your search or category filter.")
-                  : t("files.emptyDesc", "Upload your first file to get started.")}
+                {t("files.emptyDesc", "Upload your first file to get started.")}
               </p>
-              {!hasSearchOrFilter && (
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={() => setShowUploadModal(true)}
-                >
-                  <Upload size={16} />
-                </Button>
-              )}
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => setShowUploadModal(true)}
+              >
+                <Upload size={16} />
+              </Button>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredFiles.map((file) => (
+              {files.map((file) => (
                 <FileCard
                   key={file.id}
                   apiFile={file}

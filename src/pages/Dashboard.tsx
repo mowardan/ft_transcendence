@@ -1,12 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   FolderOpen,
   HardDrive,
   Users,
-  Share2,
-  ArrowRight,
 } from "lucide-react";
 
 import Card from "../components/Card";
@@ -176,69 +174,26 @@ function Dashboard() {
       </div>
 
       {/* Main Grid: Upload & Right Col */}
-      <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr] gap-5 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr] gap-5 items-stretch">
         {/* Left Col: Upload */}
-        <div className="dashboard-left-col">
+        <div className="dashboard-left-col h-full">
           <Card>
             <h2 className="mt-0 mb-1 text-[1.05rem] font-bold text-text">{t("files.uploadTitle")}</h2>
             <FileUpload onUpload={handleUpload} />
           </Card>
         </div>
 
-        {/* Right Col: Quick Actions + Storage Overview */}
-        <div className="flex flex-col gap-5">
-          {/* Quick Actions */}
-          <div className="bg-surface border border-border rounded-lg p-4">
-            <div className="mb-3">
-              <h3 className="m-0 text-sm font-bold text-text">
-                {t("dashboard.quickActions")}
-              </h3>
-              <p className="m-0 mt-0.5 text-xs text-text-muted">
-                {t("dashboard.quickActionsDescription")}
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <Link to="/files" className="quick-action-item flex items-center gap-3 p-3 rounded-sm bg-bg/50 border border-transparent transition-all duration-200 hover:border-border hover:bg-bg no-underline">
-                <div className="quick-action-icon-wrap flex items-center justify-center w-9 h-9 rounded-lg bg-[rgba(59,130,246,0.1)] transition-transform duration-200">
-                  <FolderOpen size={18} className="text-[#3b82f6]" />
-                </div>
-                <div className="flex flex-col flex-1 min-w-0">
-                  <span className="text-sm font-medium text-text">
-                    {t("dashboard.myFiles") || "My Files"}
-                  </span>
-                  <span className="text-xs text-text-muted">
-                    {t("dashboard.manageFilesDesc") || "Browse and manage your uploads"}
-                  </span>
-                </div>
-                <ArrowRight size={16} className="quick-action-arrow text-text-muted transition-all duration-200 rtl:rotate-180" />
-              </Link>
-
-              <Link to="/shared" className="quick-action-item flex items-center gap-3 p-3 rounded-sm bg-bg/50 border border-transparent transition-all duration-200 hover:border-border hover:bg-bg no-underline">
-                <div className="quick-action-icon-wrap flex items-center justify-center w-9 h-9 rounded-lg bg-[rgba(16,185,129,0.1)] transition-transform duration-200">
-                  <Share2 size={18} className="text-[#10b981]" />
-                </div>
-                <div className="flex flex-col flex-1 min-w-0">
-                  <span className="text-sm font-medium text-text">
-                    {t("dashboard.sharedWithMe") || "Shared With Me"}
-                  </span>
-                  <span className="text-xs text-text-muted">
-                    {t("dashboard.sharedDesc") || "Inspect active team shares"}
-                  </span>
-                </div>
-                <ArrowRight size={16} className="quick-action-arrow text-text-muted transition-all duration-200 rtl:rotate-180" />
-              </Link>
-            </div>
-          </div>
-
+        {/* Right Col: Storage Overview */}
+        <div className="flex flex-col gap-5 h-full">
           {/* Storage Overview */}
-          <div className="bg-surface border border-border rounded-lg p-4">
+          <div className="bg-surface border border-border rounded-lg p-4 h-full flex flex-col">
             <h3 className="m-0 text-sm font-bold text-text mb-4">
               {t("dashboard.storageOverview")}
             </h3>
 
-            {/* Ring */}
-            <div className="relative flex items-center justify-center mx-auto w-[120px] h-[120px] mb-3">
+            <div className="flex-1 flex flex-col items-center justify-center">
+              {/* Ring */}
+              <div className="relative flex items-center justify-center mx-auto w-[120px] h-[120px] mb-3">
               <svg className="w-full h-full" viewBox="0 0 120 120">
                 {/* Background track */}
                 <circle
@@ -276,14 +231,13 @@ function Dashboard() {
               </div>
             </div>
 
-            <p dir="ltr" className="text-center text-sm font-semibold text-text">
-              {formatFileSize(storageUsed)}{" "}
-              <span className="font-normal text-text-muted">
-                / {formatFileSize(STORAGE_QUOTA)}
-              </span>
-            </p>
-
-
+              <p dir="ltr" className="text-center text-sm font-semibold text-text">
+                {formatFileSize(storageUsed)}{" "}
+                <span className="font-normal text-text-muted">
+                  / {formatFileSize(STORAGE_QUOTA)}
+                </span>
+              </p>
+            </div>
           </div>
         </div>
       </div>

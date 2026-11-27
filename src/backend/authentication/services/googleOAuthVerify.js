@@ -85,7 +85,7 @@ async function verifyGoogleOAuth (
             });
             if (findUser) {
                 return done(null, false, {
-                    code: 'GOOGLE_ACCOUNT_LINK_REQUIRED'
+                    code: 'OAUTH_ACCOUNT_NOT_LINKED'
                 });
             }
             const result = await User.sequelize.transaction(async (transaction) => {

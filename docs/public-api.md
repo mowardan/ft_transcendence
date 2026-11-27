@@ -96,7 +96,7 @@ GET /api/v1/files/12
 X-API-Key: <your-api-key>
 ```
 
-Success returns `200 OK` with metadata in a `file` object: `id`, `filename`, and `mime_type`, `size_bytes`. A missing file or a file owned by someone else returns `404 Not Found`. The handler currently reads the timestamp from `created_at`, while the model stores it as `createdAt`, so the timestamp is omitted from this response.
+Success returns `200 OK` with metadata in a `file` object: `id`, `filename`, `mime_type`, `size_bytes`, and `created_at`. A missing file or a file not owned by the API-key user returns `404 Not Found`.
 
 ### Upload a file
 
@@ -123,7 +123,7 @@ Success returns `201 Created`:
 }
 ```
 
-The server assigns the storage name and owner. It stores the original filename as display metadata; clients cannot select the disk storage path.
+The server assigns the storage name and owner. It uses the original filename's basename as display metadata, truncated to 255 characters; clients cannot select the disk storage path. The upload response currently omits the creation timestamp because the handler reads `created_at`, while the model stores it as `createdAt`.
 
 ### Rename a file
 

@@ -91,11 +91,11 @@ router.get('/google', (req, res, next) => {
 
 router.get('/google/redirect', verifyState, (req, res, next) => {
   passport.authenticate("google", { session: false }, (err, payload, info) => {
-    if (info?.code === 'GOOGLE_ACCOUNT_LINK_REQUIRED') {
+    if (info?.code === 'OAUTH_ACCOUNT_NOT_LINKED') {
       return res.sendFile(
         path.resolve(
           __dirname,
-          '../public/google-account-link-required.html'
+          '../public/oauth-account-notLinked.html'
         ));
       }
       if (err) {
@@ -107,7 +107,7 @@ router.get('/google/redirect', verifyState, (req, res, next) => {
           )
         );
       }
-        if (info?.code === 'TOTP_ENABLED') {
+      if (info?.code === 'TOTP_ENABLED') {
           res.cookie('mfa_challenge', info.challenge, {
             httpOnly: true,
             secure: true,
@@ -117,7 +117,7 @@ router.get('/google/redirect', verifyState, (req, res, next) => {
           });
           return res.redirect(`${process.env.APP_BASE_URL}/2fa-verify?source=google`);
       }
-    if (!payload) {
+    if (typeof payload !== 'object' || !payload) {
       return res.sendFile(
         path.resolve(
           __dirname,
@@ -129,7 +129,7 @@ router.get('/google/redirect', verifyState, (req, res, next) => {
     res.cookie('token', token, { httpOnly: true, secure: true, path: '/api/auth', sameSite: 'strict' });
     next();
   })(req, res, next);
-}, (req, res) => {
+}, (_req, res) => {
   return res.redirect(`${process.env.APP_BASE_URL}/dashboard`);
 });
 

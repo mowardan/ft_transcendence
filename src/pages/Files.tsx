@@ -131,7 +131,7 @@ function Files() {
       setShowUploadModal(false);
     }, 1500);
   }
-
+  
   async function getFileBlobUrl(file: ApiFile): Promise<{ url: string; revoke: () => void }> {
     try {
       const blob = await downloadPublicFile(file.id);

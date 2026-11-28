@@ -224,6 +224,7 @@ const en = {
       openNewTab: "Open in new tab",
       deleteConfirmMessage: "Are you sure you want to delete \"{{name}}\"? This will permanently remove the file from disk and database.",
       deleting: "Deleting...",
+      storageFull: "Storage full. Please delete some files to upload more.",
     },
 
     shared: {

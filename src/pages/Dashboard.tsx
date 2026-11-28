@@ -118,6 +118,10 @@ function Dashboard() {
 
   async function handleUpload(file: File) {
     try {
+      if(storageUsed + file.size > STORAGE_QUOTA)
+      {
+        return { success: false, error: t("files.storageFull") };
+      }
       await uploadPublicFile(file);
       addFile(file);
       await fetchDashboardFiles();

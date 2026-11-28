@@ -98,7 +98,7 @@ exports.getFilebyId = async (req, res, next) => {
             });
         }
         return res.status(200).json({
-            file:{
+            files: {
                 id: file.id,
                 filename: file.filename,
                 mime_type: file.mime_type,

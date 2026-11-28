@@ -91,7 +91,7 @@ function Login() {
         return;
       }
       if (res.status === 403) {
-        if (data.code === "TOTP_ENABLED" && data.challenge) {
+        if (data.code === "TOTP_ENABLED" && typeof data.challenge === 'string' && data.challenge) {
           navigate("/2fa-verify", {
             state: {
               challenge: data.challenge,

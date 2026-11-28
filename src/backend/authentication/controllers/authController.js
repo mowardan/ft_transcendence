@@ -201,7 +201,7 @@ exports.profile = async (req, res) => {
             photo: findUser.picture_url,
             shared_with_me: sharedFiles.count,
             file_count: count,
-            totp_status: findUser.totp_enabled,
+            totp_enabled: findUser.totp_enabled,
             email_notification: findUser.email_notification,
         };
         return res.status(200).json({

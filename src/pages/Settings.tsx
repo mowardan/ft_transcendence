@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Shield, Key, Bell, CheckCircle2, AlertCircle, Copy, Check, Eye, EyeOff } from "lucide-react";
 
@@ -364,10 +364,21 @@ function Settings() {
         </div>
 
         <div className="bg-surface border border-border rounded-lg p-5">
-          <h3 className="m-0 text-base font-bold text-text flex items-center gap-2 mb-1">
-            <Key size={20} className="text-[#10b981]" />
-            <span>{t("settings.apiKeysTitle")}</span>
-          </h3>
+          <div className="flex items-center gap-2 mb-1">
+            <h3 className="m-0 text-base font-bold text-text flex items-center gap-2">
+              <Key size={20} className="text-[#10b981] shrink-0" />
+              <span className="whitespace-nowrap">
+                {t("settings.apiKeysTitle")}
+              </span>
+            </h3>
+
+            <Link
+              to="/api-docs"
+              className="ms-auto whitespace-nowrap text-sm text-text-muted hover:text-text transition-colors duration-150 no-underline"
+            >
+              API Documentation →
+            </Link>
+          </div>
           <p className="m-0 text-xs text-text-muted mb-4">
             {t("settings.apiKeysDesc")}
           </p>

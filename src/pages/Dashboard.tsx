@@ -9,14 +9,10 @@ import {
 
 import Card from "../components/Card";
 import FileUpload from "../components/FileUpload";
-import { formatFileSize } from "../utils/fileSize";
+import { formatFileSize, STORAGE_QUOTA, calculateStorageUsed } from "../utils/fileSize";
 import { useFiles } from "../hooks/useFiles";
 import { listPublicFiles, uploadPublicFile } from "../services/fileService";
 import type { ApiFile } from "../types/files";
-
-
-// 500 MB quota
-const STORAGE_QUOTA = 0.5 * 1024 * 1024 * 1024;
 
 function Dashboard() {
   const { t } = useTranslation();
@@ -110,7 +106,7 @@ function Dashboard() {
     getResponse();
   }, [navigate]);
 
-  const storageUsed = files.reduce((acc, file) => acc + (file.size_bytes || 0), 0);
+  const storageUsed = calculateStorageUsed(files);
   const usedPercentage = Math.min(
     Math.round((storageUsed / STORAGE_QUOTA) * 100),
     100,

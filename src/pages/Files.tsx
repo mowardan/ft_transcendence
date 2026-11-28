@@ -14,7 +14,7 @@ import FilePreviewModal from "../components/FilePreviewModal";
 import Input from "../components/Input";
 import { Button } from "../components/Button";
 import { useFiles } from "../hooks/useFiles";
-import { formatFileSize } from "../utils/fileSize";
+import { formatFileSize, STORAGE_QUOTA, calculateStorageUsed } from "../utils/fileSize";
 import type { ApiFile } from "../types/files";
 import {
   listPublicFiles,
@@ -113,8 +113,14 @@ function Files() {
     };
   }, []);
 
+  const storageUsed = calculateStorageUsed(files);
+
   async function handleUpload(file: File) {
     try {
+      if(storageUsed + file.size > STORAGE_QUOTA)
+      {
+        return { success: false, error: t("files.storageFull") };
+      }
       await uploadPublicFile(file);
       addFile(file);
       fetchFiles();
@@ -131,7 +137,7 @@ function Files() {
       setShowUploadModal(false);
     }, 1500);
   }
-  
+
   async function getFileBlobUrl(file: ApiFile): Promise<{ url: string; revoke: () => void }> {
     try {
       const blob = await downloadPublicFile(file.id);

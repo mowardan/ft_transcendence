@@ -82,7 +82,7 @@ const en = {
       registerDescription: "Get started with secure file sharing in seconds.",
       passwordHint: "Must be at least 8 characters long.",
       confirmPassword: "Confirm password",
-      passwordTooShort: "Password must be at least 8 characters long.",
+      passwordTooShort: "Password must be between 8 and 32 characters long.",
       passwordMismatch: "Passwords do not match.",
       userAlreadyExists: "An account with this email or username already exists.",
       agreeTermsPrefix: "I agree to the",

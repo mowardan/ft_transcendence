@@ -82,7 +82,7 @@ const fr = {
       registerDescription: "Commencez à partager des fichiers en toute sécurité.",
       passwordHint: "Doit contenir au moins 8 caractères.",
       confirmPassword: "Confirmer le mot de passe",
-      passwordTooShort: "Le mot de passe doit comporter au moins 8 caractères.",
+      passwordTooShort: "Le mot de passe doit contenir entre 8 et 32 caractères.",
       passwordMismatch: "Les mots de passe ne correspondent pas.",
       userAlreadyExists: "Un compte avec cet e-mail ou ce nom d'utilisateur existe déjà.",
       agreeTermsPrefix: "J'accepte les",

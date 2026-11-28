@@ -23,7 +23,7 @@ function Register() {
       return;
     }
 
-    if (password.length < 8) {
+    if (password.length < 8 || password.length > 32) {
       setError(t("auth.passwordTooShort"));
       return;
     }

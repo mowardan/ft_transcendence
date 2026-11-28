@@ -82,7 +82,7 @@ const ar = {
       registerDescription: "ابدأ بمشاركة الملفات الآمنة في ثوانٍ معدودة.",
       passwordHint: "يجب ألا يقل عن 8 أحرف.",
       confirmPassword: "تأكيد كلمة المرور",
-      passwordTooShort: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+      passwordTooShort: "يجب أن تتكون كلمة المرور من 8 إلى 32 حرفًا.",
       passwordMismatch: "كلمتا المرور غير متطابقتين.",
       userAlreadyExists: "يوجد حساب بهذا البريد الإلكتروني أو اسم المستخدم بالفعل.",
       agreeTermsPrefix: "أوافق على",

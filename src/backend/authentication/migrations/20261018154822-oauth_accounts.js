@@ -13,6 +13,7 @@ module.exports = {
       },
       user_id: {
         type: DataTypes.INTEGER,
+        unique: true,
         references: {
           model: 'Users',
           key: 'id'
@@ -37,14 +38,6 @@ module.exports = {
         type: DataTypes.DATE,
       },
     });
-    await queryInterface.addIndex(
-      "Oauth_accounts",
-      ["provider", "provider_user_id"],
-      {
-        unique: true,
-        name: "oauth_accounts_provider_user_id_unique"
-      }
-    )
   },
 
   async down ({ context: queryInterface }) {
@@ -54,10 +47,6 @@ module.exports = {
      * Example:
      * await queryInterface.dropTable('users');
      */
-    queryInterface.removeIndex(
-      "Oauth_accounts",
-      "oauth_accounts_provider_user_id_unique"
-    );
     queryInterface.dropTable('Oauth_accounts');
   }
 };

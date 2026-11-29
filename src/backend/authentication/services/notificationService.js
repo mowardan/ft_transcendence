@@ -1,4 +1,4 @@
-const transporter = require('../config/mailer');
+const transporter = require('../configs/mailer');
 
 const templates = {
   google_account_created: () => ({

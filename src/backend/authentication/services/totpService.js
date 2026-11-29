@@ -15,7 +15,7 @@ async function generalEnrollement(email) {
     const uri = generateURI({
         issuer: 'Secure File Sharing',
         label: email,
-        secret
+        secret,
     });
     const qrCode = await QRCode.toDataURL(uri);
     return { secret, qrCode };

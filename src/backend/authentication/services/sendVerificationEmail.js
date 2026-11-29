@@ -1,4 +1,4 @@
-const transporter = require('../config/mailer');
+const transporter = require('../configs/mailer');
 
 /**
  * Send a verification message. The caller should pass the raw token here and

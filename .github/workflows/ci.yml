@@ -30,14 +30,18 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
+          cache-dependency-path: ./src/frontend/package-lock.json
 
       - name: Install frontend dependencies
-        run: npm ci
+        working-directory: ./src/frontend
+        run: npm ci --no-audit --no-fund
 
       - name: Run ESLint
+        working-directory: ./src/frontend
         run: npm run lint
 
       - name: Build frontend app
+        working-directory: ./src/frontend
         run: npm run build
 
       - name: Upload frontend build artifact
@@ -53,6 +57,28 @@ jobs:
     name: Backend auth tests
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      NODE_ENV: test
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      DB_DIALECT: postgres
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: secure_file_sharing_platform_test
+      JWT_SECRET_KEY: ci-test-only-jwt-secret
+      JWT_EXPIRATION_TIME: 2h
+      MFA_CHALLENGE_SECRET: ci-test-only-mfa-challenge-secret
+      PASSWORD_RESET_KEY: ci-test-only-password-reset-secret
+      TOTP_ENCRYPTION_KEY: BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
+      GOOGLE_CLIENT_ID: ci-test-client-id
+      GOOGLE_CLIENT_SECRET: ci-test-client-secret
+      GOOGLE_REDIRECT_URL: https://localhost:5400/api/auth/google/redirect
+      APP_BASE_URL: https://localhost:5400
+      SMTP_USER: ci@example.invalid
+      SMTP_APP_PASSWORD: ci-test-only-mail-password
+      TEST_USERNAME: ci-user
+      TEST_EMAIL: ci@example.invalid
+      TEST_PASSWORD: ci-test-only-password
 
     services:
       postgres:
@@ -83,18 +109,9 @@ jobs:
         working-directory: src/backend/authentication
         run: npm ci
 
-      - name: Load .env file
-        run: |
-          while IFS= read -r line || [ -n "$line" ]; do
-            case "$line" in
-              ''|'#'*) continue ;;
-            esac
-            key="${line%%=*}"
-            value="${line#*=}"
-            key="$(printf '%s' "$key" | xargs)"
-            value="$(printf '%s' "$value" | sed 's/^ *//; s/ *$//')"
-            [ -n "$key" ] && printf '%s=%s\n' "$key" "$value" >> "$GITHUB_ENV"
-          done < .env
+      - name: Isolate tests from the checked-in environment file
+        working-directory: src/backend/authentication
+        run: truncate -s 0 .env
       - name: Run authentication tests
         working-directory: src/backend/authentication
         run: npm test
@@ -109,15 +126,27 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Validate frontend Docker build
-        run: docker build -t ft-transcendence-frontend:ci .
+        run: docker build -t ft-transcendence-frontend:ci ./src/frontend
 
       - name: Validate backend Docker build
         run: docker build -t ft-transcendence-backend:ci -f src/Dockerfile src
 
       - name: Validate nginx Docker build
         run: docker build -t ft-transcendence-nginx:ci -f nginx/Dockerfile nginx
-      - name: Prepare CI-safe backend .env for compose validation
+      - name: Prepare CI-safe environment files for compose validation
         run: |
+          cat > .env <<'EOF'
+          POSTGRES_USER=admin
+          POSTGRES_PASSWORD=postgres
+          POSTGRES_DB=secure_file_sharing_platform_test
+          DB_HOST=pg
+          DB_DIALECT=postgres
+          DB_PORT=5432
+          JWT_SECRET_KEY=test-secret-for-ci
+          BACKEND_PORT=8081
+          APP_BASE_URL=https://localhost:5400
+          GRAFANA_SMTP_PASSWORD=ci-test-only-password
+          EOF
           mkdir -p src/backend/authentication
           cat > src/backend/authentication/.env <<'EOF'
           POSTGRES_USER=admin

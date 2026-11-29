@@ -279,7 +279,7 @@ const ar = {
       randomAvatar: "صورة عشوائية",
       switchAvatar: "تغيير الصورة",
       emailReadOnly: "لا يمكن تغيير عنوان البريد الإلكتروني.",
-      nameTooShort: "يجب أن يتكون اسم المستخدم من 4 أحرف على الأقل.",
+      nameTooShort: "يجب أن يتراوح طول اسم المستخدم بين 4 و10 أحرف",
       currentPasswordRequired: "كلمة المرور الحالية مطلوبة.",
     },
 

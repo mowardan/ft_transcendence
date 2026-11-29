@@ -31,7 +31,7 @@ services:
     networks:
       - secure_network
     # volumes:
-    #   - $HOME/goinfre/postgres-data:/var/lib/postgresql/18/docker
+    #   - postgres_data:/var/lib/postgresql/18/docker
     ports:
       - "5432:5432"
     healthcheck:
@@ -138,3 +138,4 @@ networks:
 
 volumes:
   uploaded_files:
+  postgres_data:

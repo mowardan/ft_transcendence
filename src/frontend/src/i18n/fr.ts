@@ -279,7 +279,7 @@ const fr = {
       randomAvatar: "Avatar aléatoire",
       switchAvatar: "Changer d'avatar",
       emailReadOnly: "L'adresse e-mail ne peut pas être modifiée.",
-      nameTooShort: "Le nom d'utilisateur doit contenir au moins 4 caractères.",
+      nameTooShort: "Le nom d’utilisateur doit contenir entre 4 et 10 caractères",
       currentPasswordRequired: "Le mot de passe actuel est requis.",
     },
 

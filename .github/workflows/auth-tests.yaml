@@ -28,7 +28,7 @@ jobs:
       JWT_EXPIRATION_TIME: 2h
       MFA_CHALLENGE_SECRET: ci-test-only-mfa-challenge-secret
       PASSWORD_RESET_KEY: ci-test-only-password-reset-secret
-      TOTP_ENCRYPTION_KEY: BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
+      TOTP_ENCRYPTION_KEY: jdD+r6UG8ZBbVgKXSoW8NvPw9nsgBMdZmSGAiJ6NbO8=
       GOOGLE_CLIENT_ID: ci-test-client-id
       GOOGLE_CLIENT_SECRET: ci-test-client-secret
       GOOGLE_REDIRECT_URL: https://localhost:5400/api/auth/google/redirect

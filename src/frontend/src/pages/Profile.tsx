@@ -160,8 +160,8 @@ function Profile() {
     setSuccess("");
 
     const trimmedName = fullName.trim();
-    if (!trimmedName || trimmedName.length < 4) {
-      setError(t("profile.nameTooShort", "Username must be at least 4 characters long."));
+    if (!trimmedName || trimmedName.length < 4 || trimmedName.length > 10) {
+      setError(t("profile.nameTooShort", "Username must be at least between 4 and 10 characters long."));
       return;
     }
 

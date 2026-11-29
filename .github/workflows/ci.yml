@@ -30,6 +30,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
+          cache-dependency-path: ./src/frontend/package-lock.json
 
       - name: Install frontend dependencies
         run: npm ci
@@ -122,7 +123,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Validate frontend Docker build
-        run: docker build -t ft-transcendence-frontend:ci .
+        run: docker build -t ft-transcendence-frontend:ci ./src/frontend
 
       - name: Validate backend Docker build
         run: docker build -t ft-transcendence-backend:ci -f src/Dockerfile src

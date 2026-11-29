@@ -1,7 +1,4 @@
-const path = require('node:path');
-
 const Sequelize = require('sequelize');
-
 
 require('dotenv').config({
     quiet: true
@@ -10,7 +7,6 @@ require('dotenv').config({
 
 
 const { Umzug, SequelizeStorage } = require("umzug");
-const { logger } = require('../config/mailer');
 
 const sequelize = new Sequelize(
     process.env.POSTGRES_DB,

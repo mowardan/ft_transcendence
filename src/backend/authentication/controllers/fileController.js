@@ -23,6 +23,7 @@ const allowedMimeTypes = new Set([
     'video/mp4',
     'video/webm',
     'text/plain',
+    'text/markdown'
 ]);
 
 fs.mkdirSync(uploadDirectory, { recursive: true });
@@ -119,7 +120,7 @@ exports.fileUpload = async (req, res, next) => {
     try {
         // The same upload handler works for API-key users and logged-in app users.
         const { fileTypeFromFile } = await loadEsm('file-type');
-        if (req.file.mimetype !== 'text/plain') {
+        if (req.file.mimetype !== 'text/plain' && req.file.mimetype !== 'text/markdown') {
             
             const detected = await fileTypeFromFile(req.file.path);
             if (!detected) {
@@ -135,7 +136,7 @@ exports.fileUpload = async (req, res, next) => {
                 })
             }
         }
-        if (req.file.mimetype === 'text/plain' && !await isUtf8TextFile(req.file.path)) {
+        if ((req.file.mimetype === 'text/plain' || req.file.mimetype === 'text/markdown') && !await isUtf8TextFile(req.file.path)) {
             await fs.promises.unlink(req.file.path);
             return res.status(415).json({
                 msg: 'File content does not match its mime type.'
@@ -147,9 +148,7 @@ exports.fileUpload = async (req, res, next) => {
             return res.status(401).json({ message: 'Authentication is required.' });
         }
 
-        console.log(req.file.originalname);
         const filename = path.basename(req.file.originalname.replace(/\\/g, '/')).slice(0, 255);
-        console.log(filename)
         const { count } = await File.findAndCountAll({
             where: { owner_id: ownerId, filename },
             attributes: ['filename']

@@ -11,7 +11,7 @@ const passport = require("passport");
 const jwt = require("jsonwebtoken");
 const crypto = require("node:crypto");
 require('dotenv').config({
-    path: require('node:path').resolve(__dirname, '../.env'),
+    path: require('node:path').resolve(__dirname, '../../../../.env'),
     quiet: true
 });
 const app = require("../app");
@@ -34,8 +34,8 @@ beforeAll(async () => {
     if (!secret) {
         throw new Error("JWT_SECRET_KEY must be configured for tests");
     }
-    const testId = crypto.randomUUID();
-    const username = `test-${testId}`;
+    const testId = crypto.randomBytes(2).toString('hex');
+    const username = `test${testId}`;
     testEmail = `auth-${testId}@example.com`;
     testPassword = `Test-${testId}-Password!`;
 

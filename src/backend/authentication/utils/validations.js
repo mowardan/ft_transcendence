@@ -4,7 +4,7 @@ const { validationResult } = require('express-validator');
 
 
 exports.validateRegister = [
-  body('fullName').isString().withMessage('Name must be text.').bail().trim().notEmpty().withMessage('Name is required.').bail().isLength({ min: 4, max: 10 }).withMessage('Name must be at least 4 characters long.').escape(),
+  body('fullName').isString().withMessage('Name must be text.').bail().trim().notEmpty().withMessage('Name is required.').bail().isLength({ min: 4, max: 10 }).withMessage('Name must be at between 4 and 10 characters.').escape(),
   body('email').isString().withMessage('Email must be text.').bail().trim().notEmpty().withMessage('Email is required.').bail().isEmail().withMessage('Enter a valid email address.').escape(),
   body('password').isString().withMessage('Password must be text.').bail().custom(password => password.trim().length > 0).withMessage('Password is required.').bail().isLength({ min: 8, max: 32 }).withMessage('Password must be between 8 and 32 characters long.'),
 ];

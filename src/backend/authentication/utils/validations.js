@@ -15,12 +15,12 @@ exports.validateLogin = [
 ];
 
 exports.passwordValidator = [
-  body('newPassword').isString().withMessage('Password must be text.').bail().custom(password => password.trim().length > 0).withMessage('Password is required.').bail().isLength({ min: 8 }).withMessage('Password must be at least 8 characters long.')
+  body('newPassword').isString().withMessage('Password must be text.').bail().custom(password => password.trim().length > 0).withMessage('Password is required.').bail().isLength({ min: 8, max: 32 }).withMessage('New password must be between 8 and 32 characters long.')
 ]
 
 exports.validateChangePassword = [
-  body('currentPassword').isString().withMessage('Current password must be text.').bail().custom(password => password.trim().length > 0).withMessage('Current password is required.').bail().isLength({ min: 8 }).withMessage('Current password must be at least 8 characters long.'),
-  body('newPassword').isString().withMessage('Password must be text.').bail().custom(password => password.trim().length > 0).withMessage('Password is required.').bail().isLength({ min: 8 }).withMessage('Password must be at least 8 characters long.'),
+  body('currentPassword').isString().withMessage('Current password must be text.').bail().custom(password => password.trim().length > 0).withMessage('Current password is required.').bail().isLength({ min: 8, max: 32 }).withMessage('Password must be between 8 and 32 characters long.'),
+  body('newPassword').isString().withMessage('Password must be text.').bail().custom(password => password.trim().length > 0).withMessage('Password is required.').bail().isLength({ min: 8, max: 32 }).withMessage('Password must be between 8 and 32 characters long.'),
 ]
 
 exports.validateAvatarUrl = [

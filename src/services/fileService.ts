@@ -147,26 +147,6 @@ export async function listPublicFiles(
   return res.json();
 }
 
-// GET /api/auth/files/:id - fetch single file metadata
-export async function getPublicFile(
-  id: number | string
-): Promise<ApiFile> {
-  const res = await fetch(`/api/auth/files/${id}`, {
-    method: "GET",
-    credentials: "include",
-  });
-
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => null);
-    throw new Error(
-      errorData?.msg || errorData?.message || `Failed to fetch file #${id}`
-    );
-  }
-
-  const data = await res.json();
-  return data.files;
-}
-
 // POST /api/auth/files - upload file via multipart
 export async function uploadPublicFile(
   file: File

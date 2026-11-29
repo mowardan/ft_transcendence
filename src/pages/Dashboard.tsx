@@ -10,14 +10,12 @@ import {
 import Card from "../components/Card";
 import FileUpload from "../components/FileUpload";
 import { formatFileSize, STORAGE_QUOTA, calculateStorageUsed } from "../utils/fileSize";
-import { useFiles } from "../hooks/useFiles";
 import { listPublicFiles, uploadPublicFile } from "../services/fileService";
 import type { ApiFile } from "../types/files";
 
 function Dashboard() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { addFile } = useFiles();
   const [userName, setUserName] = useState(() => localStorage.getItem("user_name") || "User");
   const [files, setFiles] = useState<ApiFile[]>([]);
   const [totalFilesCount, setTotalFilesCount] = useState<number>(0);
@@ -119,7 +117,6 @@ function Dashboard() {
         return { success: false, error: t("files.storageFull") };
       }
       await uploadPublicFile(file);
-      addFile(file);
       await fetchDashboardFiles();
       return { success: true };
     } catch (err: unknown) {

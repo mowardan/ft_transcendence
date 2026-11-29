@@ -13,7 +13,6 @@ import Modal from "../components/Modal";
 import FilePreviewModal from "../components/FilePreviewModal";
 import Input from "../components/Input";
 import { Button } from "../components/Button";
-import { useFiles } from "../hooks/useFiles";
 import { formatFileSize, STORAGE_QUOTA, calculateStorageUsed } from "../utils/fileSize";
 import type { ApiFile } from "../types/files";
 import {
@@ -27,7 +26,6 @@ import {
 function Files() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { allFiles, addFile } = useFiles();
 
   const [files, setFiles] = useState<ApiFile[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -122,7 +120,6 @@ function Files() {
         return { success: false, error: t("files.storageFull") };
       }
       await uploadPublicFile(file);
-      addFile(file);
       fetchFiles();
       return { success: true };
     } catch (err: unknown) {
@@ -145,11 +142,6 @@ function Files() {
       const url = URL.createObjectURL(typedBlob);
       return { url, revoke: () => URL.revokeObjectURL(url) };
     } catch {
-      const stored = allFiles.find((f) => f.file.name === file.filename);
-      if (stored) {
-        const url = URL.createObjectURL(stored.file);
-        return { url, revoke: () => URL.revokeObjectURL(url) };
-      }
       const fallback = new Blob(
         [`File: ${file.filename}\nType: ${file.mime_type}\nSize: ${formatFileSize(file.size_bytes)}`],
         { type: file.mime_type || "text/plain" }

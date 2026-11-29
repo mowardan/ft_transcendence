@@ -21,7 +21,6 @@ import Modal from "../components/Modal";
 import FilePreviewModal from "../components/FilePreviewModal";
 import { Button } from "../components/Button";
 import { useI18n } from "../i18n";
-import { useFiles } from "../hooks/useFiles";
 import {
   listPublicFiles,
   uploadPublicFile,
@@ -90,8 +89,6 @@ function SharedFiles() {
     };
     checkAuth();
   }, [navigate]);
-
-  const { addFile } = useFiles();
 
   const [activeTab, setActiveTab] = useState<TabType>("with-me");
   const [sharedWithMe, setSharedWithMe] = useState<SharedWithMeFile[]>([]);
@@ -317,7 +314,6 @@ function SharedFiles() {
   async function handleModalUpload(file: File) {
     try {
       const uploaded = await uploadPublicFile(file);
-      addFile(file);
       const res = await listPublicFiles({ limit: 100 });
       const list = res.files || [];
       setMyFiles(list);

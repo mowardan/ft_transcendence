@@ -2,15 +2,7 @@ import { apiRequest } from "./api";
 import type {
   ChangePasswordRequest,
   UpdateProfileRequest,
-  UserProfile,
 } from "../types/user";
-
-export function getProfile(token: string) {
-  return apiRequest<UserProfile>("/api/auth/me", {
-    method: "GET",
-    token,
-  });
-}
 
 export function updateProfile(
   data: UpdateProfileRequest

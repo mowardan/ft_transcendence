@@ -22,7 +22,7 @@ module.exports = {
         onDelete: 'CASCADE'
       },
       token_hash: {
-        type: DataTypes.STRING(60),
+        type: DataTypes.STRING(64),
         allowNull: false,
         unique: true,
       },

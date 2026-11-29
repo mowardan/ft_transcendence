@@ -33,12 +33,15 @@ jobs:
           cache-dependency-path: ./src/frontend/package-lock.json
 
       - name: Install frontend dependencies
+        working-directory: ./src/frontend
         run: npm ci --no-audit --no-fund
 
       - name: Run ESLint
+        working-directory: ./src/frontend
         run: npm run lint
 
       - name: Build frontend app
+        working-directory: ./src/frontend
         run: npm run build
 
       - name: Upload frontend build artifact

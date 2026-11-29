@@ -96,7 +96,21 @@ GET /api/v1/files/12
 X-API-Key: <your-api-key>
 ```
 
-Success returns `200 OK` with metadata in a `file` object: `id`, `filename`, `mime_type`, `size_bytes`, and `created_at`. A missing file or a file not owned by the API-key user returns `404 Not Found`.
+Success returns `200 OK` with metadata in a `files` object:
+
+```json
+{
+  "files": {
+    "id": 12,
+    "filename": "image.png",
+    "mime_type": "image/png",
+    "size_bytes": 120,
+    "created_at": "2026-10-29T12:00:00.000Z"
+  }
+}
+```
+
+The response property is named `files`, even though it contains one file. A missing file or a file not owned by the API-key user returns `404 Not Found`.
 
 ### Upload a file
 
@@ -144,6 +158,8 @@ The ID must be a positive integer. The filename must be a non-empty string of at
 }
 ```
 
+If the requested filename is already the current filename, the server also returns `200 OK`, with `{"msg":"Filename is unchanged."}`.
+
 ### Delete a file
 
 Use the `id` returned by the upload response or file list:
@@ -153,7 +169,7 @@ DELETE /api/v1/files/12
 X-API-Key: <your-api-key>
 ```
 
-The server checks the file ID and owner, deletes the disk file and database row, and returns `204 No Content` with an empty response body.
+The server checks the file ID and owner, deletes the database row, attempts to remove the disk file, and returns `204 No Content` with an empty response body. A missing disk file is treated as already removed. Other disk-removal errors are logged but do not change the `204` response.
 
 ## Errors and rate limiting
 

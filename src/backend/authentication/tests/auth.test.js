@@ -10,7 +10,10 @@ const request = require("supertest");
 const passport = require("passport");
 const jwt = require("jsonwebtoken");
 const crypto = require("node:crypto");
-require('dotenv').config({ path: '/home/hounejja/ft_transcendence/.env', quiet: true });
+require('dotenv').config({
+    path: require('node:path').resolve(__dirname, '../.env'),
+    quiet: true
+});
 const app = require("../app");
 const { User } = require("../models");
 const db = require('../models');

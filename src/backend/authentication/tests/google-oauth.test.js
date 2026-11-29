@@ -12,7 +12,7 @@ jest.mock("../models", () => ({
             transaction: jest.fn(async (callback) => callback({}))
         }
     },
-    oauth_account: {
+    Oauth_account: {
         findOne: jest.fn(),
         create: jest.fn()
     }
@@ -22,7 +22,7 @@ jest.mock("../services/notificationService", () => jest.fn().mockResolvedValue()
 
 const jwt = require("jsonwebtoken");
 
-const { User, oauth_account: oauthUser } = require("../models");
+const { User, Oauth_account: oauthUser } = require("../models");
 const sendNotification = require("../services/notificationService");
 
 const {
@@ -149,18 +149,20 @@ describe("Google OAuth verification", () => {
         });
 
         expect(User.findOne).toHaveBeenCalledWith({
-            where: { email: profile._json.email }
+            where: { email: profile._json.email },
+            attributes: ['email']
         });
 
         expect(User.create).toHaveBeenCalledWith(
-            {
+            expect.objectContaining({
                 username: profile._json.name,
                 email: profile._json.email,
                 picture_url: profile._json.picture,
-                email_verified: true
-            },
+                email_verified: true,
+                createdAt: expect.any(Date)
+            }),
             expect.objectContaining({
-                fields: ["username", "email", "picture_url", "email_verified"],
+                fields: ["username", "email", "password", "picture_url", "email_verified", "createdAt"],
                 transaction: expect.any(Object)
             })
         );
@@ -214,7 +216,7 @@ describe("Google OAuth verification", () => {
 
         expect(error).toBeNull();
         expect(payload).toBeFalsy();
-        expect(info).toEqual({ code: 'GOOGLE_ACCOUNT_LINK_REQUIRED' });
+        expect(info).toEqual({ code: 'OAUTH_ACCOUNT_NOT_LINKED' });
 
         expect(User.create).not.toHaveBeenCalled();
         expect(oauthUser.create).not.toHaveBeenCalled();

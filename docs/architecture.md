@@ -97,7 +97,7 @@ File metadata and operations are owner-scoped in the file controllers. Shared-fi
 4. The backend stores metadata and the owner in PostgreSQL; the file bytes remain on disk in the uploads volume.
 5. Download handlers authorize access before streaming the stored content.
 
-The backend limit is 512 MiB. The Nginx request body limit is configured as `512M` as well. Database backups alone do not contain uploaded bytes; the upload volume must also be included in backup and restore procedures. See [`../DISASTER_RECOVERY.md`](../DISASTER_RECOVERY.md).
+The backend limit is 512 MiB. The Nginx request body limit is configured as `512M` as well. Database backups alone do not contain uploaded bytes; the upload volume must also be included in backup and restore procedures. See [`DISASTER_RECOVERY.md`](DISASTER_RECOVERY.md).
 
 ## Data model
 
@@ -108,9 +108,9 @@ erDiagram
     Users ||--o{ Files : owns
     Users ||--o{ Shared : receives
     Files ||--o{ Shared : shared_as
-    Users ||--o{ Api_keys : owns
-    Users ||--o{ Oauth_accounts : links
-    Users ||--o{ Email_verification_tokens : verifies
+    Users ||--|| Api_keys : owns
+    Users ||--|| Oauth_accounts : links
+    Users ||--|| Email_verification_tokens : verifies
 
     Users {
         integer id PK

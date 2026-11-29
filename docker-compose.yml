@@ -30,8 +30,8 @@ services:
     env_file: ./.env
     networks:
       - secure_network
-    # volumes:
-    #   - postgres_data:/var/lib/postgresql/18/docker
+    volumes:
+      - postgres_data:/var/lib/postgresql/18/docker
     ports:
       - "5432:5432"
     healthcheck:

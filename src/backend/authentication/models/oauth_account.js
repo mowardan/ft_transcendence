@@ -42,13 +42,6 @@ module.exports = (sequelize, DataTypes) => {
 		timestamps: false,
         modelName: 'Oauth_account',
 		TableName: 'Oauth_accounts',
-		indexes: [
-			{
-				name: "oauth_accounts_provider_user_id_unique",
-				unique: true,
-				fields: ["provider", "provider_user_id"]
-			}
-		]
     });
 
     return Oauth_account;

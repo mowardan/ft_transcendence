@@ -3,3 +3,4 @@
 /backend/authentication/.env.example
 /frontend/node_modules
 /frontend/dist
+Dockerfile

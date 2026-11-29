@@ -29,10 +29,6 @@ module.exports = (sequelize, DataTypes) => {
       },
       onDelete: 'CASCADE'
     },
-    name: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
     key_hash: {
       type: DataTypes.STRING(64),
       allowNull: false,

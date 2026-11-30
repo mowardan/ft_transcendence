@@ -19,7 +19,6 @@ module.exports = {
           key: 'id'
         },
         type: DataTypes.INTEGER,
-        onDelete: 'CASCADE'
       },
       token_hash: {
         type: DataTypes.STRING(64),

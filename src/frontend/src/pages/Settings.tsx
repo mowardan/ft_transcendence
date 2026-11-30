@@ -232,7 +232,7 @@ function Settings() {
       setPasswordError(t("profile.currentPasswordRequired", "Current password is required."));
       return;
     }
-    if (newPassword.length < 8) {
+    if (newPassword.length < 8 || newPassword.length > 32) {
       setPasswordError(t("profile.passwordTooShort"));
       return;
     }

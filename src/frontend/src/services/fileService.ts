@@ -96,41 +96,16 @@ export async function revokeApiKey(
 }
 
 export interface ListFilesParams {
-  page?: number;
   limit?: number;
-  search?: string;
-  sort?: "created_at" | "filename" | "size_bytes" | string;
-  order?: "asc" | "desc";
-  mime_type?: string;
 }
 
-// GET /api/auth/files - fetch files with filters
+// GET /api/auth/files - fetch files
 export async function listPublicFiles(
   params: ListFilesParams = {}
 ): Promise<ApiFileListResponse> {
-  const query = new URLSearchParams();
-
-  if (params.page && params.page > 0) {
-    query.set("page", String(params.page));
-  }
-  if (params.limit && params.limit > 0) {
-    query.set("limit", String(params.limit));
-  }
-  if (params.search && params.search.trim()) {
-    query.set("search", params.search.trim().slice(0, 100));
-  }
-  if (params.sort) {
-    query.set("sort", params.sort);
-  }
-  if (params.order) {
-    query.set("order", params.order);
-  }
-  if (params.mime_type) {
-    query.set("mime_type", params.mime_type);
-  }
-
-  const queryString = query.toString();
-  const endpoint = `/api/auth/files${queryString ? `?${queryString}` : ""}`;
+  const queryString =
+    params.limit && params.limit > 0 ? `?limit=${params.limit}` : "";
+  const endpoint = `/api/auth/files${queryString}`;
 
   const res = await fetch(endpoint, {
     method: "GET",

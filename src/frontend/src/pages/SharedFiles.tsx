@@ -5,7 +5,6 @@ import {
   Share2,
   Plus,
   FolderOpen,
-  Upload,
   Check,
   FileText,
   Image as ImageIcon,
@@ -18,7 +17,6 @@ import {
 import FileCard from "../components/FileCard";
 import FileUpload from "../components/FileUpload";
 import Modal from "../components/Modal";
-import FilePreviewModal from "../components/FilePreviewModal";
 import { Button } from "../components/Button";
 import { useI18n } from "../i18n";
 import {
@@ -30,7 +28,7 @@ import {
   deleteSharedFile,
   downloadPublicFile,
 } from "../services/fileService";
-import type { SharePermission, ApiFile, SharedWithMeFile, SharedByMeFile } from "../types/files";
+import type { ApiFile, SharedWithMeFile, SharedByMeFile } from "../types/files";
 import { formatFileSize } from "../utils/fileSize";
 
 type TabType = "with-me" | "by-me";
@@ -103,7 +101,6 @@ function SharedFiles() {
   const [targetShareFile, setTargetShareFile] = useState<SharedWithMeFile | SharedByMeFile | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [previewTargetFile, setPreviewTargetFile] = useState<SharedWithMeFile | SharedByMeFile | null>(null);
 
   const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
   const [recipientEmail, setRecipientEmail] = useState<string>("");
@@ -112,8 +109,6 @@ function SharedFiles() {
     d.setDate(d.getDate() + 7);
     return d.toISOString().slice(0, 16);
   });
-  const permission: SharePermission = "view";
-  void permission;
   const [shareNotice, setShareNotice] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [isSharing, setIsSharing] = useState(false);
@@ -147,31 +142,10 @@ function SharedFiles() {
   }, []);
 
   useEffect(() => {
-    let isMounted = true;
-    const loadFiles = async () => {
-      try {
-        const res = await listPublicFiles({ limit: 100 });
-        if (!isMounted) return;
-        const files = res.files || [];
-        setMyFiles(files);
-        if (files.length > 0) {
-          setSelectedFileId((prev) => prev ?? String(files[0].id));
-        }
-      } catch (err) {
-        console.warn("Could not load user files for sharing:", err);
-        if (isMounted) {
-          setMyFiles([]);
-        }
-      }
-    };
-
-    loadFiles();
+    fetchMyFiles();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchSharedLists();
-    return () => {
-      isMounted = false;
-    };
-  }, [fetchSharedLists]);
+  }, [fetchMyFiles, fetchSharedLists]);
 
   const currentFiles = activeTab === "with-me" ? sharedWithMe : sharedByMe;
 
@@ -220,8 +194,16 @@ function SharedFiles() {
     }
   }
 
-  function handlePreview(file: SharedWithMeFile | SharedByMeFile) {
-    setPreviewTargetFile(file);
+  async function handlePreview(file: SharedWithMeFile | SharedByMeFile) {
+    const previewWindow = window.open("", "_blank");
+    const { url, revoke } = await getFileBlobUrl(file);
+    if (previewWindow) {
+      previewWindow.opener = null;
+      previewWindow.location.href = url;
+    } else {
+      window.open(url, "_blank");
+    }
+    setTimeout(revoke, 60_000);
   }
 
   async function handleDownload(file: ApiFile | SharedWithMeFile | SharedByMeFile) {
@@ -234,20 +216,6 @@ function SharedFiles() {
     document.body.removeChild(a);
     setTimeout(revoke, 1000);
   }
-
-  function handleDirectShare(file: SharedWithMeFile | SharedByMeFile) {
-    if (navigator.share) {
-      navigator
-        .share({
-          title: file.filename,
-          text: `Shared file: ${file.filename} (${formatFileSize(file.size_bytes)})`,
-        })
-        .catch(() => { });
-    } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(`Shared File: ${file.filename}`);
-    }
-  }
-  void handleDirectShare;
 
   function handleOpenShareModal() {
     setIsUploadingInModal(false);
@@ -415,7 +383,6 @@ function SharedFiles() {
             <FileCard
               key={`${file.id}-${activeTab}`}
               apiFile={file}
-              variant="grid"
               onDownload={() => handleDownload(file)}
               onPreview={() => handlePreview(file)}
               onDelete={() => handleDeleteClick(file)}
@@ -457,14 +424,6 @@ function SharedFiles() {
               <p className="m-0 text-sm text-text-muted">
                 {t("shared.noUploadedFilesDesc")}
               </p>
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => setIsUploadingInModal(true)}
-              >
-                <Upload size={16} />
-                <span>{t("files.uploadFile")}</span>
-              </Button>
             </div>
           ) : (
             <div className="flex flex-col gap-4">
@@ -641,13 +600,6 @@ function SharedFiles() {
           </div>
         </Modal>
       )}
-
-      {/* File Preview Modal */}
-      <FilePreviewModal
-        file={previewTargetFile}
-        onClose={() => setPreviewTargetFile(null)}
-        onDownload={handleDownload}
-      />
     </div>
   );
 }

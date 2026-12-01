@@ -38,7 +38,7 @@ function ForgotPassword() {
         return ;
       }
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.status === 400) {
         const msg = data?.errors?.[0]?.msg || data?.msg || t("auth.fillAllFields");
         setError(msg);
@@ -52,7 +52,7 @@ function ForgotPassword() {
 
       setSuccessMessage(t("auth.resetEmailSent"));
     } catch {
-      setSuccessMessage(t("auth.resetEmailSent"));
+      setError(t("auth.serverError"));
     } finally {
       setIsLoading(false);
     }

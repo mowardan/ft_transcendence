@@ -416,43 +416,6 @@ textarea:focus-visible {
    to Tailwind utilities
    ======================================== */
 
-/* File dropzone dragging shimmer */
-.file-dropzone.is-dragging::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.07), rgba(168, 85, 247, 0.07), rgba(59, 130, 246, 0.07));
-  animation: shimmer-bg 2.5s ease infinite alternate;
-  z-index: 0;
-}
-
-.file-dropzone > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* File dropzone hover effects on icon container */
-.file-dropzone:hover .dropzone-icon-container {
-  transform: translateY(-5px) scale(1.08);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-}
-
-.file-dropzone.is-dragging .dropzone-icon-container {
-  transform: translateY(-6px) scale(1.12);
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(168, 85, 247, 0.12));
-  border-color: #a5b4fc;
-  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.2);
-}
-
-.file-dropzone:hover .dropzone-icon {
-  color: var(--text);
-}
-
-.file-dropzone.is-dragging .dropzone-icon {
-  color: #6366f1;
-}
-
 /* Quick action hover effects */
 .quick-action-item:hover .quick-action-icon-wrap {
   transform: scale(1.05);

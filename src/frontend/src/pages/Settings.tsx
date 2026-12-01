@@ -55,31 +55,31 @@ function Settings() {
 
   useEffect(() => {
     if (!apiKeyMsg) return;
-    const timer = setTimeout(() => setApiKeyMsg(""), 1000);
+    const timer = setTimeout(() => setApiKeyMsg(""), 3000);
     return () => clearTimeout(timer);
   }, [apiKeyMsg]);
 
   useEffect(() => {
     if (!apiKeyError) return;
-    const timer = setTimeout(() => setApiKeyError(""), 1000);
+    const timer = setTimeout(() => setApiKeyError(""), 3000);
     return () => clearTimeout(timer);
   }, [apiKeyError]);
 
   useEffect(() => {
     if (!passwordSuccess) return;
-    const timer = setTimeout(() => setPasswordSuccess(""), 1000);
+    const timer = setTimeout(() => setPasswordSuccess(""), 3000);
     return () => clearTimeout(timer);
   }, [passwordSuccess]);
 
-   useEffect(() => {
+  useEffect(() => {
     if (!passwordError) return;
-    const timer = setTimeout(() => setPasswordError(""), 1000);
+    const timer = setTimeout(() => setPasswordError(""), 3000);
     return () => clearTimeout(timer);
   }, [passwordError]);
 
   useEffect(() => {
     if (!twoFactorSuccessMsg) return;
-    const timer = setTimeout(() => setTwoFactorSuccessMsg(""), 1000);
+    const timer = setTimeout(() => setTwoFactorSuccessMsg(""), 3000);
     return () => clearTimeout(timer);
   }, [twoFactorSuccessMsg]);
 
@@ -233,7 +233,7 @@ function Settings() {
       return;
     }
     if (newPassword.length < 8 || newPassword.length > 32) {
-      setPasswordError(t("profile.passwordTooShort"));
+      setPasswordError(t("auth.passwordTooShort"));
       return;
     }
     if (newPassword !== confirmPassword) {

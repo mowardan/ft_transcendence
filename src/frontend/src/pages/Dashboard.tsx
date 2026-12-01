@@ -7,7 +7,6 @@ import {
   Users,
 } from "lucide-react";
 
-import Card from "../components/Card";
 import FileUpload from "../components/FileUpload";
 import { formatFileSize, STORAGE_QUOTA, calculateStorageUsed } from "../utils/fileSize";
 import { listPublicFiles, uploadPublicFile } from "../services/fileService";
@@ -33,24 +32,8 @@ function Dashboard() {
   }, []);
 
   useEffect(() => {
-    let isMounted = true;
-    const loadDashboardFiles = async () => {
-      try {
-        const res = await listPublicFiles({ limit: 100 });
-        if (!isMounted) return;
-        const fetchedFiles = res.files || [];
-        setFiles(fetchedFiles);
-        setTotalFilesCount(fetchedFiles.length);
-      } catch (err) {
-        console.warn("Could not load files for dashboard:", err);
-      }
-    };
-
-    loadDashboardFiles();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    fetchDashboardFiles();
+  }, [fetchDashboardFiles]);
 
   useEffect(() => {
     const getResponse = async () => {
@@ -131,7 +114,7 @@ function Dashboard() {
       title: t("dashboard.myFiles") || "Total Files",
       value: totalFilesCount,
       icon: <FolderOpen size={24} />,
-      bg: "bg-[rgba(59,130,246,0.1)]",
+      // bg: "bg-[rgba(59,130,246,0.1)]",
       color: "text-[#3b82f6]",
     },
     {
@@ -151,7 +134,7 @@ function Dashboard() {
   ];
 
   return (
-    <div className="animate-[fadeIn_300ms_ease-out]">
+    <div>
       <header className="mb-6">
         <h1 className="m-0 text-[var(--font-size-xl)] font-bold text-text">{t("dashboard.welcome", { name: userName })}</h1>
         <p className="mt-1 text-sm text-text-muted">{t("dashboard.description")}</p>
@@ -174,10 +157,10 @@ function Dashboard() {
       <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr] gap-5 items-stretch">
         {/* Left Col: Upload */}
         <div className="dashboard-left-col h-full">
-          <Card>
+          <section className="bg-surface border border-border rounded-lg p-4 h-full flex flex-col">
             <h2 className="mt-0 mb-1 text-[1.05rem] font-bold text-text">{t("files.uploadTitle")}</h2>
             <FileUpload onUpload={handleUpload} />
-          </Card>
+          </section>
         </div>
 
         {/* Right Col: Storage Overview */}

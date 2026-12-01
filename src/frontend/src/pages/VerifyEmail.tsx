@@ -50,15 +50,25 @@ function VerifyEmail() {
   const [errorMessage, setErrorMessage] = useState("");
   const [isResending, setIsResending] = useState(false);
   const [resendSuccess, setResendSuccess] = useState(false);
+  const [resendError, setResendError] = useState("");
 
   const handleResend = async () => {
     if (!email.trim() || isResending) return;
     setIsResending(true);
+    setResendSuccess(false);
+    setResendError("");
     try {
       await resendVerification(email.trim());
       setResendSuccess(true);
-    } catch {
-      // Allow retry
+    } catch (err: unknown) {
+      const fallbackMsg =
+        t("auth.resendVerificationFailed") ||
+        "Failed to resend verification email. Please try again.";
+      const errMsg =
+        err instanceof Error && err.message && err.message !== "Request failed."
+          ? err.message
+          : fallbackMsg;
+      setResendError(errMsg);
     } finally {
       setIsResending(false);
     }
@@ -204,6 +214,12 @@ function VerifyEmail() {
                   <div className="flex items-center justify-center gap-2 text-[#16a34a] px-3 py-1 text-sm w-full animate-[fadeIn_200ms_ease-out]" role="status">
                     <CheckCircle2 size={18} className="shrink-0" />
                     <span>{t("auth.verificationEmailSent") || "If your account requires verification, a new verification email will be sent."}</span>
+                  </div>
+                )}
+                {resendError && (
+                  <div className="flex items-center justify-center gap-2 text-danger px-3 py-1 text-sm w-full animate-[fadeIn_200ms_ease-out]" role="alert">
+                    <AlertCircle size={18} className="shrink-0" />
+                    <span>{resendError}</span>
                   </div>
                 )}
               </div>

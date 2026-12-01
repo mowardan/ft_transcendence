@@ -7,26 +7,19 @@ import {
   File as FileIcon,
   MoreVertical,
   Download,
-  Share2,
   Trash2,
   Eye,
   Edit2,
-  Info,
 } from "lucide-react";
 import { formatFileSize } from "../utils/fileSize";
-import type { StoredFile, ApiFile } from "../types/files";
+import type { ApiFile } from "../types/files";
 
 type FileCardProps = {
-  apiFile?: ApiFile;
-  storedFile?: StoredFile;
-  file?: File;
+  apiFile: ApiFile;
   onDelete?: () => void;
   onDownload?: () => void;
-  onShare?: () => void;
   onPreview?: () => void;
   onRename?: () => void;
-  onInfo?: () => void;
-  variant?: "grid" | "list";
 };
 
 function getFileIcon(type: string) {
@@ -75,30 +68,21 @@ function formatRelativeDate(date: Date, t?: (key: string, options?: Record<strin
 
 function FileCard({
   apiFile,
-  storedFile,
-  file: legacyFile,
   onDelete,
   onDownload,
-  onShare,
   onPreview,
   onRename,
-  onInfo,
-  variant = "grid",
 }: FileCardProps) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const file = storedFile?.file ?? (legacyFile as File | undefined);
-  const fileName = apiFile?.filename ?? file?.name ?? "file";
-  const fileType = apiFile?.mime_type ?? file?.type ?? "";
-  const fileSize = apiFile?.size_bytes ?? file?.size ?? 0;
-  const fileId = String(apiFile?.id ?? storedFile?.id ?? fileName);
-  const owner = storedFile?.owner ?? t("common.me", "Me");
-  const createdRaw = apiFile?.created_at || apiFile?.createdAt;
-  const uploadedAt = createdRaw
-    ? new Date(createdRaw)
-    : storedFile?.uploadedAt ?? (file?.lastModified ? new Date(file.lastModified) : new Date());
+  const fileName = apiFile.filename || "file";
+  const fileType = apiFile.mime_type || "";
+  const fileSize = apiFile.size_bytes ?? 0;
+  const fileId = String(apiFile.id);
+  const createdRaw = apiFile.created_at || apiFile.createdAt;
+  const uploadedAt = createdRaw ? new Date(createdRaw) : new Date();
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -124,7 +108,7 @@ function FileCard({
     };
   }, [isOpen]);
 
-  const hasActions = Boolean(onInfo || onRename || onDownload || onShare || onDelete || onPreview);
+  const hasActions = Boolean(onRename || onDownload || onDelete || onPreview);
 
   const actionsMenu = hasActions ? (
     <div className="relative" ref={menuRef}>
@@ -144,21 +128,6 @@ function FileCard({
 
       {isOpen && (
         <div className="absolute right-0 rtl:right-auto rtl:left-0 top-full mt-1 min-w-[160px] bg-surface border border-border rounded-sm shadow-md z-50 py-1 animate-[dropdownFadeIn_120ms_ease-out]" role="menu">
-          {onInfo && (
-            <button
-              type="button"
-              className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-text bg-transparent border-none cursor-pointer transition-colors duration-150 hover:bg-bg"
-              role="menuitem"
-              onClick={() => {
-                setIsOpen(false);
-                onInfo();
-              }}
-            >
-              <Info size={14} />
-              <span>{t("common.info", "Details")}</span>
-            </button>
-          )}
-
           {onRename && (
             <button
               type="button"
@@ -204,21 +173,6 @@ function FileCard({
             </button>
           )}
 
-          {onShare && (
-            <button
-              type="button"
-              className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-text bg-transparent border-none cursor-pointer transition-colors duration-150 hover:bg-bg"
-              role="menuitem"
-              onClick={() => {
-                setIsOpen(false);
-                onShare();
-              }}
-            >
-              <Share2 size={14} />
-              <span>{t("common.share", "Share")}</span>
-            </button>
-          )}
-
           {onDelete && (
             <button
               type="button"
@@ -238,36 +192,9 @@ function FileCard({
     </div>
   ) : null;
 
-  if (variant === "list") {
-    return (
-      <tr className="border-b border-border transition-colors duration-150 hover:bg-bg/60">
-        <td className="px-3 py-2.5 flex items-center gap-3">
-          <div className={`flex items-center justify-center w-8 h-8 rounded-md shrink-0 ${getFileIconBg(fileType)}`}>
-            {getFileIcon(fileType)}
-          </div>
-          <span className="text-sm font-medium text-text truncate max-w-[200px]" title={fileName}>
-            {fileName}
-          </span>
-        </td>
-        <td className="px-3 py-2.5 text-sm text-text-muted">
-          {owner}
-        </td>
-        <td className="px-3 py-2.5 text-sm text-text-muted">
-          {formatFileSize(fileSize)}
-        </td>
-        <td className="px-3 py-2.5 text-sm text-text-muted">
-          {formatRelativeDate(uploadedAt, t)}
-        </td>
-        <td className="px-3 py-2.5 text-right">
-          {actionsMenu}
-        </td>
-      </tr>
-    );
-  }
-
   return (
     <article
-      className="bg-surface border border-border rounded-lg p-4 transition-all duration-200 hover:shadow-md hover:border-text-muted/30"
+      className="bg-surface border border-border rounded-lg p-4"
       aria-labelledby={`file-${fileId}`}
     >
       <div className="flex items-start justify-between mb-3">

@@ -55,31 +55,31 @@ function Settings() {
 
   useEffect(() => {
     if (!apiKeyMsg) return;
-    const timer = setTimeout(() => setApiKeyMsg(""), 1000);
+    const timer = setTimeout(() => setApiKeyMsg(""), 3000);
     return () => clearTimeout(timer);
   }, [apiKeyMsg]);
 
   useEffect(() => {
     if (!apiKeyError) return;
-    const timer = setTimeout(() => setApiKeyError(""), 1000);
+    const timer = setTimeout(() => setApiKeyError(""), 3000);
     return () => clearTimeout(timer);
   }, [apiKeyError]);
 
   useEffect(() => {
     if (!passwordSuccess) return;
-    const timer = setTimeout(() => setPasswordSuccess(""), 1000);
+    const timer = setTimeout(() => setPasswordSuccess(""), 3000);
     return () => clearTimeout(timer);
   }, [passwordSuccess]);
 
-   useEffect(() => {
+  useEffect(() => {
     if (!passwordError) return;
-    const timer = setTimeout(() => setPasswordError(""), 1000);
+    const timer = setTimeout(() => setPasswordError(""), 3000);
     return () => clearTimeout(timer);
   }, [passwordError]);
 
   useEffect(() => {
     if (!twoFactorSuccessMsg) return;
-    const timer = setTimeout(() => setTwoFactorSuccessMsg(""), 1000);
+    const timer = setTimeout(() => setTwoFactorSuccessMsg(""), 3000);
     return () => clearTimeout(timer);
   }, [twoFactorSuccessMsg]);
 
@@ -232,8 +232,8 @@ function Settings() {
       setPasswordError(t("profile.currentPasswordRequired", "Current password is required."));
       return;
     }
-    if (newPassword.length < 8) {
-      setPasswordError(t("profile.passwordTooShort"));
+    if (newPassword.length < 8 || newPassword.length > 32) {
+      setPasswordError(t("auth.passwordTooShort"));
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -320,6 +320,7 @@ function Settings() {
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="••••••••"
               required
+              showAsterisk={false}
             />
             <Input
               label={t("profile.newPassword", "New Password")}
@@ -328,6 +329,7 @@ function Settings() {
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="••••••••"
               required
+              showAsterisk={false}
             />
             <Input
               label={t("profile.confirmPassword", "Confirm Password")}
@@ -336,6 +338,7 @@ function Settings() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••"
               required
+              showAsterisk={false}
             />
             {passwordSuccess && (
               <div className="sm:col-span-3 flex items-center gap-2 px-3 py-1 rounded-sm text-[#16a34a] text-sm animate-[fadeIn_200ms_ease-out]">

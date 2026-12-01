@@ -100,7 +100,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   return (
     <div className="file-upload-wrapper flex flex-col gap-3">
       <div
-        className={`file-dropzone relative flex flex-col items-center justify-center gap-3 p-8 rounded-lg border-2 border-dashed border-border bg-bg/60 text-center cursor-pointer transition-all duration-200 ${isDragging ? 'is-dragging border-[#a5b4fc] bg-[rgba(99,102,241,0.04)]' : ''} ${isUploading ? 'pointer-events-none opacity-70' : ''}`}
+        className={`file-dropzone relative flex flex-col items-center justify-center gap-3 p-8 rounded-lg border-2 border-dashed bg-bg/60 text-center cursor-pointer ${isDragging ? 'border-text-muted bg-bg' : 'border-border'} ${isUploading ? 'pointer-events-none opacity-70' : ''}`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
@@ -114,8 +114,8 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           style={{ display: 'none' }}
         />
 
-        <div className="dropzone-icon-container flex items-center justify-center w-16 h-16 rounded-2xl bg-surface border border-border shadow-sm transition-all duration-300">
-          <UploadCloud className="dropzone-icon text-text-muted transition-colors duration-200" size={48} />
+        <div className="flex items-center justify-center w-14 h-14 rounded-xl bg-surface border border-border">
+          <UploadCloud className="text-text-muted" size={32} />
         </div>
 
         <h4 className="m-0 text-base font-semibold text-text">{t('dashboard.quickUpload')}</h4>

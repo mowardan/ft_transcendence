@@ -16,11 +16,11 @@ const router = Router();
 
 router.use(limiterPublicApi);
 
-router.get('/files', validateResult, apiKeyValidate, fileList);
+router.get('/files', apiKeyValidate, fileList);
 
 router.get('/files/:id', validateIdParameter, validateResult, apiKeyValidate, getFilebyId);
 
-router.post('/files',limiterFileUpload ,validateResult, apiKeyValidate, fileUploadMiddleware, fileUpload);
+router.post('/files', limiterFileUpload, apiKeyValidate, fileUploadMiddleware, fileUpload);
 
 router.put('/files/:id', validateFilenamePatch, validateResult, apiKeyValidate, updateFilename);
 

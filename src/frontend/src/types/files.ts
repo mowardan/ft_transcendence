@@ -1,5 +1,3 @@
-export type SharePermission = 'view';
-
 export interface ApiShare {
   id: number;
   file_id: number;
@@ -32,13 +30,6 @@ export interface SharedByMeFile {
   expires_at: string;
   permission: string;
   recipient_email: string | null;
-}
-
-export interface StoredFile {
-  id: string;
-  file: File;
-  uploadedAt: Date;
-  owner: string;
 }
 
 export interface ApiFile {

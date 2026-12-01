@@ -63,7 +63,7 @@ function ResetPassword() {
       return;
     }
 
-    if (password.length < 8) {
+    if (password.length < 8 || password.length > 32) {
       setError(t("auth.passwordTooShort"));
       return;
     }
@@ -92,12 +92,9 @@ function ResetPassword() {
       }
 
       const data = await res.json().catch(() => null);
-      console.log(data);
 
       if (res.status === 400 || res.status === 401) {
         window.location.href = "/api/reset-password/failed";
-        const msg = data?.message || data?.msg || t("auth.invalidResetLink");
-        setError(msg);
         return;
       }
 

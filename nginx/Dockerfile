@@ -1,14 +1,5 @@
-FROM nginx:alpine
+FROM owasp/modsecurity-crs:4.30.0-nginx-202611190211
 
+COPY conf/waf.conf.template /etc/nginx/templates/conf.d/default.conf.template
 
-RUN apk add --no-cache openssl \
-    && mkdir -p /etc/nginx/certs \
-    && openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
-        -keyout /etc/nginx/certs/server.key \
-        -out /etc/nginx/certs/server.crt \
-        -subj "/CN=localhost" \
-        -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:10.32.137.120"
-
-COPY conf/nginx.conf /etc/nginx/nginx.conf
-
-EXPOSE 443
+EXPOSE 8443 8080

@@ -50,10 +50,11 @@ function Login() {
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.status === 200) {
         localStorage.setItem("is_authenticated", "true");
         localStorage.setItem("settings_2fa", "false");

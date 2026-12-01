@@ -11,15 +11,6 @@ interface TwoFactorModalProps {
   userEmail?: string;
 }
 
-function generateSecretKey(length = 16): string {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  let result = "";
-  for (let i = 0; i < length; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return result;
-}
-
 function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModalProps) {
   const { t } = useTranslation();
   const [qrCodeUrl, setQrCodeUrl] = useState<string>("");
@@ -46,8 +37,8 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
           body: JSON.stringify({ email }),
         });
 
-        if (res.ok) {
-          const data = await res.json();
+        const data = await res.json().catch(() => null);
+        if (res.ok && data) {
           if (isMounted) {
             const qr = data.qrCode || data.qr_code || data.qrcode || data.qrCodeUrl;
             if (qr) {
@@ -61,20 +52,16 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
             return;
           }
         }
+
+        if (isMounted) {
+          setError(data?.message || data?.msg || t("auth.serverError") || "Unable to initialize two-factor authentication.");
+          setIsLoading(false);
+        }
       } catch {
-        // Fallback to local setup
-      }
-
-      const savedSecret = localStorage.getItem("totp_active_secret") || generateSecretKey();
-      localStorage.setItem("totp_active_secret", savedSecret);
-
-      const otpUri = `otpauth://totp/Secure%20File%20Sharing:${encodeURIComponent(email)}?secret=${savedSecret}&issuer=Secure%20File%20Sharing`;
-      const fallbackUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(otpUri)}`;
-
-      if (isMounted) {
-        setQrCodeUrl(fallbackUrl);
-        setSecret(savedSecret);
-        setIsLoading(false);
+        if (isMounted) {
+          setError(t("auth.serverError") || "Unable to reach the server. Please try again.");
+          setIsLoading(false);
+        }
       }
     }
 
@@ -119,7 +106,7 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
 
       if (res.ok) {
         onSuccess();
-        onClose();
+        handleModalClose();
         return;
       }
 
@@ -168,7 +155,7 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
                     <Loader2 size={32} className="animate-spin" />
                     <span className="text-xs">{t("twoFactor.loadingQr") || "Loading QR Code..."}</span>
                   </div>
-                ) : (
+                ) : qrCodeUrl ? (
                   <div className="p-2 bg-white rounded-lg border border-border">
                     <img
                       src={qrCodeUrl}
@@ -177,7 +164,7 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
                       onLoad={() => setIsLoading(false)}
                     />
                   </div>
-                )}
+                ) : null}
               </div>
             </div>
           </div>

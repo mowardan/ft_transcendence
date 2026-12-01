@@ -13,6 +13,7 @@ function Register() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -38,9 +39,11 @@ function Register() {
       return;
     }
 
+    setIsLoading(true);
     try {
       const response = await fetch("/api/auth/register", {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json'
         },
@@ -53,7 +56,7 @@ function Register() {
 
       const data = await response.json().catch(() => null);
 
-      if (response.status == 201) {
+      if (response.status === 201) {
         localStorage.setItem("settings_2fa", "false");
         navigate("/verify-email", { state: { email: email.trim(), fromRegister: true } });
         return;
@@ -78,6 +81,8 @@ function Register() {
       setError(data?.msg ?? t("auth.serverError"));
     } catch {
       setError(t("auth.serverError"));
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -205,8 +210,12 @@ function Register() {
             </div>
           )}
 
-          <button type="submit" className="w-full bg-button-bg text-button-text border border-button-bg rounded-sm py-2.5 px-4 text-sm font-semibold cursor-pointer transition-colors duration-150 hover:bg-button-hover hover:border-button-hover disabled:opacity-60 disabled:cursor-not-allowed">
-            {t("auth.createAccount")}
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full bg-button-bg text-button-text border border-button-bg rounded-sm py-2.5 px-4 text-sm font-semibold cursor-pointer transition-colors duration-150 hover:bg-button-hover hover:border-button-hover disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {isLoading ? t("common.loading") : t("auth.createAccount")}
           </button>
         </form>
 

@@ -61,13 +61,13 @@ function Profile() {
 
   useEffect(() => {
     if (!success) return;
-    const timer = setTimeout(() => setSuccess(""), 1000);
+    const timer = setTimeout(() => setSuccess(""), 3000);
     return () => clearTimeout(timer);
   }, [success]);
 
   useEffect(() => {
     if (!error) return;
-    const timer = setTimeout(() => setError(""), 1000);
+    const timer = setTimeout(() => setError(""), 3000);
     return () => clearTimeout(timer);
   }, [error]);
 
@@ -85,7 +85,7 @@ function Profile() {
       .then((res) => {
         if (res.status === 401) {
           navigate("/login");
-          return res.json();
+          return null;
         }
         if (!res.ok) {
           throw new Error(`Failed to fetch profile: ${res.status}`);
@@ -93,6 +93,7 @@ function Profile() {
         return res.json();
       })
       .then((data) => {
+        if (!data) return;
         const user = data.user || data;
         const name =
           user.fullName ||
@@ -283,6 +284,7 @@ function Profile() {
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your name"
                   required
+                  showAsterisk={false}
                   leftIcon={<UserIcon size={18} className="text-text-muted" />}
                 />
 

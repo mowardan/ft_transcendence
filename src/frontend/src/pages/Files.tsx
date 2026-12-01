@@ -10,7 +10,6 @@ import {
 import FileCard from "../components/FileCard";
 import FileUpload from "../components/FileUpload";
 import Modal from "../components/Modal";
-import FilePreviewModal from "../components/FilePreviewModal";
 import Input from "../components/Input";
 import { Button } from "../components/Button";
 import { formatFileSize, STORAGE_QUOTA, calculateStorageUsed } from "../utils/fileSize";
@@ -34,7 +33,6 @@ function Files() {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showRenameModal, setShowRenameModal] = useState(false);
-  const [previewTargetFile, setPreviewTargetFile] = useState<ApiFile | null>(null);
 
   const [targetFile, setTargetFile] = useState<ApiFile | null>(null);
   const [renameInput, setRenameInput] = useState("");
@@ -151,8 +149,16 @@ function Files() {
     }
   }
 
-  function handlePreview(file: ApiFile) {
-    setPreviewTargetFile(file);
+  async function handlePreview(file: ApiFile) {
+    const previewWindow = window.open("", "_blank");
+    const { url, revoke } = await getFileBlobUrl(file);
+    if (previewWindow) {
+      previewWindow.opener = null;
+      previewWindow.location.href = url;
+    } else {
+      window.open(url, "_blank");
+    }
+    setTimeout(revoke, 60_000);
   }
 
   async function handleDownload(file: ApiFile) {
@@ -281,13 +287,6 @@ function Files() {
               <p className="m-0 text-sm text-text-muted">
                 {t("files.emptyDesc", "Upload your first file to get started.")}
               </p>
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => setShowUploadModal(true)}
-              >
-                <Upload size={16} />
-              </Button>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -295,7 +294,6 @@ function Files() {
                 <FileCard
                   key={file.id}
                   apiFile={file}
-                  variant="grid"
                   onPreview={() => handlePreview(file)}
                   onDownload={() => handleDownload(file)}
                   onRename={() => openRenameModal(file)}
@@ -403,13 +401,6 @@ function Files() {
           </div>
         </Modal>
       )}
-
-      {/* File Preview Modal */}
-      <FilePreviewModal
-        file={previewTargetFile}
-        onClose={() => setPreviewTargetFile(null)}
-        onDownload={handleDownload}
-      />
     </div>
   );
 }

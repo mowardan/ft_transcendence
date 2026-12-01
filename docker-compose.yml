@@ -51,6 +51,10 @@ services:
     container_name: backend
     image: backend
     env_file: ./.env
+    secrets:
+    - backend-role-id
+    - backend-secrets-id
+    - valut_ca
     environment:
       NODE_ENV: development
       BACKEND_PORT: ${BACKEND_PORT:-8081}
@@ -60,6 +64,7 @@ services:
       - uploaded_files:/app/authentication/uploads
     networks:
       - secure_network
+      - vault_network
     depends_on:
       pg:
         condition: service_healthy
@@ -70,6 +75,22 @@ services:
       retries: 5
       start_period: 20s
     restart: unless-stopped
+  
+  vault:
+    build:
+      context: ./vault
+    image: ft-transcendence-vault:2.2.2
+    container_name: valut
+    command: ['server']
+    restart: unless-stopped
+    volumes:
+      - ./vault/config/vault.hcl:/vault/config/vault.hcl:ro
+      - ./certs/vault-server.crt:/vault/tls/vault.crt:ro
+      - ./certs/vault.key:/vault/tls/vault.key:ro
+      - ./certs/vault-ca.crt:/vault/tls/vault-ca.crt:ro
+      - vault_data:/vault/data
+    networks:
+      - vault_network
   frontend:
     build: .
     container_name: frontend
@@ -142,6 +163,18 @@ services:
 networks:
   secure_network:
     driver: bridge
+  vault_network:
+    driver: bridge
+    internal: true
 
 volumes:
   uploaded_files:
+  vault_data:
+
+secrets:
+  backend-role-id:
+    file: "./runtime-secrets/backend_role_id"
+  backend-secrets-id:
+    file: "./runtime-secrets/backend_secrets_id"
+  valut_ca:
+    file: "./certs/vault-ca.crt"

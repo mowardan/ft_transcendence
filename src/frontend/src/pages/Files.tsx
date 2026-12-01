@@ -287,13 +287,6 @@ function Files() {
               <p className="m-0 text-sm text-text-muted">
                 {t("files.emptyDesc", "Upload your first file to get started.")}
               </p>
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => setShowUploadModal(true)}
-              >
-                <Upload size={16} />
-              </Button>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -54,6 +54,7 @@ async function getSecret(secretName)
             method : "GET",
             headers: {
                 "Content-Type" : "application/json",
+                "X-Vault-Token": token,
                 "Accept" : "application/json"
             },
         }

@@ -170,6 +170,7 @@ networks:
 volumes:
   uploaded_files:
   vault_data:
+  postgres_data:
 
 secrets:
   backend-role-id:

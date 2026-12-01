@@ -284,6 +284,7 @@ function Profile() {
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your name"
                   required
+                  showAsterisk={false}
                   leftIcon={<UserIcon size={18} className="text-text-muted" />}
                 />
 

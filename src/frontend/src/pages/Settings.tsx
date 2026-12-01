@@ -320,6 +320,7 @@ function Settings() {
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="••••••••"
               required
+              showAsterisk={false}
             />
             <Input
               label={t("profile.newPassword", "New Password")}
@@ -328,6 +329,7 @@ function Settings() {
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="••••••••"
               required
+              showAsterisk={false}
             />
             <Input
               label={t("profile.confirmPassword", "Confirm Password")}
@@ -336,6 +338,7 @@ function Settings() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••"
               required
+              showAsterisk={false}
             />
             {passwordSuccess && (
               <div className="sm:col-span-3 flex items-center gap-2 px-3 py-1 rounded-sm text-[#16a34a] text-sm animate-[fadeIn_200ms_ease-out]">

@@ -16,6 +16,28 @@ jobs:
     name: Manual backend auth test run
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      NODE_ENV: test
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      DB_DIALECT: postgres
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: secure_file_sharing_platform_test
+      JWT_SECRET_KEY: ci-test-only-jwt-secret
+      JWT_EXPIRATION_TIME: 2h
+      MFA_CHALLENGE_SECRET: ci-test-only-mfa-challenge-secret
+      PASSWORD_RESET_KEY: ci-test-only-password-reset-secret
+      TOTP_ENCRYPTION_KEY: jdD+r6UG8ZBbVgKXSoW8NvPw9nsgBMdZmSGAiJ6NbO8=
+      GOOGLE_CLIENT_ID: ci-test-client-id
+      GOOGLE_CLIENT_SECRET: ci-test-client-secret
+      GOOGLE_REDIRECT_URL: https://localhost:5400/api/auth/google/redirect
+      APP_BASE_URL: https://localhost:5400
+      SMTP_USER: ci@example.invalid
+      SMTP_APP_PASSWORD: ci-test-only-mail-password
+      TEST_USERNAME: ci-user
+      TEST_EMAIL: ci@example.invalid
+      TEST_PASSWORD: ci-test-only-password
 
     services:
       postgres:
@@ -48,18 +70,10 @@ jobs:
         working-directory: src/backend/authentication
         run: npm ci
 
+      - name: Isolate tests from the checked-in environment file
+        working-directory: src/backend/authentication
+        run: truncate -s 0 .env
+
       - name: Run backend auth tests
         working-directory: src/backend/authentication
-        env:
-          NODE_ENV: test
-          DB_HOST: localhost
-          DB_PORT: 5432
-          DB_DIALECT: postgres
-          POSTGRES_USER: admin
-          POSTGRES_PASSWORD: 1234
-          POSTGRES_DB: secure_file_sharing_platform_test
-          JWT_SECRET_KEY: ec9c24b5e24f9ac5eadbbe7dcf22f36afbb6ca43348d71bef557eff86dfc4dc0
-          TEST_USERNAME: ci-user
-          TEST_EMAIL: ci@example.com
-          TEST_PASSWORD: ciPassword123
         run: npm test

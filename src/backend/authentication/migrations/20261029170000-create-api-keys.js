@@ -21,10 +21,6 @@ module.exports = {
         },
         onDelete: 'CASCADE',
       },
-      name: {
-        type: DataTypes.STRING,
-        allowNull: false,
-      },
       key_hash: {
         type: DataTypes.STRING(64),
         allowNull: false,
@@ -42,10 +38,6 @@ module.exports = {
         type: DataTypes.DATE,
         allowNull: false,
       },
-    });
-
-    await queryInterface.addIndex('Api_keys', ['user_id'], {
-      name: 'api_keys_user_id_idx',
     });
   },
 

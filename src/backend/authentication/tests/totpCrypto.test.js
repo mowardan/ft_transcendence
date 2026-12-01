@@ -5,6 +5,13 @@ const {
 
 const originalEncryptionKey = process.env.TOTP_ENCRYPTION_KEY;
 
+const path = require('path');
+
+require('dotenv').config({
+    path: path.resolve(__dirname, '../../../../.env'),
+    quiet: true
+});
+
 beforeEach(() => {
     process.env.TOTP_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString('base64');
 });
@@ -19,7 +26,7 @@ afterAll(() => {
 
 describe('TOTP secret encryption', () => {
     test('encrypts and decrypts a secret using AES-256-GCM', () => {
-        const secret = 'JBSWY3DPEHPK3PXP';
+        const secret = '1a33e468b272393fbb24c705d6cc8678a128f73afd8a';
         const encrypted = encryptTotpSecret(secret);
 
         expect(encrypted).not.toContain(secret);

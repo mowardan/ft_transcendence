@@ -36,7 +36,7 @@ services:
     networks:
       - secure_network
     volumes:
-      - $HOME/goinfre/postgres-data:/var/lib/postgresql/18/docker
+      - postgres_data:/var/lib/postgresql/18/docker
     ports:
       - "5432:5432"
     healthcheck:
@@ -92,7 +92,7 @@ services:
     networks:
       - vault_network
   frontend:
-    build: .
+    build: ./src/frontend
     container_name: frontend
     image: frontend
     networks:

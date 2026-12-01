@@ -28,7 +28,7 @@ module.exports = (sequelize, DataTypes) => {
             onDelete: 'CASCADE'
         },
         token_hash: {
-            type: DataTypes.STRING,
+            type: DataTypes.STRING(64),
             allowNull: false,
             unique: true,
         },

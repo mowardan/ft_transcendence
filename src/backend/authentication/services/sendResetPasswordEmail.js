@@ -1,7 +1,7 @@
 const { User } = require('../models');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-const transporter = require('../config/mailer');
+const transporter = require('../configs/mailer');
 
 const getResetKey = (hashedPassword) => {
     return crypto

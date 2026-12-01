@@ -31,7 +31,7 @@ async function getSharedWithMe(req, res, next)
                     'createdAt'
                  ]
             });
-            if(file)
+            if (file)
             {
                 files.push({
                         share_id: share.id,

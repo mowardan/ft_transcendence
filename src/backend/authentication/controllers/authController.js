@@ -132,16 +132,12 @@ exports.login = async (req, res) => {
                     expiresIn: '5min'
                 }
             );
-            res.cookie('mfa_challenge', challenge, {
-                httpOnly: true,
-                secure: true,
-                sameSite: 'strict',
-                path: '/api/auth',
-            });
+
             await user.update({ mfa_challenge_jti: jti });
             return res.status(403).json({
                 code: 'TOTP_ENABLED',
                 msg: 'Please enter your six-digit authenticator code.',
+                challenge
             });
         }
         const token = jwt.sign(
@@ -165,7 +161,6 @@ exports.login = async (req, res) => {
         console.log(error);
         return res.status(500).json({
             status: 'error',
-            error: error.message,
             msg: 'Internal server error'
         });
     }
@@ -175,7 +170,7 @@ exports.profile = async (req, res) => {
     const { id } = req.user;
     try {
         const findUser = await User.findByPk(id, {
-            attributes: ['id', 'email', 'username', 'email_verified', 'totp_enabled', 'picture_url']
+            attributes: ['id', 'email', 'username', 'email_verified', 'totp_enabled', 'picture_url', 'email_notification']
         });
         if (!findUser) {
             return res.status(404).json({
@@ -201,7 +196,7 @@ exports.profile = async (req, res) => {
             photo: findUser.picture_url,
             shared_with_me: sharedFiles.count,
             file_count: count,
-            totp_status: findUser.totp_enabled,
+            totp_enabled: findUser.totp_enabled,
             email_notification: findUser.email_notification,
         };
         return res.status(200).json({
@@ -288,7 +283,13 @@ exports.updateUserInfo = async (req, res, next) => {
             msg: 'This username is identical to the current username.'
         });
       }
-      await findUser.update({ username: fullName });
+	  const [consumed] = await User.update(
+		{ username: fullName },
+		{ where: { id: findUser.id } }
+	);
+      if (consumed !== 1) {
+        return res.status(401).json({ msg: 'You\'re not authorized to this action.' });
+      }
       if (findUser.email_notification === true) {
         try {
             await sendNotification(findUser, {

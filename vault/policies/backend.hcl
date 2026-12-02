@@ -1,3 +1,3 @@
-path "secrets/data/backend/*" {
-    capabilites = ["read"]
+path "secret/data/backend/*" {
+    capabilities = ["read"]
 }

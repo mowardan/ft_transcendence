@@ -25,9 +25,13 @@ async function loginToVault()
             })
         } 
         const respond = await fetch("https://vault:8200/v1/auth/approle/login", options);
-        const data = await respond.json();
-        if (!respond.ok)
-            throw new Error("vault login faild");
+        const data = await respond.json().catch(() => null);
+        if (!respond.ok) {
+            const details = Array.isArray(data?.errors) && data.errors.length > 0
+                ? data.errors.join('; ')
+                : `HTTP ${respond.status}`;
+            throw new Error(`Vault AppRole login failed: ${details}`);
+        }
         const token = data?.auth?.client_token;
         if (typeof token !== "string" || token.trim().length === 0)
             throw new Error("Vault returned an invalid client token");
@@ -48,9 +52,13 @@ async function getSecret(secretName)
             },
         }
         const respond = await fetch(url, option);
-        const data = await respond.json();
-        if(!respond.ok)
-            throw new Error("vault fetch data faild");
+        const data = await respond.json().catch(() => null);
+        if (!respond.ok) {
+            const details = Array.isArray(data?.errors) && data.errors.length > 0
+                ? data.errors.join('; ')
+                : `HTTP ${respond.status}`;
+            throw new Error(`Vault secret read failed: ${details}`);
+        }
         const secret = data?.data?.data;
         if (!secret || typeof secret !== "object" || Array.isArray(secret))
             throw new Error("Secret is not valid");

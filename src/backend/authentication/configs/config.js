@@ -12,12 +12,11 @@ async function getDatabasePass() {
 
 const dbConfig = {
     username : process.env.POSTGRES_USER,
-    password : getDatabasePass(),
+    password : process.env.POSTGRES_PASS,
     database : process.env.POSTGRES_DB,
     host : process.env.DB_HOST,
     dialect : process.env.DB_DIALECT || 'postgres',
     port : process.env.DB_PORT,
-    logging: false
 };
 
 module.exports = {

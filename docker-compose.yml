@@ -16,19 +16,19 @@ services:
       - ./certs/server.crt:/etc/nginx/certs/server.crt:ro
       - ./certs/backend.crt:/etc/nginx/certs/backend.crt:ro
     restart: unless-stopped
-  # status:
-  #   build: ./status
-  #   container_name: status
-  #   ports:
-  #     - "5402:3000"
-  #   networks:
-  #     - secure_network
-  #   restart: unless-stopped
-  #   healthcheck:
-  #     test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 3
+  status:
+    build: ./status
+    container_name: status
+    ports:
+      - "5402:3000"
+    networks:
+      - secure_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
   pg:
     image: postgres:18
     container_name: pg
@@ -56,8 +56,8 @@ services:
     - backend-secret-id
     - vault_ca
     environment:
-        VAULT_ADDR: https://vault:8200
-        NODE_EXTRA_CA_CERTS: /run/secrets/vault_ca=value
+      NODE_ENV: development
+      BACKEND_PORT: ${BACKEND_PORT:-8081}
     volumes:
       - ./certs/backend.crt:/run/certs/backend.crt:ro
       - ./certs/backend.key:/run/certs/backend.key:ro 
@@ -68,8 +68,12 @@ services:
     depends_on:
       pg:
         condition: service_healthy
-      vault:
-        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"const http=require('http'); const port=process.env.BACKEND_PORT || '8081'; const req=http.get({host:'127.0.0.1', port, path:'/health/ready'}, res => { process.exit(res.statusCode === 200 ? 0 : 1); }); req.on('error', () => process.exit(1));\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     restart: unless-stopped
   
   vault:
@@ -96,65 +100,65 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
-  # cadvisor:
-  #   image: gcr.io/cadvisor/cadvisor:v0.52.1
-  #   container_name: cadvisor
-  #   privileged: true
-  #   volumes:
-  #     - /:/rootfs:ro
-  #     - /var/run:/var/run:ro
-  #     - /sys:/sys:ro
-  #     - /var/lib/docker:/var/lib/docker:ro
-  #     - /dev/disk:/dev/disk:ro
-  #   networks:
-  #     - secure_network
-  #   restart: unless-stopped
-  # prometheus:
-  #   image: prom/prometheus:v3.5.0
-  #   container_name: prometheus
-  #   ports:
-  #     - "127.0.0.1:9090:9090"
-  #   volumes:
-  #     - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-  #     - ${HOME}/monitoring-data/prometheus:/prometheus
-  #   networks:
-  #     - secure_network
-  #   restart: unless-stopped
-  #   depends_on:
-  #     - cadvisor
-  # node-exporter:
-  #   image: prom/node-exporter:v1.9.1
-  #   container_name: node-exporter
-  #   restart: unless-stopped
-  #   command:
-  #     - '--path.rootfs=/host'
-  #     - '--path.procfs=/host/proc'
-  #     - '--path.sysfs=/host/sys'
-  #   volumes:
-  #     - '/:/host:ro'
-  #     - '/proc:/host/proc:ro'
-  #     - '/sys:/host/sys:ro'
-  #   networks:
-  #     - secure_network
-  # grafana:
-  #   image: grafana/grafana:12.2.0
-  #   container_name: grafana
-  #   restart: unless-stopped
-  #   ports:
-  #     - "127.0.0.1:3000:3000"
-  #   environment:
-  #     GF_SMTP_ENABLED: "true"
-  #     GF_SMTP_HOST: "smtp.gmail.com:587"
-  #     GF_SMTP_USER: "zakariamountassire556@gmail.com"
-  #     GF_SMTP_PASSWORD: "${GRAFANA_SMTP_PASSWORD}"
-  #     GF_SMTP_FROM_ADDRESS: "zakariamountassire556@gmail.com"
-  #     GF_SMTP_FROM_NAME: "Grafana"
-  #   volumes:
-  #     - ${HOME}/monitoring-data/grafana:/var/lib/grafana:rw
-  #   networks:
-  #     - secure_network
-  #   depends_on:
-  #     - prometheus
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
+    container_name: cadvisor
+    privileged: true
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro
+    networks:
+      - secure_network
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ${HOME}/monitoring-data/prometheus:/prometheus
+    networks:
+      - secure_network
+    restart: unless-stopped
+    depends_on:
+      - cadvisor
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: node-exporter
+    restart: unless-stopped
+    command:
+      - '--path.rootfs=/host'
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+    volumes:
+      - '/:/host:ro'
+      - '/proc:/host/proc:ro'
+      - '/sys:/host/sys:ro'
+    networks:
+      - secure_network
+  grafana:
+    image: grafana/grafana:12.2.0
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: "smtp.gmail.com:587"
+      GF_SMTP_USER: "zakariamountassire556@gmail.com"
+      GF_SMTP_PASSWORD: "${GRAFANA_SMTP_PASSWORD}"
+      GF_SMTP_FROM_ADDRESS: "zakariamountassire556@gmail.com"
+      GF_SMTP_FROM_NAME: "Grafana"
+    volumes:
+      - ${HOME}/monitoring-data/grafana:/var/lib/grafana:rw
+    networks:
+      - secure_network
+    depends_on:
+      - prometheus
 
 networks:
   secure_network:

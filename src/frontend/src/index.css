@@ -216,6 +216,22 @@ textarea:focus-visible {
 }
 
 /* ========================================
+   Visually Hidden (SR-Only)
+   ======================================== */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ========================================
    Toggle Switch (pseudo-element based)
    ======================================== */
 
@@ -270,6 +286,34 @@ textarea:focus-visible {
 }
 
 /* ========================================
+   Upload Progress Bar (browser-prefixed)
+   ======================================== */
+
+.upload-progress progress {
+  flex: 1;
+  height: 0.625rem;
+  border-radius: 999px;
+  border: none;
+  overflow: hidden;
+}
+
+.upload-progress progress::-webkit-progress-bar {
+  background-color: var(--border);
+  border-radius: 999px;
+}
+
+.upload-progress progress::-webkit-progress-value {
+  background: var(--button-bg);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.upload-progress progress::-moz-progress-bar {
+  background: var(--button-bg);
+  border-radius: 999px;
+}
+
+/* ========================================
    Keyframe Animations
    ======================================== */
 
@@ -282,6 +326,16 @@ textarea:focus-visible {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes verifySpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -319,6 +373,26 @@ textarea:focus-visible {
   }
 }
 
+@keyframes shimmer-bg {
+  0% {
+    opacity: 0.4;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes progress-gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -337,7 +411,6 @@ textarea:focus-visible {
   }
 }
 
-<<<<<<< HEAD
 /* ========================================
    Pseudo-element styles not convertible
    to Tailwind utilities
@@ -361,9 +434,23 @@ textarea:focus-visible {
   transform: rotate(180deg);
 }
 
-=======
->>>>>>> be50f1581bed277ec1336cfb65a1b1f3a39af5d6
 /* Dashboard left col adjustments */
+.dashboard-left-col > .card {
+  margin-bottom: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-md);
+}
+
+.dashboard-left-col > .card h2 {
+  margin-top: 0;
+  margin-bottom: var(--space-xs);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
 .dashboard-left-col .file-upload-wrapper {
   flex: 1;
   display: flex;
@@ -384,6 +471,13 @@ textarea:focus-visible {
 /* Mobile sidebar scrollbar hide */
 @media (max-width: 768px) {
   .app-sidebar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Mobile categories scrollbar hide */
+@media (max-width: 480px) {
+  .files-categories::-webkit-scrollbar {
     display: none;
   }
 }

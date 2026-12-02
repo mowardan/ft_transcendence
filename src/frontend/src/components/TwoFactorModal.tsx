@@ -70,7 +70,7 @@ function TwoFactorModal({ isOpen, onClose, onSuccess, userEmail }: TwoFactorModa
     return () => {
       isMounted = false;
     };
-  }, [isOpen, userEmail, t]);
+  }, [isOpen, userEmail]);
 
   const handleCopySecret = async () => {
     if (!secret) return;

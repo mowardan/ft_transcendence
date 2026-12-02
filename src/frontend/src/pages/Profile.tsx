@@ -171,6 +171,7 @@ function Profile() {
     try {
       const res = await updateProfile({
         fullName: trimmedName,
+        email,
       });
 
       localStorage.setItem("user_name", trimmedName);

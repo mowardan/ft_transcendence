@@ -8,13 +8,9 @@ require('dotenv').config({
     const result  = await getSecret("database");
     console.log(result); 
   }
-<<<<<<< HEAD
-  database();
-=======
->>>>>>> feature/authorization
 const dbConfig = {
     username : process.env.POSTGRES_USER,
-    password : getDatabasePass(),
+    password : process.env.POSTGRES_PASSWORD,
     database : process.env.POSTGRES_DB,
     host : process.env.DB_HOST,
     dialect : process.env.DB_DIALECT || 'postgres',

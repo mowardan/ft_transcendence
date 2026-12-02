@@ -14,7 +14,7 @@ dist
 dist-ssr
 *.local
 **/.env
-secrets/
+runtime-secrets/
 /src/backend/authentication/uploads/
 
 # Editor directories and files

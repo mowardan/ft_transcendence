@@ -35,7 +35,7 @@ export function getStoredApiId(): string {
 }
 
 // save key to localstorage scoped to this user
-export function setStoredApiKey(key: string, id?: number | string): void {
+function setStoredApiKey(key: string, id?: number | string): void {
   const user = getCurrentUserKey();
   if (!user || !key || key === "null" || key === "undefined") return;
 

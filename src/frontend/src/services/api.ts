@@ -1,27 +1,19 @@
 const API_URL =
   import.meta.env.VITE_API_URL || "";
 
-export type RequestOptions = RequestInit & {
-  token?: string;
-};
+export type RequestOptions = RequestInit;
 
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestOptions = {}
 ): Promise<T> {
-  const { token, ...fetchOptions } = options;
-
-  const headers = new Headers(fetchOptions.headers);
+  const headers = new Headers(options.headers);
 
   headers.set("Content-Type", "application/json");
 
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
-  }
-
   const response = await fetch(`${API_URL}${endpoint}`, {
     credentials: "include",
-    ...fetchOptions,
+    ...options,
     headers,
   });
 

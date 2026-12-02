@@ -23,6 +23,7 @@ const allowedMimeTypes = new Set([
     'video/mp4',
     'video/webm',
     'text/plain',
+    'text/markdown'
 ]);
 
 fs.mkdirSync(uploadDirectory, { recursive: true });
@@ -81,27 +82,29 @@ exports.fileList = async (req, res, next) => {
     }
 }
 
-exports.getFilebyId = async (req, res, next) => 
-{
+exports.getFilebyId = async (req, res, next) => {
     const fileId = req.params?.id;
     if (!fileId) {
         return res.status(400).json({ msg: 'File id is required.'})
     }
     try {
         const ownerId = req?.user?.id || req?.apiUserId;
-        const file = await getReadableFile(fileId, ownerId);
+        const file = await File.findOne({
+            where: { id: fileId, owner_id: ownerId },
+            attributes: ['id', 'filename', 'mime_type', 'size_bytes', 'createdAt']
+        });
         if (!file) {
             return res.status(404).json({
                 msg: 'File not found'
             });
         }
         return res.status(200).json({
-            file:{
+            files: {
                 id: file.id,
                 filename: file.filename,
                 mime_type: file.mime_type,
                 size_bytes: file.size_bytes,
-                created_at: file.created_at
+                created_at: file.createdAt
             }
         })
     } catch (err) {
@@ -117,7 +120,7 @@ exports.fileUpload = async (req, res, next) => {
     try {
         // The same upload handler works for API-key users and logged-in app users.
         const { fileTypeFromFile } = await loadEsm('file-type');
-        if (req.file.mimetype !== 'text/plain') {
+        if (req.file.mimetype !== 'text/plain' && req.file.mimetype !== 'text/markdown') {
             
             const detected = await fileTypeFromFile(req.file.path);
             if (!detected) {
@@ -133,7 +136,7 @@ exports.fileUpload = async (req, res, next) => {
                 })
             }
         }
-        if (req.file.mimetype === 'text/plain' && !await isUtf8TextFile(req.file.path)) {
+        if ((req.file.mimetype === 'text/plain' || req.file.mimetype === 'text/markdown') && !await isUtf8TextFile(req.file.path)) {
             await fs.promises.unlink(req.file.path);
             return res.status(415).json({
                 msg: 'File content does not match its mime type.'
@@ -145,9 +148,7 @@ exports.fileUpload = async (req, res, next) => {
             return res.status(401).json({ message: 'Authentication is required.' });
         }
 
-        console.log(req.file.originalname);
         const filename = path.basename(req.file.originalname.replace(/\\/g, '/')).slice(0, 255);
-        console.log(filename)
         const { count } = await File.findAndCountAll({
             where: { owner_id: ownerId, filename },
             attributes: ['filename']
@@ -361,7 +362,7 @@ exports.updateFilename = async (req, res, next) => {
     }
 }
 
-exports.downloadFile = async (req, res, next)=>
+exports.downloadFile = async (req, res, next) =>
 {
     const fileId =  req.params.id;
     if(!fileId)
@@ -377,7 +378,7 @@ exports.downloadFile = async (req, res, next)=>
             if (!userId)
             {
                 return res.status(401).json({
-                    msg: 'Authentication is require'
+                    msg: 'Authentication is required'
                 });
             }
         const file = await getReadableFile(fileId, userId);
@@ -389,7 +390,6 @@ exports.downloadFile = async (req, res, next)=>
                 }
             );
         }
-        console.log(file);
         return res.download(
             file.storage_path,
             file.filename,

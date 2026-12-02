@@ -7,12 +7,14 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+certs/
+
 node_modules
 dist
 dist-ssr
 *.local
 **/.env
-secrets/
+runtime-secrets/
 /src/backend/authentication/uploads/
 
 # Editor directories and files

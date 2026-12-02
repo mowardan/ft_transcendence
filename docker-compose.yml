@@ -1,15 +1,20 @@
 services:
   nginx:
-    build: ./nginx
+    build : ./nginx
     container_name: nginx
-    image: nginx
+    image: nginx_waf
     networks:
       - secure_network
     ports:
-      - "5400:443"
+      - "5400:8443"
+      - "5401:8080"
     depends_on:
       - frontend
       - backend
+    volumes:
+      - ./certs/server.key:/etc/nginx/certs/server.key:ro
+      - ./certs/server.crt:/etc/nginx/certs/server.crt:ro
+      - ./certs/backend.crt:/etc/nginx/certs/backend.crt:ro
     restart: unless-stopped
   status:
     build: ./status
@@ -31,7 +36,7 @@ services:
     networks:
       - secure_network
     volumes:
-      - $HOME/goinfre/postgres-data:/var/lib/postgresql/18/docker
+      - postgres_data:/var/lib/postgresql/18/docker
     ports:
       - "5432:5432"
     healthcheck:
@@ -46,14 +51,20 @@ services:
     container_name: backend
     image: backend
     env_file: ./.env
+    secrets:
+    - backend-role-id
+    - backend-secret-id
+    - vault_ca
     environment:
       NODE_ENV: development
       BACKEND_PORT: ${BACKEND_PORT:-8081}
     volumes:
+      - ./certs/backend.crt:/run/certs/backend.crt:ro
+      - ./certs/backend.key:/run/certs/backend.key:ro 
       - uploaded_files:/app/authentication/uploads
     networks:
-      - vault_network
       - secure_network
+      - vault_network
     depends_on:
       pg:
         condition: service_healthy
@@ -64,8 +75,24 @@ services:
       retries: 5
       start_period: 20s
     restart: unless-stopped
+  
+  vault:
+    build:
+      context: ./vault
+    image: ft-transcendence-vault:2.2.2
+    container_name: valut
+    command: ['server']
+    restart: unless-stopped
+    volumes:
+      - ./vault/config/vault.hcl:/vault/config/vault.hcl:ro
+      - ./certs/vault-server.crt:/vault/tls/vault.crt:ro
+      - ./certs/vault.key:/vault/tls/vault.key:ro
+      - ./certs/vault-ca.crt:/vault/tls/vault-ca.crt:ro
+      - vault_data:/vault/data
+    networks:
+      - vault_network
   frontend:
-    build: .
+    build: ./src/frontend
     container_name: frontend
     image: frontend
     networks:
@@ -99,16 +126,6 @@ services:
     restart: unless-stopped
     depends_on:
       - cadvisor
-  vault:
-    image: hashicorp/vault:2.2.2
-    container_name: valut
-    command: ['server']
-    restart: unless-stopped
-    volumes:
-      - ./vault/config/vault.hcl:/vault/config/vault.hcl:ro
-      - ./cert/backend:/vault/tls:ro
-    networks:
-      - vault_network
   node-exporter:
     image: prom/node-exporter:v1.9.1
     container_name: node-exporter
@@ -152,3 +169,13 @@ networks:
 
 volumes:
   uploaded_files:
+  vault_data:
+  postgres_data:
+
+secrets:
+  backend-role-id:
+    file: "./runtime-secrets/backend-role-id"
+  backend-secret-id:
+    file: "./runtime-secrets/backend-secret-id"
+  vault_ca:
+    file: "./certs/vault-ca.crt"

@@ -15,9 +15,3 @@ passport.use(new GoogleStrategy({
 }, verifyGoogleOAuth));
 
 
-
-
-
-
-//    @Zakaria123.
-

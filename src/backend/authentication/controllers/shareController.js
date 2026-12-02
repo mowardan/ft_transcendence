@@ -1,6 +1,6 @@
 const { File, shared, User } = require('../models');
 
-const transporter = require('../config/mailer');
+const transporter = require('../configs/mailer');
 
 const isPositiveInteger = (value) => {
     return Number.isInteger(value) && value > 0;

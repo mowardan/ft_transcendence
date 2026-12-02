@@ -9,13 +9,11 @@ const cookieExtractor = (req) => {
 	return req?.cookies?.token || null;
 };
 
-const secret = crypto.randomBytes(32).toString('hex');
-
 let options = {
 	jwtFromRequest: ExtractJwt.fromExtractors([
 		cookieExtractor,
 	]),
-	secretOrKey: process.env.JWT_SECRET_KEY ?? secret,
+	secretOrKey: process.env.JWT_SECRET_KEY,
 };
 
 

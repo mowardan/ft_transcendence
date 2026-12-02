@@ -5,13 +5,6 @@ const sendNotification = require('../services/notificationService');
 
 exports.generateApiKey = async (req, res, next) => {
     const user = req.user;
-    const name = req.body?.name || req?.user?.username;
-    if (typeof name !== 'string' || !name.trim() || name.length > 255) {
-        return res.status(400).json({
-            msg: 'Invalid input'
-        });
-    }
-    const validName = name.trim();
     const randomKey = crypto.randomBytes(32).toString('hex');
 
     const hashedApiKey = crypto.createHash('sha256').update(randomKey).digest('hex');
@@ -20,14 +13,13 @@ exports.generateApiKey = async (req, res, next) => {
         const apiKey = await Api_key.create({
             user_id: user.id,
             key_hash: hashedApiKey,
-            name: validName,
             createdAt: new Date()
         });
         if (user.email_notification === true) {
             try {
                 await sendNotification(user, {
                     event: "api_key_created",
-                    details: { name: validName }
+                    details: { name: 'My API key' }
                 });
             } catch (err) {
                 console.error(err);
@@ -54,7 +46,7 @@ exports.revokeApiKey = async (req, res, next) => {
     try {
         const apiUser = await Api_key.findOne({
             where: { id: apiId, user_id: user.id },
-            attribute: ['name', 'revoked_at']
+            attribute: ['revoked_at']
         });
         if (!apiUser) {
             return res.status(400).json({
@@ -66,7 +58,7 @@ exports.revokeApiKey = async (req, res, next) => {
             try {
                 await sendNotification(user, {
                     event: "api_key_revoked",
-                    details: { name: apiUser.name }
+                    details: { name: 'My API key' }
                 });
             } catch (err) {
                 console.error(err);

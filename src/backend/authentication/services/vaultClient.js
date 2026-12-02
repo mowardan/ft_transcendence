@@ -67,4 +67,8 @@ async function getSecret(secretName)
 }
 
 module.exports = {getSecret};
+<<<<<<< HEAD
 // getSecret("google-oauth");
+=======
+// getSecret("google-oauth");
+>>>>>>> feature/authorization

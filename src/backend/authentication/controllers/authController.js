@@ -276,7 +276,7 @@ exports.updateUserInfo = async (req, res, next) => {
       if (!findUser) {
         return res.status(404).json({
           msg: 'User not found.'
-        });
+        });admin
       }
       if (findUser.username === fullName) {
         return res.status(400).json({

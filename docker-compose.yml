@@ -80,11 +80,7 @@ services:
     build:
       context: ./vault
     image: ft-transcendence-vault:2.2.2
-<<<<<<< HEAD
     container_name: valut
-=======
-    container_name: vault
->>>>>>> be50f1581bed277ec1336cfb65a1b1f3a39af5d6
     command: ['server']
     restart: unless-stopped
     volumes:

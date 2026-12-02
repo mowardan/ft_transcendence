@@ -53,8 +53,8 @@ services:
     env_file: ./.env
     secrets:
     - backend-role-id
-    - backend-secrets-id
-    - valut_ca
+    - backend-secret-id
+    - vault_ca
     environment:
       NODE_ENV: development
       BACKEND_PORT: ${BACKEND_PORT:-8081}
@@ -174,8 +174,8 @@ volumes:
 
 secrets:
   backend-role-id:
-    file: "./runtime-secrets/backend_role_id"
-  backend-secrets-id:
-    file: "./runtime-secrets/backend_secrets_id"
-  valut_ca:
+    file: "./runtime-secrets/backend-role-id"
+  backend-secret-id:
+    file: "./runtime-secrets/backend-secret-id"
+  vault_ca:
     file: "./certs/vault-ca.crt"

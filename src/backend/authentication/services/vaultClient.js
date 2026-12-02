@@ -3,45 +3,35 @@ const fs =  require("fs");
 
 async function readId()
 {
-    try
-    {
-        const roleId = (await fs.promises.readFile("/run/secrets/backend-role-id", "utf8")).trim();
         const secretId = (await fs.promises.readFile("/run/secrets/backend-secret-id", "utf8")).trim();
-    }
-    catch(error)
-    {
-        throw error;
-    }
-    return {roleId , secretId};
+        const roleId = (await fs.promises.readFile("/run/secrets/backend-role-id", "utf8")).trim();
+        return {roleId , secretId};
 }
 
 
 async function loginToVault()
 {
-    try
-    {
         const credentials = await readId();
         const options =
         {
             method : "POST",
             headers:{
                 "Content-Type" : "application/json",
-                "Accept": "aaplication/json"
+                "Accept": "application/json"
             },
-            body : JSON.stringify(credentials)
+            body : JSON.stringify({
+                role_id: credentials.roleId,
+                secret_id: credentials.secretId
+            })
         } 
-        const respond = fetch("https://vault:8200/v1/auth/approle/login", options);
+        const respond = await fetch("https://vault:8200/v1/auth/approle/login", options);
         const data = await respond.json();
-        if (!data.response.ok)
-            throw Error("vault login faild");
+        if (!respond.ok)
+            throw new Error("vault login faild");
         const token = data?.auth?.client_token;
-        if(!token)
-            throw Error("vault did not return a client token");
-    }
-    catch(error)
-    {
-        throw error;
-    }
+        if (typeof token !== "string" || token.trim().length === 0)
+            throw new Error("Vault returned an invalid client token");
+        return token;
 }
 
 
@@ -53,14 +43,13 @@ async function getSecret(secretName)
         const option = {
             method : "GET",
             headers: {
-                "Content-Type" : "application/json",
                 "X-Vault-Token": token,
                 "Accept" : "application/json"
             },
         }
         const respond = await fetch(url, option);
         const data = await respond.json();
-        if(!data.response.ok)
+        if(!respond.ok)
             throw new Error("vault fetch data faild");
         const secret = data?.data?.data;
         if (!secret || typeof secret !== "object" || Array.isArray(secret))
@@ -78,3 +67,4 @@ async function getSecret(secretName)
 }
 
 module.exports = {getSecret};
+// getSecret("google-oauth");

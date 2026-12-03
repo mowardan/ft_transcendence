@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import {
@@ -20,7 +20,7 @@ function Dashboard() {
   const [totalFilesCount, setTotalFilesCount] = useState<number>(0);
   const [sharedWithMeCount, setSharedWithMeCount] = useState<number>(0);
 
-  const fetchDashboardFiles = useCallback(async () => {
+  const fetchDashboardFiles = async () => {
     try {
       const res = await listPublicFiles({ limit: 100 });
       const fetchedFiles = res.files || [];
@@ -29,11 +29,11 @@ function Dashboard() {
     } catch (err) {
       console.warn("Could not load files for dashboard:", err);
     }
-  }, []);
+  };
 
   useEffect(() => {
     fetchDashboardFiles();
-  }, [fetchDashboardFiles]);
+  }, []);
 
   useEffect(() => {
     const getResponse = async () => {

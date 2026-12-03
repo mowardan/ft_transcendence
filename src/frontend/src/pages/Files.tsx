@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -69,7 +69,7 @@ function Files() {
     checkAuth();
   }, [navigate]);
 
-  const fetchFiles = useCallback(async () => {
+  async function fetchFiles() {
 
     setIsLoading(true);
     setError(null);
@@ -84,7 +84,7 @@ function Files() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }
 
   useEffect(() => {
     let ignore = false;

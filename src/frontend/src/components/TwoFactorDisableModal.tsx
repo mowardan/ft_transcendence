@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Modal from "./Modal";
 
@@ -18,11 +18,11 @@ function TwoFactorDisableModal({
   const [isDisabling, setIsDisabling] = useState(false);
   const [error, setError] = useState("");
 
-  const handleClose = useCallback(() => {
+  const handleClose = () => {
     setCode("");
     setError("");
     onClose();
-  }, [onClose]);
+  };
 
   if (!isOpen) return null;
 

@@ -107,19 +107,9 @@ export async function listPublicFiles(
     params.limit && params.limit > 0 ? `?limit=${params.limit}` : "";
   const endpoint = `/api/auth/files${queryString}`;
 
-  const res = await fetch(endpoint, {
+  return apiRequest<ApiFileListResponse>(endpoint, {
     method: "GET",
-    credentials: "include",
   });
-
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => null);
-    throw new Error(
-      errorData?.msg || errorData?.message || errorData?.errors?.[0]?.msg || `Failed to fetch files (${res.status})`
-    );
-  }
-
-  return res.json();
 }
 
 // POST /api/auth/files - upload file via multipart
@@ -154,67 +144,40 @@ export async function updatePublicFilename(
   id: number | string,
   filename: string
 ): Promise<{ msg: string }> {
-  const res = await fetch(`/api/auth/files/${id}`, {
+  return apiRequest<{ msg: string }>(`/api/auth/files/${id}`, {
     method: "PATCH",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
     body: JSON.stringify({ filename: filename.trim() }),
   });
-
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => null);
-    throw new Error(
-      errorData?.msg || errorData?.message || `Failed to rename this file`
-    );
-  }
-
-  return res.json();
 }
 
 // DELETE /api/auth/files/:id - remove file
 export async function deletePublicFile(
   id: number | string
 ): Promise<void> {
-  const res = await fetch(`/api/auth/files/${id}`, {
+  return apiRequest<void>(`/api/auth/files/${id}`, {
     method: "DELETE",
-    credentials: "include",
   });
-
-  if (!res.ok && res.status !== 204) {
-    const errorData = await res.json().catch(() => null);
-    throw new Error(
-      errorData?.msg || errorData?.message || `Failed to delete file #${id}`
-    );
-  }
 }
 
 // GET /api/auth/shared/with-me
 export async function getSharedWithMe(): Promise<SharedWithMeFile[]> {
-  const res = await fetch("/api/auth/shared/with-me", {
-    method: "GET",
-    credentials: "include",
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => null);
-    throw new Error(err?.msg || err?.message || `Failed to fetch shared-with-me (${res.status})`);
-  }
-  const data = await res.json();
+  const data = await apiRequest<{ files?: SharedWithMeFile[] }>(
+    "/api/auth/shared/with-me",
+    {
+      method: "GET",
+    }
+  );
   return data.files || [];
 }
 
 // GET /api/auth/shared/by-me 
 export async function getSharedByMe(): Promise<SharedByMeFile[]> {
-  const res = await fetch("/api/auth/shared/by-me", {
-    method: "GET",
-    credentials: "include",
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => null);
-    throw new Error(err?.msg || err?.message || `Failed to fetch shared-by-me (${res.status})`);
-  }
-  const data = await res.json();
+  const data = await apiRequest<{ files?: SharedByMeFile[] }>(
+    "/api/auth/shared/by-me",
+    {
+      method: "GET",
+    }
+  );
   return data.files || [];
 }
 
@@ -222,28 +185,9 @@ export async function getSharedByMe(): Promise<SharedByMeFile[]> {
 export async function deleteSharedFile(
   shareId: number | string
 ): Promise<void> {
-  const token =
-    localStorage.getItem("token") ||
-    localStorage.getItem("auth_token") ||
-    "";
-
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
-
-  const res = await fetch(`/api/auth/shared/${shareId}`, {
+  return apiRequest<void>(`/api/auth/shared/${shareId}`, {
     method: "DELETE",
-    credentials: "include",
-    headers,
   });
-
-  if (!res.ok && res.status !== 204) {
-    const errorData = await res.json().catch(() => null);
-    throw new Error(
-      errorData?.msg || errorData?.message || `Failed to remove shared file #${shareId}`
-    );
-  }
 }
 
 // POST /api/auth/files/:id/shares
@@ -252,29 +196,13 @@ export async function createFileShare(
   recipientEmail: string,
   expiresAt: string
 ): Promise<{ share: ApiShare }> {
-  const res = await fetch(`/api/auth/files/${fileId}/shares`, {
+  return apiRequest<{ share: ApiShare }>(`/api/auth/files/${fileId}/shares`, {
     method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
     body: JSON.stringify({
       recipient_email: recipientEmail.trim(),
       expires_at: expiresAt,
     }),
   });
-
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => null);
-    const errorMessage =
-      errorData?.msg ||
-      errorData?.message ||
-      errorData?.errors?.[0]?.msg ||
-      `Failed to share file #${fileId} (${res.status})`;
-    throw new Error(errorMessage);
-  }
-
-  return res.json();
 }
 
 // GET /api/auth/files/:id/download

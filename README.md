@@ -4,15 +4,15 @@
 
 ## Description
 
-**Secure File Sharing** is a containerized multi-user web application designed for uploading, managing, and securely sharing files with controlled access and expiration dates. Built as part of the `ft_transcendence` curriculum, it combines a responsive React + TypeScript single-page application with an Express + PostgreSQL backend, an Nginx/ModSecurity WAF reverse proxy over HTTPS, HashiCorp Vault secrets management, and a public API.
+**Secure File Sharing** is a containerized multi-user web application designed for uploading, managing, and securely sharing files with controlled access and expiration dates. Built as part of the `ft_transcendence` curriculum, it combines a responsive React + TypeScript single-page application with an Express + PostgreSQL backend, an Nginx/ModSecurity WAF reverse proxy over HTTPS, a Vault AppRole integration, and a public API.
 
 ### Key Features
 * **User Authentication & Account Security:** Email/password registration and login, email verification, password reset flow, Google OAuth 2.0 integration, and TOTP-based Two-Factor Authentication (2FA).
-* **File Management & Storage Quota:** Upload, list, rename, preview, download, and permanently delete files within a per-user storage quota (`512 MiB`).
+* **File Management & Storage Quota:** Upload, list, rename, preview, download, and permanently delete files. The backend checks a per-user quota of `512 MiB`; concurrent uploads are not serialized, so a race can exceed the limit.
 * **Controlled File Sharing:** Share uploaded files with other registered users by email with view-only permissions, expiration timestamps, and separate *Shared with me* / *Shared by me* management views.
 * **Public API & API Keys:** Generate and revoke user-scoped API keys in Settings and inspect the interactive `/api-docs` documentation page.
-* **Internationalization & RTL Support:** Full UI localization in English (`en`), French (`fr`), and Arabic (`ar`) with dynamic LTR/RTL layout mirroring.
-* **Compliance & Operations:** Accessible Privacy Policy and Terms of Service pages, containerized deployment with Docker Compose, and health/architecture documentation under [`docs/`](docs/).
+* **Internationalization & RTL Support:** UI translations in English (`en`), French (`fr`), and Arabic (`ar`) with dynamic LTR/RTL layout mirroring. Some strings and Markdown documents remain English-only.
+* **Compliance & Operations:** Privacy Policy and Terms of Service pages, containerized deployment with Docker Compose, and health/architecture documentation under [`docs/`](docs/).
 
 ---
 
@@ -21,7 +21,7 @@
 ### Prerequisites
 * **Docker** and **Docker Compose** (`docker compose`)
 * **GNU Make**
-* **Node.js 20+** and **npm** (for running or linting the frontend locally outside Docker)
+* **Node.js 20.19+ or 22.12+** and **npm** (for running or linting the frontend locally outside Docker; required by the locked Vite version)
 
 ### Environment & Secrets Setup
 
@@ -31,8 +31,9 @@
    cp .env.example .env
    ```
 
-2. Populate the required variables in `.env` (PostgreSQL credentials `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`; `JWT_SECRET_KEY`; `PASSWORD_RESET_KEY`; `TOTP_ENCRYPTION_KEY`; `MFA_CHALLENGE_SECRET`; Google OAuth `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URL`; SMTP credentials `SMTP_USER`, `SMTP_APP_PASSWORD`, `GRAFANA_SMTP_PASSWORD`; `APP_BASE_URL=https://localhost:5400`).
-3. Ensure the TLS certificates referenced by [`docker-compose.yml`](docker-compose.yml) exist under `./certs/` (`server.crt`, `server.key`, `backend.crt`, `backend.key`, `vault-server.crt`, `vault.key`, `vault-ca.crt`) and the Vault AppRole secret files exist under `./runtime-secrets/` (`backend-role-id`, `backend-secret-id`) before starting the stack.
+2. Populate the required variables in `.env` (PostgreSQL credentials; JWT, reset-password, TOTP, and MFA secrets; Google OAuth credentials; SMTP credentials; and `APP_BASE_URL=https://localhost:5400`). Keep secret values out of Git.
+3. Ensure the TLS certificates referenced by [`docker-compose.yml`](docker-compose.yml) exist under `./certs/` (`server.crt`, `server.key`, `backend.crt`, `backend.key`, `vault-server.crt`, `vault.key`, `vault-ca.crt`) and the Vault AppRole credential files exist under `./runtime-secrets/` (`backend-role-id`, `backend-secret-id`).
+4. Initialize and unseal Vault, enable/configure AppRole, install the backend policy, and create the KV v2 database secret expected by the backend. This setup is not automated in this repository. In the current development setup, the backend has reported `permission denied` during AppRole login; the full Docker stack should not be considered ready until that integration is configured and verified.
 
 ### Run the Full Application (Docker)
 
@@ -43,7 +44,7 @@ make up      # Build and start all containers in detached mode (default target: 
 make ps      # Check running container status
 make logs    # Follow container logs
 make down    # Stop and remove containers
-make re      # Full clean rebuild (fclean + up; removes unused images and volumes)
+make re      # Clean rebuild; docker system prune also removes unused images and volumes across the Docker host
 ```
 
 Once running, the application is served over HTTPS through the Nginx reverse proxy at:
@@ -342,6 +343,139 @@ Client-side validation is implemented directly in form handlers and components b
 
 ---
 
+## Backend
+
+The backend is a Node.js and Express API in [`src/backend/authentication/`](src/backend/authentication/). It handles account authentication, email verification and password recovery, Google OAuth, TOTP two-factor authentication, profile settings, file operations, file sharing, API keys, and health checks. The frontend and API are served through Nginx; browser-to-Nginx traffic and Nginx-to-backend traffic use HTTPS in the Compose configuration.
+
+### Backend Technical Stack
+
+| Technology | Use in this project | Why it fits |
+| :--- | :--- | :--- |
+| Node.js 26 | Backend runtime in [`src/Dockerfile`](src/Dockerfile) | Runs the JavaScript API and its asynchronous I/O. |
+| Express 4 | HTTP API and middleware | Separates route groups, validation/auth middleware, and controllers. |
+| PostgreSQL 18 | Persistent user, file metadata, share, and token data | Relational foreign keys and unique constraints fit the ownership and sharing relationships. |
+| Sequelize 6 + Umzug | ORM models and startup migrations | Defines the data access layer and applies versioned schema migrations. |
+| `bcryptjs`, JWT, Passport, `otplib` | Password hashing, cookie authentication, Google OAuth, and TOTP | Provides the account and second-factor flows used by the application. |
+| Multer + `file-type` | Multipart upload handling and content-type verification | Enforces one-file uploads, size limits, MIME allowlists, and signature checks. |
+| Nodemailer | Verification, recovery, sharing, and notification emails | Sends account and file-related email messages through the configured SMTP provider. |
+| HashiCorp Vault | Intended AppRole access to backend secrets | Keeps secret retrieval separate from application source; runtime AppRole setup is required. |
+| Nginx + ModSecurity CRS | HTTPS reverse proxy and WAF | Routes browser requests and filters incoming HTTP traffic. |
+
+PostgreSQL is used for structured records with explicit ownership and relationships. Uploaded bytes are stored in the persistent `uploaded_files` Docker volume; file metadata and ownership are stored in PostgreSQL.
+
+### Backend Routes and Security
+
+| Route prefix | Purpose |
+| :--- | :--- |
+| `/api/auth` | Registration, login, Google OAuth, profile, 2FA, files, sharing, and API key management. |
+| `/api` | Email verification and password recovery endpoints. |
+| `/api/v1` | API-key-authenticated file listing, upload, metadata, rename, and deletion. |
+| `/health` | Liveness (`/live`) and database readiness (`/ready`) probes. |
+
+Passwords are hashed with bcrypt. Normal app authentication uses an HttpOnly JWT cookie; API keys are stored as hashes and scope file access to their owner. File and share operations check ownership or share permissions in backend code. Rate limits protect login, registration, recovery, TOTP, uploads, and the public API. Uploads are limited by Multer to 512 MiB per file and checked against an allowlist; binary content is checked against detected file signatures, and text/Markdown uploads are checked for valid UTF-8. The Nginx configuration currently sets `client_max_body_size 10M`, so requests through the public reverse proxy are capped at 10 MiB even though the backend accepts larger uploads directly.
+
+The backend also checks each owner's summed `Files.size_bytes` against the 512 MiB quota before saving a new file. That check is not protected by a per-user lock, so simultaneous uploads can race and exceed the limit slightly.
+
+> **Current Vault limitation:** Vault is configured for HTTPS and AppRole, but AppRole login in the current development setup has returned `permission denied`. The policy and secret must be provisioned in Vault and the AppRole credentials must match that role. The Vault-backed database-secret path is not considered verified until startup and database access succeed.
+
+### Database Schema
+
+The schema is created by the Sequelize migrations in [`src/backend/authentication/migrations/`](src/backend/authentication/migrations/). The diagram shows the intended ownership relationships; some foreign-key fields in the migrations are nullable.
+
+```mermaid
+erDiagram
+    Users o|--o{ Files : owns
+    Users o|--o{ Shared : receives
+    Files o|--o{ Shared : shared_as
+    Users ||--o{ Api_keys : owns
+    Users ||--o{ Email_verification_tokens : verifies
+    Users o|--o| Oauth_accounts : links
+
+    Users {
+        integer id PK
+        string username
+        string email UK
+        string password
+        boolean email_verified
+        boolean totp_enabled
+        string totp_secret_encrypted
+        boolean email_notification
+        string mfa_challenge_jti
+        datetime createdAt
+    }
+    Files {
+        integer id PK
+        integer owner_id FK
+        string filename
+        string mime_type
+        string storage_path
+        integer size_bytes
+        datetime createdAt
+    }
+    Shared {
+        integer id PK
+        integer file_id FK
+        integer recipient_user_id FK
+        string permission
+        datetime expires_at
+        datetime createdAt
+    }
+    Api_keys {
+        integer id PK
+        integer user_id FK
+        string key_hash UK
+        datetime last_used_at
+        datetime revoked_at
+        datetime createdAt
+    }
+    Oauth_accounts {
+        integer id PK
+        integer user_id FK_UK
+        string provider
+        string provider_user_id
+        string[] granted_scopes
+        datetime createdAt
+    }
+    Email_verification_tokens {
+        integer id PK
+        integer user_id FK
+        string token_hash UK
+        datetime expires_at
+        datetime createdAt
+    }
+```
+
+`Users.email` is unique and limited to 60 characters. A unique `(owner_id, filename)` index prevents duplicate display names for one owner. API keys and email-verification tokens store SHA-256 hashes rather than the raw credentials. OAuth accounts have a unique `user_id` in the migration, so each local user can be linked to at most one OAuth account.
+
+### Backend Tests
+
+Backend tests use Jest and Supertest. From the repository root, run them with:
+
+```bash
+npm test --prefix src/backend/authentication
+```
+
+The authentication test configuration requires a reachable PostgreSQL test database and the environment variables described above.
+
+## Modules
+
+The following classification maps implemented features to the **ft_transcendence Surprise** module catalog. Major modules count for 2 points and Minor modules for 1 point. The module assignments are inferred from the repository; the README and Git history do not record which team member implemented each one.
+
+| Subject module | Level | Points | Evidence in this project | Contributors |
+| :--- | :--- | :--- | :--- | :--- |
+| 2FA and JWT authentication | Major | 2 | TOTP enrollment, login challenge and verification, JWT-backed sessions, and authenticated routes in the backend. | Team members listed above; individual assignment not recorded |
+| PostgreSQL database | Minor | 1 | PostgreSQL with Sequelize models and versioned migrations for users, files, shares, API keys, OAuth accounts, and verification tokens. | Team members listed above; individual assignment not recorded |
+| Support for multiple languages | Minor | 1 | English, French, and Arabic translations, language selection, persisted preference, and Arabic RTL layout. Some Markdown documents and isolated UI strings remain English-only. | Team members listed above; individual assignment not recorded |
+| Support for different device sizes | Minor | 1 | Responsive layouts with a mobile navigation bar, responsive grids, and adaptive page and dialog sizing. | Team members listed above; individual assignment not recorded |
+
+**Inferred total: 5 points** (1 Major + 3 Minor). This is an implementation-based estimate; confirm it against the exact subject version and the team's selected modules before evaluation.
+
+The following implemented areas are **not counted** because the repository does not show the full module requirements working: standard user management (the app has accounts and profiles, but no tournament users, friends/status, or game history); the WAF/Vault security module (Vault AppRole login has returned `permission denied`); remote authentication (Google OAuth is implemented, while the subject module specifies 42 OAuth); the backend framework module (the project uses Express rather than the prescribed Django); the frontend toolkit module (the project uses Tailwind rather than the prescribed Bootstrap); and monitoring (Prometheus configuration and a Grafana dashboard file exist, but Prometheus/Grafana services are not in `docker-compose.yml`). File storage, sharing, and the public API are project features, but they do not by themselves match a named module in this subject catalog.
+
+The implementation spans the whole team, but the repository does not provide reliable per-member module ownership. Fill in individual assignments and contributions from the team's own records rather than inferring them from the login list.
+
+---
+
 ## Resources
 
 ### Documentation & Technical References
@@ -355,3 +489,7 @@ Client-side validation is implemented directly in form handlers and components b
 * [MDN Web Docs (Fetch, FormData, Blob, Web Storage, Accessibility)](https://developer.mozilla.org/) — Client-side HTTP requests, file downloads/previews, `localStorage`, and ARIA semantics.
 * [Express](https://expressjs.com/), [Sequelize](https://sequelize.org/), & [PostgreSQL](https://www.postgresql.org/docs/) — Backend API, ORM migrations/models, and database layer.
 * [Docker Compose](https://docs.docker.com/compose/), [OWASP ModSecurity CRS](https://coreruleset.org/docs/), & [HashiCorp Vault](https://developer.hashicorp.com/vault/docs) — Container orchestration, WAF reverse proxy, and secrets management.
+
+### AI Assistance
+
+AI assistance was used in this collaboration to review and update technical documentation (the public API, architecture, disaster recovery, monitoring, and this backend section), and to review/debug backend authentication, validation, CI, and Vault configuration. Team members should add any other AI tools and project tasks used outside this collaboration so this disclosure covers the full project history.

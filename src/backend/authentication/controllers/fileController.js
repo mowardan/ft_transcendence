@@ -5,7 +5,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const multer = require('multer');
 const { File, User } = require('../models');
-const { Op } = require('sequelize');
 const sendNotification = require('../services/notificationService');
 const { getReadableFile } = require('../services/fileAccessService');
 const uploadDirectory = path.resolve(
@@ -117,6 +116,7 @@ exports.fileUpload = async (req, res, next) => {
         return res.status(400).json({ msg: 'Attach one file using the "file" field.' });
     }
 
+
     try {
         // The same upload handler works for API-key users and logged-in app users.
         const { fileTypeFromFile } = await loadEsm('file-type');
@@ -147,7 +147,17 @@ exports.fileUpload = async (req, res, next) => {
             await fs.promises.unlink(req.file.path) ;
             return res.status(401).json({ message: 'Authentication is required.' });
         }
+        const currentStorage = await File.sum('size_bytes', {
+            where: { owner_id: ownerId }
+        })
 
+        const usedBytes = currentStorage ?? 0;
+        if (usedBytes + req.file.size > maxFileSize) {
+            await fs.promises.unlink(req.file.path);
+            return res.status(413).json({
+                msg: 'Max storage has been reached.'
+            })
+        }
         const filename = path.basename(req.file.originalname.replace(/\\/g, '/')).slice(0, 255);
         const { count } = await File.findAndCountAll({
             where: { owner_id: ownerId, filename },

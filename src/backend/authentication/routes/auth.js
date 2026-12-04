@@ -151,7 +151,7 @@ router.get('/me', authenticateJWT, profile);
 
 router.post('/resend-verification', limiterResendVerification, validateEmail, validateResult, resendVerification);
 
-router.get('/files/:id/download', authenticateJWT, downloadFile);
+router.get('/files/:id/download', authenticateJWT, validateIdParameter, validateResult, downloadFile);
 
 router.get('/shared/with-me', authenticateJWT, getSharedWithMe);
 
@@ -180,7 +180,7 @@ router.post('/logout', LogoutHandler);
 
 router.delete('/api-key/revoke/:id', authenticateJWT, validateIdParameter, validateResult, revokeApiKey);
 
-router.delete('/shared/:shared', authenticateJWT, deleteShare);
+router.delete('/shared/:shared', authenticateJWT, validateIdParameter, validateResult, deleteShare);
 
 router.delete('/files/:id', authenticateJWT, validateIdParameter, validateResult, deleteFile);
 

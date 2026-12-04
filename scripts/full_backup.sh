@@ -96,7 +96,7 @@ done
 
 echo "Backing up PostgreSQL database..."
 
-bash "$SCRIPT_DIR/backup.sh"
+bash "$SCRIPT_DIR/postgres_backup.sh"
 
 LATEST_PG_BACKUP="$(
     find "$PG_BACKUP_DIR" -maxdepth 1 -type f \

@@ -459,20 +459,38 @@ The authentication test configuration requires a reachable PostgreSQL test datab
 
 ## Modules
 
-The following classification maps implemented features to the **ft_transcendence Surprise** module catalog. Major modules count for 2 points and Minor modules for 1 point. The module assignments are inferred from the repository; the README and Git history do not record which team member implemented each one.
+This assessment uses the module definitions supplied for this project. It lists modules supported by the implementation, then separates incomplete candidates so they are not silently included in the score. Major modules are 2 points; Minor modules are 1 point.
 
-| Subject module | Level | Points | Evidence in this project | Contributors |
+### Modules supported by the implementation
+
+| Subject module | Level | Points | Implementation and justification | Contributors |
 | :--- | :--- | :--- | :--- | :--- |
-| 2FA and JWT authentication | Major | 2 | TOTP enrollment, login challenge and verification, JWT-backed sessions, and authenticated routes in the backend. | Team members listed above; individual assignment not recorded |
-| PostgreSQL database | Minor | 1 | PostgreSQL with Sequelize models and versioned migrations for users, files, shares, API keys, OAuth accounts, and verification tokens. | Team members listed above; individual assignment not recorded |
-| Support for multiple languages | Minor | 1 | English, French, and Arabic translations, language selection, persisted preference, and Arabic RTL layout. Some Markdown documents and isolated UI strings remain English-only. | Team members listed above; individual assignment not recorded |
-| Support for different device sizes | Minor | 1 | Responsive layouts with a mobile navigation bar, responsive grids, and adaptive page and dialog sizing. | Team members listed above; individual assignment not recorded |
+| Frameworks for frontend and backend | Major | 2 | React provides the frontend framework; Express provides the backend framework. | Team members listed above; individual assignment not recorded |
+| Secured public API | Major | 2 | `/api/v1` provides five endpoints: list files, get one file, upload, rename with `PUT`, and delete. Requests use owner-scoped API keys; routes have rate limits; [`docs/public-api.md`](docs/public-api.md) documents the API and is rendered in the app's `/api-docs` page. | Team members listed above; individual assignment not recorded |
+| ORM | Minor | 1 | Sequelize models and migrations define the PostgreSQL persistence layer and its relationships. | Team members listed above; individual assignment not recorded |
+| Custom design system | Minor | 1 | The frontend has a project color palette and typography, Lucide icons, and at least 10 reusable components (including buttons, inputs, dialogs, file cards, and navigation). | Team members listed above; individual assignment not recorded |
+| Complete notification system | Minor | 1 | Email notifications cover file upload, rename, and deletion; profile and avatar updates; password changes and resets; 2FA changes; and API-key creation and revocation. Sharing also emails the recipient when access is created or renewed. | Team members listed above; individual assignment not recorded |
+| Recipient-based expiring file sharing (custom module) | Minor | 1 | Users can share an owned file with a verified account, grant read-only access until a chosen expiration time, review active shares in “Shared by me” / “Shared with me,” and revoke access. Backend checks ownership, recipient identity, permission, and expiry; access is enforced before a recipient can read or download the file. This is a custom module because the subject lists file upload/management but not controlled sharing between accounts. It is Minor rather than Major because it implements one focused sharing workflow, with a single read permission and no collaborative editing, organization-level policy, or complex role hierarchy. | Team members listed above; individual assignment not recorded |
+| Remote authentication with OAuth 2.0 | Minor | 1 | Passport-based Google OAuth sign-in and callback flow are implemented. | Team members listed above; individual assignment not recorded |
+| Two-factor authentication | Minor | 1 | Users can enroll in, verify, and disable TOTP 2FA; login requires a second-factor challenge when enabled. | Team members listed above; individual assignment not recorded |
+| User activity analytics and insights dashboard | Minor | 1 | The dashboard summarizes the signed-in user's file count, storage used, and files shared with them, and visualizes storage consumption against the quota. | Team members listed above; individual assignment not recorded |
+| Right-to-left language support | Minor | 1 | Arabic sets the document direction to RTL, and layout, navigation, inputs, and menus include RTL-specific mirroring and adjustments. | Team members listed above; individual assignment not recorded |
+| Monitoring with Prometheus and Grafana | Major | 2 | Compose starts Prometheus, Grafana, cAdvisor, and Node Exporter. Prometheus scrapes itself and both exporters; a Grafana dashboard JSON and monitoring documentation are present. The docs report alert testing and secured Grafana access, but some Grafana settings live in persistent host data rather than versioned provisioning files. | Team members listed above; individual assignment not recorded |
 
-**Inferred total: 5 points** (1 Major + 3 Minor). This is an implementation-based estimate; confirm it against the exact subject version and the team's selected modules before evaluation.
+**Supported-module subtotal: 14 points** (3 Major modules = 6 points; 8 Minor modules = 8 points).
 
-The following implemented areas are **not counted** because the repository does not show the full module requirements working: standard user management (the app has accounts and profiles, but no tournament users, friends/status, or game history); the WAF/Vault security module (Vault AppRole login has returned `permission denied`); remote authentication (Google OAuth is implemented, while the subject module specifies 42 OAuth); the backend framework module (the project uses Express rather than the prescribed Django); the frontend toolkit module (the project uses Tailwind rather than the prescribed Bootstrap); and monitoring (Prometheus configuration and a Grafana dashboard file exist, but Prometheus/Grafana services are not in `docker-compose.yml`). File storage, sharing, and the public API are project features, but they do not by themselves match a named module in this subject catalog.
+### Additional candidates that need completion or evaluation
 
-The implementation spans the whole team, but the repository does not provide reliable per-member module ownership. Fill in individual assignments and contributions from the team's own records rather than inferring them from the login list.
+| Subject module | Level | Points | Current implementation and gap |
+| :--- | :--- | :--- | :--- |
+| File upload and management | Minor | 1 | Upload, file type/signature and size checks, access control, preview/download, delete, and a visible progress indicator exist. The browser-side code checks file size, but callers do not pass `acceptedTypes`, and upload progress is simulated. The reverse proxy also limits request bodies to 10 MiB. Confirm whether the evaluator accepts these gaps. |
+| Multiple languages | Minor | 1 | English, French, and Arabic dictionaries and a language switcher exist, but Markdown documents and some UI text remain English-only, so the requirement that all user-facing text be translatable is not met yet. |
+| WAF/ModSecurity plus Vault | Major | 2 | ModSecurity and Vault configuration and AppRole client code exist. Vault AppRole login has returned `permission denied`, so the complete secrets integration is not verified. |
+| Health, status, backups, and disaster recovery | Minor | 1 | Backend and status services have health checks, the status page is included in Compose, and backup scripts plus a DR document exist. The module still lacks a repository-defined automated backup schedule; the full-backup script also references `scripts/backup.sh`, which is absent, so this combined module is not counted as complete. |
+
+The project does not implement the basic chat/friends system, game modules, advanced role-based permissions, organizations, advanced search, SSR, PWA, or data export/import modules listed in the subject. Do not count the user-interaction module based on profiles alone: its minimum requirements also include chat and friends.
+
+The subtotal above does not include candidates. The remaining candidate rows add up to 5 points; if every one were accepted, the theoretical total would be 19. Several have explicit implementation gaps and should not be presented as completed without resolving or discussing them. The repository does not reliably identify which member implemented each module, so replace the team-level attribution with actual assignments from the team's records before submission.
 
 ---
 

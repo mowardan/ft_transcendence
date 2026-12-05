@@ -9,7 +9,6 @@ const { File, User } = require('../models');
 const sendNotification = require('../services/notificationService');
 const { getReadableFile } = require('../services/fileAccessService');
 const { validateExpirationDate } = require('../utils/expirationValidator');
-const { Op } = require('sequelize');
 const uploadDirectory = path.resolve(
     path.join(__dirname, '/..', '/uploads')
 );

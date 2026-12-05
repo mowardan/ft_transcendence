@@ -13,5 +13,3 @@ passport.use(new GoogleStrategy({
 	clientSecret: process.env.GOOGLE_CLIENT_SECRET,
 	callbackURL: process.env.GOOGLE_REDIRECT_URL,
 }, verifyGoogleOAuth));
-
-

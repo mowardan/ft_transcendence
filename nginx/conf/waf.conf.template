@@ -19,7 +19,7 @@ server {
         ssl_certificate_key  /etc/nginx/certs/server.key;
 
         index index.html index.htm;
-        client_max_body_size 10M;
+        client_max_body_size 512M;
 
         proxy_ssl_trusted_certificate /etc/nginx/certs/backend.crt;
         proxy_ssl_verify on;

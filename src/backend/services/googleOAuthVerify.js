@@ -34,8 +34,8 @@ const verifyState = (req, res, next) => {
 }
 
 async function verifyGoogleOAuth (
-    accessToken,
-    refreshToken,
+    _accessToken,
+    _refreshToken,
     profile,
     done
 ) {

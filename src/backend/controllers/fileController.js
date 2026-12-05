@@ -150,6 +150,30 @@ exports.fileUpload = async (req, res, next) => {
             await fs.promises.unlink(req.file.path) ;
             return res.status(401).json({ message: 'Authentication is required.' });
         }
+
+        // Parse and validate optional expires_at from multipart form-data
+        const expiresAtRaw = req.body?.expires_at;
+        let expiresAt = null;
+        if (expiresAtRaw !== undefined && expiresAtRaw !== null && String(expiresAtRaw).trim() !== '') {
+            const expiresAtStr = String(expiresAtRaw).trim();
+            // ISO 8601 with explicit timezone (Z or ±HH:MM)
+            const isoWithTzRegex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+            if (!isoWithTzRegex.test(expiresAtStr)) {
+                await fs.promises.unlink(req.file.path);
+                return res.status(400).json({ msg: 'expires_at must be a valid ISO 8601 date-time with explicit timezone (e.g., 2026-12-31T23:59:59Z).' });
+            }
+            const parsed = new Date(expiresAtStr);
+            if (Number.isNaN(parsed.getTime())) {
+                await fs.promises.unlink(req.file.path);
+                return res.status(400).json({ msg: 'Invalid expires_at date.' });
+            }
+            if (parsed <= new Date()) {
+                await fs.promises.unlink(req.file.path);
+                return res.status(400).json({ msg: 'expires_at must be in the future.' });
+            }
+            expiresAt = parsed;
+        }
+///end of alll
         const currentStorage = await File.sum('size_bytes', {
             where: { owner_id: ownerId }
         })
@@ -181,8 +205,9 @@ exports.fileUpload = async (req, res, next) => {
             storage_path: req.file.path,
             size_bytes: req.file.size,
             createdAt: new Date(),
+            expires_at: expiresAt,
         }, {
-            fields: ['owner_id', 'filename', 'mime_type', 'storage_path', 'size_bytes', 'createdAt']
+            fields: ['owner_id', 'filename', 'mime_type', 'storage_path', 'size_bytes', 'createdAt', 'expires_at']
         });
 
         const findUser = await User.findOne({
@@ -212,6 +237,7 @@ exports.fileUpload = async (req, res, next) => {
                 mime_type: savedFile.mime_type,
                 size_bytes: savedFile.size_bytes,
                 created_at: savedFile.created_at,
+                expires_at: savedFile.expires_at,
             },
         });
     } catch (err) {

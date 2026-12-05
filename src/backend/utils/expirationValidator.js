@@ -34,8 +34,12 @@ function validateExpirationDate(rawValue) {
     if (month < 1 || month > 12) {
         return { valid: false, message: 'Invalid expires_at date.' };
     }
-    if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59 || seconds < 0 || seconds > 59) {
-        return { valid: false, message: 'Invalid expires_at date.' };
+    if (
+        offsetHours > 14 ||
+        offsetMinutes > 59 ||
+        (offsetHours === 14 && offsetMinutes !== 0)
+     ) {
+    return { valid: false, message: 'Invalid expires_at date.' };
     }
 
     const isLeapYear = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;

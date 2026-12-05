@@ -4,6 +4,7 @@ const isUtf8TextFile = require('../utils/fileUploadUtils');
 const fs = require('node:fs');
 const path = require('node:path');
 const multer = require('multer');
+const { Op } = require('sequelize');
 const { File, User } = require('../models');
 const sendNotification = require('../services/notificationService');
 const { getReadableFile } = require('../services/fileAccessService');
@@ -97,7 +98,14 @@ exports.getFilebyId = async (req, res, next) => {
     try {
         const ownerId = req?.user?.id || req?.apiUserId;
         const file = await File.findOne({
-            where: { id: fileId, owner_id: ownerId },
+            where: {
+                id: fileId,
+                owner_id: ownerId,
+                [Op.or]: [
+                    { expires_at: null },
+                    { expires_at: { [Op.gt]: new Date() } }
+                ]
+            },
             attributes: ['id', 'filename', 'mime_type', 'size_bytes', 'createdAt']
         });
         if (!file) {

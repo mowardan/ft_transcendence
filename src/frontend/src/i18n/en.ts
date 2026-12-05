@@ -225,6 +225,7 @@ const en = {
       deleteConfirmMessage: "Are you sure you want to delete \"{{name}}\"? This will permanently remove the file from disk and database.",
       deleting: "Deleting...",
       storageFull: "Storage full. Please delete some files to upload more.",
+      unsupportedFile: "This file type is not supported.",
     },
 
     shared: {

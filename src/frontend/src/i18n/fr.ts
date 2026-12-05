@@ -224,7 +224,8 @@ const fr = {
       openNewTab: "Ouvrir dans un nouvel onglet",
       deleteConfirmMessage: "Êtes-vous sûr de vouloir supprimer « {{name}} » ? Cela supprimera définitivement le fichier du disque et de la base de données.",
       deleting: "Suppression en cours...",
-      storageFull: "Stockage plein. Veuillez supprimer certains fichiers pour pouvoir en téléverser d’autres."
+      storageFull: "Stockage plein. Veuillez supprimer certains fichiers pour pouvoir en téléverser d’autres.",
+      unsupportedFile: "Ce type de fichier n’est pas pris en charge.",
     },
 
     shared: {

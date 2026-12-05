@@ -117,6 +117,21 @@ function Files() {
       {
         return { success: false, error: t("files.storageFull") };
       }
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+        "application/pdf",
+        "video/mp4",
+        "video/webm",
+        "text/plain",
+        "text/markdown",
+      ];
+      if(!allowedTypes.includes(file.type))
+      {
+        return { success: false, error: t("files.unsupportedFile") };
+      }
       await uploadPublicFile(file);
       fetchFiles();
       return { success: true };

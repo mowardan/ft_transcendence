@@ -51,7 +51,15 @@ async function runExpiredFileCleanup() {
                     );
                 }
 
-                // Step 2: Lexically validate the intended storage path.
+                // Step 2: Reject relative storage paths. Only absolute paths
+                // are allowed so cleanup never operates on an unintended file.
+                if (!path.isAbsolute(file.storage_path)) {
+                    throw new Error(
+                        `storage_path "${file.storage_path}" is not an absolute path`
+                    );
+                }
+
+                // Step 3: Lexically validate the intended storage path.
                 // path.resolve normalizes the path without touching the filesystem.
                 const lexicalStoragePath = path.resolve(file.storage_path);
                 if (!isPathInsideDirectory(lexicalStoragePath, uploadDirectory)) {

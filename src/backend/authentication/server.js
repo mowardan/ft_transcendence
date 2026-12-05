@@ -5,13 +5,14 @@ require('dotenv').config({
 const app = require('./app');
 const https = require('https');
 const fs = require('node:fs');
-const { runMigrations } = require('./utils/umzug');
+const { runMigrations, ConnectToDB } = require('./utils/umzug');
 
 const port = process.env.BACKEND_PORT || 8081;
 
 
 async function startServer() {
 	try {
+		await ConnectToDB();
 		await runMigrations();
 		const server = https.createServer({
 			key: fs.readFileSync('/run/certs/backend.key'),

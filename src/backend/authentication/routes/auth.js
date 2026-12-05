@@ -52,7 +52,8 @@ const {
   validateAvatarUrl,
   validateFilenamePatch,
   validateIdParameter,
-  validate2FACode
+  validate2FACode,
+  validateFileId
 } = require('../utils/validations');
 const passport = require('passport');
 const { createShare } = require("../controllers/shareController");
@@ -157,7 +158,7 @@ router.get('/shared/with-me', authenticateJWT, getSharedWithMe);
 
 router.get('/shared/by-me',authenticateJWT, getSharedByMe);
 
-router.post('/files/:id/shares', authenticateJWT,validateShareEmail, validateResult, createShare);
+router.post('/files/:id/shares', authenticateJWT, validateShareEmail, validateFileId, validateResult, createShare);
 
 router.post('/2fa/enroll', authenticateJWT, totpController);
 

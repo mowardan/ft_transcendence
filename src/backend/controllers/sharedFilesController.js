@@ -21,7 +21,11 @@ async function getSharedWithMe(req, res, next)
         {
             const file = await File.findOne({
                 where:{
-                    id: share.file_id
+                    id: share.file_id,
+                    [Op.or]: [
+                        { expires_at: null },
+                        { expires_at: { [Op.gt]: new Date() } }
+                    ]
                 },
                  attributes: [
                     'id',
@@ -55,7 +59,11 @@ async function getSharedByMe(req, res, next)
     {
         const files = await File.findAll({
             where:{
-                owner_id: req.user.id
+                owner_id: req.user.id,
+                [Op.or]: [
+                    { expires_at: null },
+                    { expires_at: { [Op.gt]: new Date() } }
+                ]
             },
             attributes: [
                 'id',

@@ -127,6 +127,7 @@ function Files() {
         "video/webm",
         "text/plain",
         "text/markdown",
+        "application/zip"
       ];
       if(!allowedTypes.includes(file.type))
       {

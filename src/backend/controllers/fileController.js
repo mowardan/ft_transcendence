@@ -22,7 +22,8 @@ const allowedMimeTypes = new Set([
     'video/mp4',
     'video/webm',
     'text/plain',
-    'text/markdown'
+    'text/markdown',
+    'application/zip'
 ]);
 
 fs.mkdirSync(uploadDirectory, { recursive: true });
@@ -32,9 +33,10 @@ const upload = multer({
         destination: (_req, _file, callback) => {
             callback(null, uploadDirectory)
         },
-        filename: (_req, _file, callback) => {
-            path.join(crypto.randomUUID())
-            callback(null, path.join(crypto.randomUUID()));
+        filename: (_req, file, callback) => {
+            const fileName = path.join(crypto.randomUUID() + '-' + file.originalname);
+            console.log(fileName);
+            callback(null, fileName);
         }
     }),
     limits: { fileSize: maxFileSize, files: 1 },
@@ -57,6 +59,7 @@ exports.fileUploadMiddleware = (req, res, next) => {
         if (err.code === 'UNSUPPORTED_FILE_TYPE') {
             return res.status(415).json({ message: err.message });
         }
+        console.error(err);
         return res.status(400).json({ message: 'Could not read the uploaded file.' });
     });
 };

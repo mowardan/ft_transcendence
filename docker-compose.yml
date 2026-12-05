@@ -3,6 +3,10 @@ services:
     build : ./nginx
     container_name: nginx
     image: nginx_waf
+    environment:
+      MODSEC_REQ_BODY_LIMIT: "536870912"
+      MODSEC_REQ_BODY_NOFILES_LIMIT: "536870912"
+      ALLOWED_METHODS: "GET HEAD POST OPTIONS DELETE"
     networks:
       - secure_network
     ports:

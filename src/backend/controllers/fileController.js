@@ -8,6 +8,7 @@ const { File, User } = require('../models');
 const sendNotification = require('../services/notificationService');
 const { getReadableFile } = require('../services/fileAccessService');
 const { validateExpirationDate } = require('../utils/expirationValidator');
+const { Op } = require('sequelize');
 const uploadDirectory = path.resolve(
     path.join(__dirname, '/..', '/uploads')
 );
@@ -68,7 +69,13 @@ exports.fileUploadMiddleware = (req, res, next) => {
 
 exports.fileList = async (req, res, next) => {
     const apiUserId = req?.apiUserId || req?.user?.id;
-    const where = { owner_id: apiUserId };
+    const where = {
+        owner_id: apiUserId,
+        [Op.or]: [
+            { expires_at: null },
+            { expires_at: { [Op.gt]: new Date() } }
+        ]
+    };
     try {
         const { count, rows } = await File.findAndCountAll({
             where,

@@ -50,6 +50,10 @@ module.exports = (sequelize, DataTypes) => {
 			allowNull: false,
 			type: DataTypes.DATE,
 		},
+		expires_at: {
+			type: DataTypes.DATE,
+			allowNull: true,
+		},
 	},
 	{
 		sequelize,

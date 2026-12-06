@@ -181,7 +181,7 @@ router.post('/logout', LogoutHandler);
 
 router.delete('/api-key/revoke/:id', authenticateJWT, validateIdParameter, validateResult, revokeApiKey);
 
-router.delete('/shared/:shared', authenticateJWT, validateIdParameter, validateResult, deleteShare);
+router.delete('/shared/:id', authenticateJWT, validateIdParameter, validateResult, deleteShare);
 
 router.delete('/files/:id', authenticateJWT, validateIdParameter, validateResult, deleteFile);
 

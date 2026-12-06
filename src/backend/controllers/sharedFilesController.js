@@ -114,8 +114,7 @@ async function getSharedByMe(req, res, next)
 async function deleteShare(req, res , next)
 {
     try{
-        const shareId = Number(req.params.shareId ?? req.params.shared);
-        const userId = Number(req.user.id);
+        const shareId = Number(req.params.shareId ?? req.params.shared ?? req.params.id);        const userId = Number(req.user.id);
         if(!Number.isInteger(shareId) || shareId <= 0)
         {
             return res.status(400).json({

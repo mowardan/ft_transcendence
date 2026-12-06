@@ -3,8 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { Op } = require('sequelize');
-const db = require('../models');
-const { File, shared, sequelize } = db;
+const { File, shared, sequelize } = require('../models');
 
 const uploadDirectory = path.resolve(__dirname, '../uploads');
 

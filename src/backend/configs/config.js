@@ -7,12 +7,12 @@ const { getSecret } = require('../services/vaultClient');
 
 async function getDatabasePass() {
     const dbPass = await getSecret("database");
-    return dbPass.POSTGRES_PASSWORD;
+    return `"${dbPass.POSTGRES_PASSWORD}"`;
 }
 
 const dbConfig = {
     username : process.env.POSTGRES_USER,
-    password : getDatabasePass(),
+    password : `${getDatabasePass()}`,
     database : process.env.POSTGRES_DB,
     host : process.env.DB_HOST,
     dialect : process.env.DB_DIALECT || 'postgres',

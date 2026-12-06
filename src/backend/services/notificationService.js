@@ -70,10 +70,11 @@ async function sendNotification(user, { event, details }) {
     const { subject, message } = template(details);
 
     await transporter.sendMail({
-        to: user.email,
-        subject,
-        text: `${message}\n\nIf you didn't make this change, contact support.`,
-        html: `<p>If you didn't make this change, contact support</p>`
+      from: process.env.SMTP_USER,
+      to: user.email,
+      subject,
+      text: `${message}\n\nIf you didn't make this change, contact support.`,
+      html: `<p>If you didn't make this change, contact support</p>`
     });
 }
 

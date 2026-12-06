@@ -6,7 +6,7 @@ services:
     environment:
       MODSEC_REQ_BODY_LIMIT: "536870912"
       MODSEC_REQ_BODY_NOFILES_LIMIT: "536870912"
-      ALLOWED_METHODS: "GET HEAD POST OPTIONS DELETE"
+      ALLOWED_METHODS: "GET HEAD POST OPTIONS DELETE PATCH"
     networks:
       - secure_network
     ports:

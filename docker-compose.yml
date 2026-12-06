@@ -138,12 +138,6 @@ services:
       - /dev/disk:/dev/disk:ro
     networks:
       - secure_network
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 15s
     restart: unless-stopped
   prometheus:
     image: prom/prometheus:v3.5.0

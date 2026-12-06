@@ -107,25 +107,9 @@ export async function listPublicFiles(
     params.limit && params.limit > 0 ? `?limit=${params.limit}` : "";
   const endpoint = `/api/auth/files${queryString}`;
 
-<<<<<<< HEAD
-  const res = await fetch(endpoint, {
-=======
   return apiRequest<ApiFileListResponse>(endpoint, {
->>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
     method: "GET",
   });
-<<<<<<< HEAD
-
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => null);
-    throw new Error(
-      errorData?.msg || errorData?.message || errorData?.errors?.[0]?.msg || `Failed to fetch files (${res.status})`
-    );
-  }
-
-  return res.json();
-=======
->>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
 }
 
 // POST /api/auth/files - upload file via multipart

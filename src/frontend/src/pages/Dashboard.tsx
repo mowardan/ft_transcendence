@@ -33,11 +33,7 @@ function Dashboard() {
 
   useEffect(() => {
     fetchDashboardFiles();
-<<<<<<< HEAD
-  }, [fetchDashboardFiles]);
-=======
   }, []);
->>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
 
   useEffect(() => {
     const getResponse = async () => {
@@ -103,8 +99,6 @@ function Dashboard() {
       {
         return { success: false, error: t("files.storageFull") };
       }
-<<<<<<< HEAD
-=======
        const allowedTypes = [
         "image/jpeg",
         "image/png",
@@ -121,7 +115,6 @@ function Dashboard() {
       {
         return { success: false, error: t("files.unsupportedFile") };
       }
->>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
       await uploadPublicFile(file);
       await fetchDashboardFiles();
       return { success: true };

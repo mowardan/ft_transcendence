@@ -143,14 +143,9 @@ function SharedFiles() {
 
   useEffect(() => {
     fetchMyFiles();
-<<<<<<< HEAD
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchSharedLists();
   }, [fetchMyFiles, fetchSharedLists]);
-=======
-    fetchSharedLists();
-  }, []);
->>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
 
   const currentFiles = activeTab === "with-me" ? sharedWithMe : sharedByMe;
 

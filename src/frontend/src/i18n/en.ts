@@ -225,10 +225,7 @@ const en = {
       deleteConfirmMessage: "Are you sure you want to delete \"{{name}}\"? This will permanently remove the file from disk and database.",
       deleting: "Deleting...",
       storageFull: "Storage full. Please delete some files to upload more.",
-<<<<<<< HEAD
-=======
       unsupportedFile: "This file type is not supported.",
->>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
     },
 
     shared: {
@@ -352,8 +349,6 @@ const en = {
       hoursAgo: "{{count}}h ago",
       daysAgo: "{{count}}d ago",
     },
-<<<<<<< HEAD
-=======
 
     terms: {
       badge: "Terms & Rules",
@@ -517,7 +512,6 @@ const en = {
       status429: "A rate limit was exceeded.",
       rateLimitNote: "The /api/v1 routes share a limit of 100 requests per 15 minutes. Upload requests also pass through a separate limit of 10 uploads per 15 minutes. These limits use the client IP address by default, rather than the API key, and return 429 when exceeded.",
     },
->>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
   },
 };
 

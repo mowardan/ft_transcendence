@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -69,7 +69,7 @@ function Files() {
     checkAuth();
   }, [navigate]);
 
-  const fetchFiles = useCallback(async () => {
+  async function fetchFiles() {
 
     setIsLoading(true);
     setError(null);
@@ -84,7 +84,11 @@ function Files() {
     } finally {
       setIsLoading(false);
     }
+<<<<<<< HEAD
   }, []);
+=======
+  }
+>>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
 
   useEffect(() => {
     let ignore = false;
@@ -117,6 +121,25 @@ function Files() {
       {
         return { success: false, error: t("files.storageFull") };
       }
+<<<<<<< HEAD
+=======
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+        "application/pdf",
+        "video/mp4",
+        "video/webm",
+        "text/plain",
+        "text/markdown",
+        "application/zip"
+      ];
+      if(!allowedTypes.includes(file.type))
+      {
+        return { success: false, error: t("files.unsupportedFile") };
+      }
+>>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
       await uploadPublicFile(file);
       fetchFiles();
       return { success: true };

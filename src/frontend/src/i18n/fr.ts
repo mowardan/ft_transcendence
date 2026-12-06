@@ -224,7 +224,12 @@ const fr = {
       openNewTab: "Ouvrir dans un nouvel onglet",
       deleteConfirmMessage: "Êtes-vous sûr de vouloir supprimer « {{name}} » ? Cela supprimera définitivement le fichier du disque et de la base de données.",
       deleting: "Suppression en cours...",
+<<<<<<< HEAD
       storageFull: "Stockage plein. Veuillez supprimer certains fichiers pour pouvoir en téléverser d’autres."
+=======
+      storageFull: "Stockage plein. Veuillez supprimer certains fichiers pour pouvoir en téléverser d’autres.",
+      unsupportedFile: "Ce type de fichier n’est pas pris en charge.",
+>>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
     },
 
     shared: {
@@ -348,6 +353,172 @@ const fr = {
       hoursAgo: "Il y a {{count}} h",
       daysAgo: "Il y a {{count}} j",
     },
+<<<<<<< HEAD
+=======
+
+    terms: {
+      badge: "Conditions & Règles",
+      title: "Conditions d'utilisation",
+      subtitle: "Règles, directives et politique d'utilisation acceptable pour l'utilisation de notre plateforme sécurisée.",
+      effectiveDate: "Date d'effet : Novembre 2026",
+      backToRegister: "Retour à l'inscription",
+      backToLogin: "Retour à la connexion",
+      viewPrivacyPolicy: "Politique de confidentialité",
+      
+      section1Title: "1. Acceptation des conditions",
+      section1Text: "En créant un compte ou en utilisant Secure File Sharing, vous acceptez de vous conformer aux présentes conditions d'utilisation et d'être lié par celles-ci. Si vous n'acceptez pas ces conditions, veuillez ne pas accéder ni utiliser nos services.",
+      
+      section2Title: "2. Responsabilités du compte et sécurité",
+      section2Text: "Pour utiliser le service, vous devez créer un compte avec des informations exactes et à jour. Vous êtes responsable du maintien de la confidentialité de vos identifiants, y compris vos mots de passe et vos jetons d'authentification à deux facteurs. Vous vous engagez à nous signaler immédiatement tout accès non autorisé.",
+      
+      section3Title: "3. Politique d'utilisation acceptable",
+      section3Text: "Vous vous engagez à utiliser Secure File Sharing uniquement à des fins licites. Il vous est strictement interdit de :",
+      section3Item1: "Téléverser, partager ou transmettre des logiciels malveillants, virus, vers, chevaux de Troie ou tout code malveillant.",
+      section3Item2: "Stocker ou distribuer des contenus portant atteinte aux droits de propriété intellectuelle, droits d'auteur ou vie privée d'un tiers.",
+      section3Item3: "Tenter d'accéder sans autorisation à d'autres comptes utilisateurs, serveurs ou infrastructures réseau.",
+      section3Item4: "Abuser des ressources système, contourner les limites de requêtes ou mener des attaques par déni de service.",
+      section3Item5: "Téléverser ou diffuser des contenus illégaux, menaçants, haineux ou préjudiciables.",
+      
+      section4Title: "4. Stockage des fichiers et propriété intellectuelle",
+      section4Text: "Vous conservez l'entière propriété et les droits d'auteur sur les fichiers et documents que vous téléversez. Nous ne revendiquons aucun droit de propriété sur vos fichiers. En téléversant des fichiers, vous certifiez détenir tous les droits et autorisations nécessaires.",
+      
+      section5Title: "5. Disponibilité du service et modifications",
+      section5Text: "Nous nous efforçons d'assurer une disponibilité continue du service. Cependant, le service peut être temporairement suspendu pour des opérations de maintenance, des mises à jour de sécurité ou des imprévus techniques. Nous nous réservons le droit de modifier ou faire évoluer les fonctionnalités.",
+      
+      section6Title: "6. Résiliation et suspension de compte",
+      section6Text: "Nous nous réservons le droit de suspendre ou résilier votre compte immédiatement et sans préavis en cas de non-respect des présentes conditions ou de comportement mettant en péril la sécurité du système ou des utilisateurs. Vous pouvez supprimer votre compte à tout moment dans les Paramètres.",
+      
+      section7Title: "7. Exclusion de garanties et limitation de responsabilité",
+      section7Text: "Le service Secure File Sharing est fourni « EN L'ÉTAT » et « SELON DISPONIBILITÉ », sans garantie d'aucune sorte. Dans les limites autorisées par la loi applicable, nous déclinons toute responsabilité pour tout dommage indirect, perte de données ou interruption de service.",
+      
+      section8Title: "8. Modification des conditions",
+      section8Text: "Nous pouvons modifier ces conditions d'utilisation périodiquement. En cas de mise à jour importante, la date de révision sera modifiée sur cette page. La poursuite de l'utilisation de la plateforme vaut acceptation des conditions révisées.",
+      
+      section9Title: "9. Contact",
+      section9Text: "Pour toute question relative aux présentes conditions d'utilisation, veuillez contacter notre équipe d'assistance via votre tableau de bord ou les canaux de support.",
+    },
+
+    privacy: {
+      badge: "Confidentialité & Protection des données",
+      title: "Politique de confidentialité",
+      subtitle: "Comment nous collectons, utilisons, protégeons et gérons vos informations personnelles et fichiers.",
+      effectiveDate: "Date d'effet : Novembre 2026",
+      backToRegister: "Retour à l'inscription",
+      backToLogin: "Retour à la connexion",
+      viewTermsOfService: "Conditions d'utilisation",
+      
+      section1Title: "1. Informations que nous collectons",
+      section1Text: "Nous collectons uniquement les informations indispensables pour assurer, sécuriser et améliorer nos services de partage de fichiers :",
+      section1Item1: "Informations de compte : Nom complet, adresse e-mail et identifiants chiffrés (hachés via bcrypt).",
+      section1Item2: "Fichiers téléversés et métadonnées : Vos fichiers, noms d'origine, tailles, types MIME et autorisations de partage.",
+      section1Item3: "Journaux techniques et de sécurité : Adresses IP, horodatages d'accès, données relatives au navigateur et historique d'authentification pour la prévention des intrusions.",
+      section1Item4: "Données OAuth : En cas de connexion avec Google, nous recevons uniquement vos informations de profil de base (e-mail et nom) pour valider votre identité.",
+      
+      section2Title: "2. Utilisation de vos informations",
+      section2Text: "Nous utilisons les données collectées aux fins exclusives suivantes :",
+      section2Item1: "Authentifier votre identité, gérer vos sessions et sécuriser votre compte avec l'authentification à deux facteurs (TOTP).",
+      section2Item2: "Stocker, organiser, prévisualiser et transmettre vos fichiers en toute sécurité aux destinataires choisis.",
+      section2Item3: "Vous transmettre des alertes transactionnelles, telles que les liens de confirmation d'e-mail et alertes de sécurité.",
+      section2Item4: "Veiller à la sécurité de la plateforme, détecter les abus et empêcher les attaques ou diffusions de malwares.",
+      section2Item5: "Nous ne vendons, ne louons et ne commercialisons JAMAIS vos données personnelles ou vos fichiers à des tiers ou annonceurs.",
+      
+      section3Title: "3. Protection de vos données personnelles",
+      section3Text: "La sécurité est au cœur de notre architecture. Nous appliquons des normes industrielles rigoureuses :",
+      section3Item1: "Chiffrement en transit : Toutes les communications et tous les transferts sont chiffrés avec les protocoles TLS/HTTPS.",
+      section3Item2: "Sécurité des identifiants : Vos mots de passe sont salés et hachés avec bcrypt ; aucun mot de passe en clair n'est stocké.",
+      section3Item3: "Authentification à deux facteurs : Support complet du TOTP pour une sécurité renforcée de votre compte.",
+      section3Item4: "Contrôle d'accès strict : Middleware d'authentification JWT pour garantir que seuls les destinataires désignés peuvent accéder aux fichiers.",
+      section3Item5: "Défense active : Limitation de débit (rate limiting), cookies sécurisés HTTP-only et protection contre le piratage.",
+      
+      section4Title: "4. Partage de données et tiers",
+      section4Text: "Nous ne partageons aucune de vos données personnelles ou fichiers avec des tiers, sauf : (a) sur votre ordre explicite lors du partage d'un fichier avec un autre utilisateur ; (b) en réponse à une obligation légale impérative ; ou (c) avec les services d'authentification (ex. Google OAuth) strictement nécessaires à votre connexion.",
+      
+      section5Title: "5. Vos droits et contrôle de vos données",
+      section5Text: "Vous disposez d'un contrôle total sur vos données :",
+      section5Item1: "Accès et consultation : Vous pouvez visualiser votre profil, vos fichiers et vos partages en temps réel sur le tableau de bord.",
+      section5Item2: "Rectification : Vous pouvez modifier vos informations de profil et mot de passe à tout moment dans les Paramètres.",
+      section5Item3: "Suppression de fichiers : Vous pouvez supprimer un fichier à tout moment. La suppression est immédiate et irréversible.",
+      section5Item4: "Suppression du compte : Vous avez le droit de demander l'effacement complet de votre compte et de toutes vos données associées.",
+      
+      section6Title: "6. Cookies et stockage local",
+      section6Text: "Nous utilisons des cookies et le stockage local exclusivement pour des besoins fonctionnels : maintenir votre session connectée et mémoriser votre langue préférée. Nous n'utilisons aucun cookie de ciblage publicitaire ou traceur tiers.",
+      
+      section7Title: "7. Conservation des données",
+      section7Text: "Vos données et fichiers sont conservés tant que votre compte reste actif. Lorsque vous supprimez un fichier ou fermez votre compte, les données sont définitivement purgées de nos bases et systèmes de stockage.",
+      
+      section8Title: "8. Évolution de la politique de confidentialité",
+      section8Text: "Cette politique peut être mise à jour pour refléter les évolutions légales ou techniques. Toute modification sera publiée sur cette page avec indication de la date de mise à jour.",
+      
+      section9Title: "9. Contact",
+      section9Text: "Pour toute question ou demande relative à vos données personnelles et à votre vie privée, contactez notre équipe via votre espace utilisateur ou par e-mail d'assistance.",
+    },
+
+    apiDoc: {
+      badge: "Référence développeur",
+      title: "API publique Secure File Sharing",
+      subtitle: "Documentation des points de terminaison pour les clés d'API et les fichiers, ainsi que les limites de débit actuelles.",
+      basePathLabel: "Chemin de base : /api/v1",
+      backToApp: "Retour à l'application",
+      backToSettings: "Paramètres",
+      manageApiKeys: "Gérer les clés d'API",
+
+      section1Title: "1. Clés d'API",
+      section1Text: "Les clés d'API sont créées et révoquées via l'API authentifiée de l'application. Ces routes nécessitent le cookie de connexion habituel ; l'en-tête X-API-Key n'est pas utilisé ici.",
+      generateKeyTitle: "1.1 Générer une clé",
+      generateKeyDesc: "La requête peut inclure un nom d'affichage facultatif (s'il est omis, le nom d'utilisateur est utilisé). En cas de succès, la réponse retourne 201 Created.",
+      generateKeyNote: "Le serveur stocke un hachage SHA-256 de la clé, jamais la clé brute. Enregistrez randomKey lors de sa génération ; il ne pourra plus être récupéré ensuite. Utilisez apiId pour révoquer la clé.",
+      revokeKeyTitle: "1.2 Révoquer une clé",
+      revokeKeyDesc: "Seul le propriétaire connecté peut révoquer la clé. Le succès retourne 200 ; une clé inconnue ou appartenant à un autre utilisateur retourne 400. Une clé révoquée reçoit 401 Unauthorized.",
+      revokeKeyNote: "Il n'existe aucun point de terminaison pour lister les clés d'API existantes. La réponse de génération fournit l'apiId de la clé.",
+
+      section2Title: "2. API publique des fichiers",
+      section2Text: "Le chemin de base de l'API publique est /api/v1. Incluez l'en-tête X-API-Key dans chaque requête. La clé identifie le propriétaire ; le serveur définit owner_id à partir de la clé afin que les clients ne puissent pas choisir de propriétaire ni de chemin de stockage. Utilisez HTTPS en production.",
+      tableColMethodPath: "Méthode et chemin",
+      tableColDescription: "Fonction",
+      endpointListDesc: "Liste les fichiers appartenant à l'utilisateur de la clé d'API.",
+      endpointGetDesc: "Récupère les métadonnées d'un fichier détenu.",
+      endpointUploadDesc: "Téléverse un fichier et enregistre ses métadonnées.",
+      endpointRenameDesc: "Modifie le nom d'affichage d'un fichier détenu.",
+      endpointDeleteDesc: "Supprime un fichier détenu et ses données stockées.",
+
+      listFilesTitle: "2.1 Lister les fichiers",
+      listFilesDesc: "En cas de succès, retourne 200 OK avec tous les fichiers du propriétaire :",
+      listFilesNote: "La réponse omet le chemin de stockage et l'ID du propriétaire. Elle retourne tous les fichiers en une seule réponse ; la pagination n'est pas implémentée.",
+
+      getFileTitle: "2.2 Récupérer un fichier",
+      getFileDesc: "En cas de succès, retourne 200 OK avec les métadonnées dans un objet files :",
+      getFileNote: "La propriété s'appelle files bien qu'elle contienne un seul fichier. Un fichier introuvable ou n'appartenant pas à l'utilisateur retourne 404 Not Found.",
+
+      uploadFileTitle: "2.3 Téléverser un fichier",
+      uploadFileDesc: "Envoyez un fichier en multipart/form-data avec le champ file :",
+      uploadFileLimits: "Le serveur accepte un fichier jusqu'à 512 Mio. Les types MIME autorisés sont JPEG, PNG, GIF, WebP, PDF, MP4, WebM et texte brut (text/plain). Multer vérifie le type MIME ; pour les fichiers non textuels, file-type vérifie la signature réelle, et les fichiers texte doivent être en UTF-8 valide. Les envois rejetés sont supprimés du disque.",
+      uploadFileSuccess: "En cas de succès, retourne 201 Created :",
+      uploadFileNote: "Le serveur attribue le nom de stockage et le propriétaire. Il utilise le nom de base du fichier original (tronqué à 255 caractères) ; les clients ne peuvent pas choisir le chemin disque.",
+
+      renameFileTitle: "2.4 Renommer un fichier",
+      renameFileDesc: "Modifie le nom affiché aux utilisateurs sans changer le nom aléatoire sur le disque.",
+      renameFileRules: "L'ID doit être un entier positif. Le nom doit être non vide (max 255 caractères), sans séparateurs de chemin ni caractères de contrôle ; les espaces en début et fin sont supprimés. Seul le propriétaire peut renommer. Retourne 200 OK (ou {\"msg\":\"Filename is unchanged.\"} s'il est identique).",
+
+      deleteFileTitle: "2.5 Supprimer un fichier",
+      deleteFileDesc: "Utilisez l'id retourné lors du téléversement ou dans la liste des fichiers :",
+      deleteFileNote: "Le serveur vérifie l'ID et le propriétaire, supprime l'entrée en base de données, tente de supprimer le fichier sur disque et retourne 204 No Content sans corps de réponse.",
+
+      section3Title: "3. Erreurs et limitation de débit",
+      tableColStatus: "Statut",
+      tableColMeaning: "Signification",
+      status200: "Requête réussie.",
+      status201: "Fichier téléversé ou clé d'API générée.",
+      status204: "Fichier supprimé ; corps de réponse vide.",
+      status400: "Paramètre requis manquant ou invalide ; cible de révocation introuvable pour cet utilisateur.",
+      status401: "Clé d'API manquante, invalide ou révoquée.",
+      status404: "Fichier inexistant ou n'appartenant pas à cet utilisateur.",
+      status409: "Un fichier portant le même nom d'affichage existe déjà pour ce propriétaire.",
+      status413: "Le fichier dépasse 512 Mio.",
+      status415: "Type MIME non autorisé, non reconnu ou ne correspondant pas au contenu.",
+      status429: "Limite de débit dépassée.",
+      rateLimitNote: "Les routes /api/v1 partagent une limite de 100 requêtes par 15 minutes. Les téléversements ont également une limite distincte de 10 envois par 15 minutes, basée par défaut sur l'adresse IP du client, et retournent 429 en cas de dépassement.",
+    },
+>>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
   },
 };
 

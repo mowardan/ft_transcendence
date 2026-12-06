@@ -225,6 +225,10 @@ const en = {
       deleteConfirmMessage: "Are you sure you want to delete \"{{name}}\"? This will permanently remove the file from disk and database.",
       deleting: "Deleting...",
       storageFull: "Storage full. Please delete some files to upload more.",
+<<<<<<< HEAD
+=======
+      unsupportedFile: "This file type is not supported.",
+>>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
     },
 
     shared: {
@@ -348,6 +352,172 @@ const en = {
       hoursAgo: "{{count}}h ago",
       daysAgo: "{{count}}d ago",
     },
+<<<<<<< HEAD
+=======
+
+    terms: {
+      badge: "Terms & Rules",
+      title: "Terms of Service",
+      subtitle: "Rules, guidelines, and acceptable use policies for using our secure file sharing platform.",
+      effectiveDate: "Effective Date: November 2026",
+      backToRegister: "Back to Register",
+      backToLogin: "Back to Login",
+      viewPrivacyPolicy: "Privacy Policy",
+      
+      section1Title: "1. Acceptance of Terms",
+      section1Text: "By registering for an account or using Secure File Sharing, you agree to comply with and be bound by these Terms of Service. If you do not agree to these terms, please do not access or use our services.",
+      
+      section2Title: "2. Account Responsibilities & Security",
+      section2Text: "To access the service, you must create an account with accurate and up-to-date information. You are responsible for maintaining the confidentiality of your account credentials, including passwords and two-factor authentication tokens. You agree to notify us immediately of any unauthorized access or security breach.",
+      
+      section3Title: "3. Acceptable Use Policy",
+      section3Text: "You agree to use Secure File Sharing only for lawful purposes. You shall not:",
+      section3Item1: "Upload, share, or transmit any malware, viruses, worms, trojans, or malicious code.",
+      section3Item2: "Store or distribute materials that infringe on intellectual property, copyright, trademark, or privacy rights of any third party.",
+      section3Item3: "Attempt to gain unauthorized access to other user accounts, servers, or network infrastructure.",
+      section3Item4: "Abuse system resources, circumvent rate limits, or engage in automated scraping or denial-of-service attempts.",
+      section3Item5: "Upload or transmit illegal, harassing, threatening, or harmful content.",
+      
+      section4Title: "4. File Storage & Intellectual Property",
+      section4Text: "You retain all rights, title, and interest in and to the files and documents you upload. We do not claim ownership over any user-uploaded files. By uploading files, you represent and warrant that you hold all required rights and permissions to share and store such content.",
+      
+      section5Title: "5. Service Availability & Modifications",
+      section5Text: "We endeavor to ensure uninterrupted availability of the platform. However, service may occasionally be suspended for routine maintenance, security upgrades, or unforeseen disruptions. We reserve the right to modify or discontinue features at our discretion.",
+      
+      section6Title: "6. Account Termination",
+      section6Text: "We reserve the right to suspend or terminate your account and access to the service immediately, without prior notice, if you breach any provision of these Terms or engage in conduct that threatens the security of the platform or other users. You may terminate your account at any time via Settings.",
+      
+      section7Title: "7. Disclaimers & Limitation of Liability",
+      section7Text: "Secure File Sharing is provided on an 'AS IS' and 'AS AVAILABLE' basis without warranty of any kind, whether express or implied. To the maximum extent permitted by applicable law, we shall not be liable for any indirect, incidental, special, exemplary, consequential, or punitive damages resulting from loss of data, unauthorized access, or service interruption.",
+      
+      section8Title: "8. Amendments to Terms",
+      section8Text: "We may revise these Terms of Service from time to time. When significant changes occur, we will update the effective date on this page. Your continued use of the platform constitutes your agreement to any revisions.",
+      
+      section9Title: "9. Contact Information",
+      section9Text: "If you have any questions or concerns regarding these Terms of Service, please contact our administrative team via your dashboard or support channels.",
+    },
+
+    privacy: {
+      badge: "Privacy & Data Protection",
+      title: "Privacy Policy",
+      subtitle: "How we collect, use, protect, and handle your personal information and uploaded files.",
+      effectiveDate: "Effective Date: November 2026",
+      backToRegister: "Back to Register",
+      backToLogin: "Back to Login",
+      viewTermsOfService: "Terms of Service",
+      
+      section1Title: "1. Information We Collect",
+      section1Text: "We collect only the information necessary to provide, protect, and improve our secure file sharing services:",
+      section1Item1: "Account Information: Your full name, email address, and encrypted credentials (hashed using bcrypt).",
+      section1Item2: "Uploaded Files & Metadata: Files you upload, original filenames, file sizes, MIME types, and recipient share permissions.",
+      section1Item3: "Security & Technical Logs: IP addresses, access timestamps, browser/device user-agent details, and authentication attempt logs used solely for intrusion detection and session security.",
+      section1Item4: "OAuth Data: When signing in via Google, we receive basic profile info (email and display name) strictly to verify your identity.",
+      
+      section2Title: "2. How We Use Your Information",
+      section2Text: "We use the collected information for the following specific purposes:",
+      section2Item1: "To authenticate your identity, manage active sessions, and safeguard your account with Two-Factor Authentication (TOTP).",
+      section2Item2: "To store, display, manage, and deliver your files securely to your chosen recipients.",
+      section2Item3: "To send transactional communications, such as email verification links and critical security alerts.",
+      section2Item4: "To enforce platform security, detect abusive patterns, and prevent unauthorized access or malware dissemination.",
+      section2Item5: "We NEVER sell, monetize, rent, or trade your personal information or uploaded content to third-party advertisers or data brokers.",
+      
+      section3Title: "3. How We Protect Your Personal Information",
+      section3Text: "Security is the cornerstone of our platform. We implement rigorous industry-standard measures to safeguard your personal data:",
+      section3Item1: "Encryption in Transit: All data transferred between your browser and our servers is encrypted using modern TLS/HTTPS protocols.",
+      section3Item2: "Credential Security: Passwords are salted and hashed with strong bcrypt work factors; plain text passwords are never stored or logged.",
+      section3Item3: "Two-Factor Authentication: We support time-based one-time passwords (TOTP) to provide multi-factor login defense.",
+      section3Item4: "Access Control & Segregation: Strict JWT authentication and authorization checks ensure files can only be accessed by the owner or authorized recipients.",
+      section3Item5: "Defensive Measures: Endpoints are protected by rate limiting, secure HTTP-only cookies, and CSRF protection to guard against brute-force attacks.",
+      
+      section4Title: "4. Data Sharing & Third-Party Services",
+      section4Text: "We do not disclose your personal information or uploaded files to external entities, except in the following limited circumstances: (a) with your explicit direction when sharing files with designated users; (b) to comply with valid legal processes or court orders; or (c) with essential identity providers (like Google OAuth) solely to fulfill authentication requests you initiate.",
+      
+      section5Title: "5. Your Rights & Data Controls",
+      section5Text: "You have complete control over your personal data on our platform:",
+      section5Item1: "Access & Inspection: You can view all your account details, uploaded files, and active shares directly from your dashboard.",
+      section5Item2: "Rectification: You can update your profile name and password anytime in your Settings.",
+      section5Item3: "File Deletion: You can delete any uploaded file at any time. Deleted files are immediately removed from active access.",
+      section5Item4: "Account Erasure: You have the right to request full erasure of your account and associated personal data.",
+      
+      section6Title: "6. Cookies & Local Storage",
+      section6Text: "We use cookies and browser storage strictly for functional purposes: maintaining your authenticated login session and remembering your interface preferences (such as selected language). We do not use third-party tracking or advertising cookies.",
+      
+      section7Title: "7. Data Retention",
+      section7Text: "Your personal data and uploaded files are retained only for as long as your account is active and you choose to keep them. When an account or file is deleted, it is permanently purged from our primary database and storage systems.",
+      
+      section8Title: "8. Privacy Policy Updates",
+      section8Text: "We may update this Privacy Policy periodically to reflect technological improvements or legal requirements. Any modifications will be posted here with an updated effective date.",
+      
+      section9Title: "9. Contact Us",
+      section9Text: "If you have questions, inquiries, or privacy requests regarding your personal information, please contact our data protection team via your account dashboard or support email.",
+    },
+
+    apiDoc: {
+      badge: "Developer Reference",
+      title: "Secure File Sharing Public API",
+      subtitle: "Documentation for the implemented API-key and file endpoints, plus the current rate-limiting rules.",
+      basePathLabel: "Base Path: /api/v1",
+      backToApp: "Back to App",
+      backToSettings: "Settings",
+      manageApiKeys: "Manage API Keys",
+
+      section1Title: "1. API Keys",
+      section1Text: "API keys are created and revoked through the authenticated application API. These routes require the user's normal login cookie; the X-API-Key header is not used for them.",
+      generateKeyTitle: "1.1 Generate a Key",
+      generateKeyDesc: "The request may include an optional display name (if omitted, the username is used). Success returns 201 Created.",
+      generateKeyNote: "The server stores a SHA-256 hash of the key, not the raw key. Save randomKey when it is returned; it cannot be retrieved later. Use apiId to revoke that key.",
+      revokeKeyTitle: "1.2 Revoke a Key",
+      revokeKeyDesc: "Only the logged-in owner can revoke the key. Success returns 200; an unknown key or a key belonging to another user returns 400. A revoked key can no longer call the public file API and receives 401 Unauthorized.",
+      revokeKeyNote: "There is no endpoint to list existing API keys. The generation response is the source of the key's apiId.",
+
+      section2Title: "2. Public File API",
+      section2Text: "The public API base path is /api/v1. Include the X-API-Key header with every request. The key identifies the owner; the server sets owner_id from the key so clients cannot choose an owner or send a storage path. Use HTTPS for deployed requests.",
+      tableColMethodPath: "Method & Path",
+      tableColDescription: "What it does",
+      endpointListDesc: "Lists files owned by the API-key user.",
+      endpointGetDesc: "Gets metadata for one owned file.",
+      endpointUploadDesc: "Uploads one file and stores its metadata.",
+      endpointRenameDesc: "Changes the display filename of one owned file.",
+      endpointDeleteDesc: "Deletes one owned file and its stored data.",
+
+      listFilesTitle: "2.1 List Files",
+      listFilesDesc: "Success returns 200 OK with all files owned by the key owner:",
+      listFilesNote: "The response omits the storage path and owner ID. It returns all files for the key owner in one response; pagination is not implemented.",
+
+      getFileTitle: "2.2 Get One File",
+      getFileDesc: "Success returns 200 OK with metadata in a files object:",
+      getFileNote: "The response property is named files even though it contains one file. A missing file or a file not owned by the API-key user returns 404 Not Found.",
+
+      uploadFileTitle: "2.3 Upload a File",
+      uploadFileDesc: "Send one file as multipart/form-data using the field name file:",
+      uploadFileLimits: "The server accepts one file up to 512 MiB. Allowed MIME types are JPEG, PNG, GIF, WebP, PDF, MP4, WebM, and plain text (text/plain). Multer checks the submitted MIME type. For non-text files, file-type checks the file signature and the detected MIME type must match; plain-text files must contain valid UTF-8. Rejected uploads are removed from disk.",
+      uploadFileSuccess: "Success returns 201 Created:",
+      uploadFileNote: "The server assigns the storage name and owner. It uses the original filename's basename as display metadata, truncated to 255 characters; clients cannot select the disk storage path.",
+
+      renameFileTitle: "2.4 Rename a File",
+      renameFileDesc: "This changes the filename shown to users. It does not rename the random storage name on disk.",
+      renameFileRules: "The ID must be a positive integer. The filename must be a non-empty string of at most 255 characters and cannot contain path separators or control characters; leading and trailing spaces are removed. Only the file owner can rename the file. Success returns 200 OK (or {\"msg\":\"Filename is unchanged.\"} if identical).",
+
+      deleteFileTitle: "2.5 Delete a File",
+      deleteFileDesc: "Use the id returned by the upload response or file list:",
+      deleteFileNote: "The server checks the file ID and owner, deletes the database row, attempts to remove the disk file, and returns 204 No Content with an empty response body. A missing disk file is treated as already removed.",
+
+      section3Title: "3. Errors & Rate Limiting",
+      tableColStatus: "Status",
+      tableColMeaning: "Meaning",
+      status200: "Request succeeded.",
+      status201: "File uploaded or API key generated.",
+      status204: "File deleted; response body is empty.",
+      status400: "Required input is missing or invalid; revocation target was not found for this user.",
+      status401: "API key is missing, invalid, or revoked.",
+      status404: "File does not exist or is not owned by this API-key user.",
+      status409: "A file with the same display filename already exists for this owner.",
+      status413: "File is larger than 512 MiB.",
+      status415: "File MIME type is not allowed, is not recognized, or does not match its contents.",
+      status429: "A rate limit was exceeded.",
+      rateLimitNote: "The /api/v1 routes share a limit of 100 requests per 15 minutes. Upload requests also pass through a separate limit of 10 uploads per 15 minutes. These limits use the client IP address by default, rather than the API key, and return 429 when exceeded.",
+    },
+>>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
   },
 };
 

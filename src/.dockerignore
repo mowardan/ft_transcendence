@@ -1,6 +1,10 @@
+<<<<<<< HEAD
 /backend/authentication/node_modules
 /backend/authentication/node_modules/*
 /backend/authentication/.env.example
+=======
+/backend/node_modules
+>>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
 /frontend/node_modules
 /frontend/dist
 Dockerfile

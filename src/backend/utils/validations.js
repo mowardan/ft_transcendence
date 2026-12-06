@@ -73,6 +73,12 @@ exports.validateIdParameter = [
     .withMessage("ID must be a positive integer."),
 ]
 
+exports.validateFileId = [
+  param("id")
+    .isInt({ min: 1 })
+    .withMessage("ID must be a positive integer.")
+]
+
 exports.validateFilenamePatch = [
   param("id")
     .isInt({ min: 1 })

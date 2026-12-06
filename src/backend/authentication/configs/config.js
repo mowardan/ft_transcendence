@@ -1,3 +1,6 @@
+
+const { getSecret } = require('../services/vaultClient')
+
 require('dotenv').config({
     quiet: true
 });
@@ -15,6 +18,12 @@ require('dotenv').config({
 // }
 
 // test();
+
+async function getDatabasePass() {
+    const dbPass = await getSecret("database");
+    console.log(dbPass);
+}
+getDatabasePass();
 const dbConfig = {
     username : process.env.POSTGRES_USER,
     password : process.env.POSTGRES_PASSWORD,

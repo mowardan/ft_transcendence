@@ -52,7 +52,8 @@ const {
   validateAvatarUrl,
   validateFilenamePatch,
   validateIdParameter,
-  validate2FACode
+  validate2FACode,
+  validateFileId
 } = require('../utils/validations');
 const passport = require('passport');
 const { createShare } = require("../controllers/shareController");
@@ -151,13 +152,13 @@ router.get('/me', authenticateJWT, profile);
 
 router.post('/resend-verification', limiterResendVerification, validateEmail, validateResult, resendVerification);
 
-router.get('/files/:id/download', authenticateJWT, downloadFile);
+router.get('/files/:id/download', authenticateJWT, validateIdParameter, validateResult, downloadFile);
 
 router.get('/shared/with-me', authenticateJWT, getSharedWithMe);
 
 router.get('/shared/by-me',authenticateJWT, getSharedByMe);
 
-router.post('/files/:id/shares', authenticateJWT,validateShareEmail, validateResult, createShare);
+router.post('/files/:id/shares', authenticateJWT, validateShareEmail, validateFileId, validateResult, createShare);
 
 router.post('/2fa/enroll', authenticateJWT, totpController);
 
@@ -180,7 +181,7 @@ router.post('/logout', LogoutHandler);
 
 router.delete('/api-key/revoke/:id', authenticateJWT, validateIdParameter, validateResult, revokeApiKey);
 
-router.delete('/shared/:shared', authenticateJWT, deleteShare);
+router.delete('/shared/:shared', authenticateJWT, validateIdParameter, validateResult, deleteShare);
 
 router.delete('/files/:id', authenticateJWT, validateIdParameter, validateResult, deleteFile);
 

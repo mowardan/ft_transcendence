@@ -18,11 +18,13 @@ router.post('/resend-verification', limiterEmailVerification, resendVerification
 
 router.post('/forget-password', limiterForgotPassword, validateEmail, validateResult, sendPasswordResetEmail);
 
-router.get('/reset-password', LinkVerification, (req, res) => {
-    res.sendStatus(200);
+router.get('/reset-password', LinkVerification, (_req, res) => {
+    res.status(200).json({
+        msg: 'this is the reset-password page.'
+    });
 });
 
-router.patch('/reset-password',limiterResetPassword ,passwordValidator, validateResult, LinkVerification, resetPassword);
+router.patch('/reset-password', limiterResetPassword ,passwordValidator, validateResult, LinkVerification, resetPassword);
 
 router.get('/reset-password/failed', (req, res) => {
     return res.sendFile(

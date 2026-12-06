@@ -4,8 +4,6 @@ require('dotenv').config({
     quiet: true
 });
 
-
-
 const { Umzug, SequelizeStorage } = require("umzug");
 
 const sequelize = new Sequelize(
@@ -30,7 +28,6 @@ const migratorConfig = new Umzug({
     },
     context: sequelize.getQueryInterface(),
     storage: new SequelizeStorage({ sequelize }),
-    logger: undefined
 });
 
 

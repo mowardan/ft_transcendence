@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import {
@@ -20,7 +20,7 @@ function Dashboard() {
   const [totalFilesCount, setTotalFilesCount] = useState<number>(0);
   const [sharedWithMeCount, setSharedWithMeCount] = useState<number>(0);
 
-  const fetchDashboardFiles = useCallback(async () => {
+  const fetchDashboardFiles = async () => {
     try {
       const res = await listPublicFiles({ limit: 100 });
       const fetchedFiles = res.files || [];
@@ -29,11 +29,15 @@ function Dashboard() {
     } catch (err) {
       console.warn("Could not load files for dashboard:", err);
     }
-  }, []);
+  };
 
   useEffect(() => {
     fetchDashboardFiles();
+<<<<<<< HEAD
   }, [fetchDashboardFiles]);
+=======
+  }, []);
+>>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
 
   useEffect(() => {
     const getResponse = async () => {
@@ -99,6 +103,25 @@ function Dashboard() {
       {
         return { success: false, error: t("files.storageFull") };
       }
+<<<<<<< HEAD
+=======
+       const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+        "application/pdf",
+        "video/mp4",
+        "video/webm",
+        "text/plain",
+        "text/markdown",
+        "application/zip"
+      ];
+      if(!allowedTypes.includes(file.type))
+      {
+        return { success: false, error: t("files.unsupportedFile") };
+      }
+>>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
       await uploadPublicFile(file);
       await fetchDashboardFiles();
       return { success: true };

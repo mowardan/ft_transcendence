@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Users,
@@ -113,7 +113,7 @@ function SharedFiles() {
   const [validationError, setValidationError] = useState<string | null>(null);
   const [isSharing, setIsSharing] = useState(false);
 
-  const fetchMyFiles = useCallback(async () => {
+  async function fetchMyFiles() {
     try {
       const res = await listPublicFiles({ limit: 100 });
       const files = res.files || [];
@@ -125,9 +125,9 @@ function SharedFiles() {
       console.warn("Could not load user files for sharing:", err);
       setMyFiles([]);
     }
-  }, []);
+  }
 
-  const fetchSharedLists = useCallback(async () => {
+  async function fetchSharedLists() {
     setListLoading(true);
     setListError(null);
     try {
@@ -139,13 +139,18 @@ function SharedFiles() {
     } finally {
       setListLoading(false);
     }
-  }, []);
+  }
 
   useEffect(() => {
     fetchMyFiles();
+<<<<<<< HEAD
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchSharedLists();
   }, [fetchMyFiles, fetchSharedLists]);
+=======
+    fetchSharedLists();
+  }, []);
+>>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
 
   const currentFiles = activeTab === "with-me" ? sharedWithMe : sharedByMe;
 
@@ -499,7 +504,6 @@ function SharedFiles() {
                     id="modal-expires-input"
                     type="datetime-local"
                     value={expiresAt}
-                    // eslint-disable-next-line react-hooks/purity
                     min={new Date(Date.now() + 60000).toISOString().slice(0, 16)}
                     onChange={(e) => setExpiresAt(e.target.value)}
                   />

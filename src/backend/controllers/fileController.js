@@ -174,6 +174,12 @@ exports.fileUpload = async (req, res, next) => {
             return res.status(400).json({ msg: expirationResult.message });
         }
         expiresAt = expirationResult.date;
+
+        // Default to 1 year expiration if not provided
+        if (!expiresAt) {
+            expiresAt = new Date();
+            expiresAt.setFullYear(expiresAt.getFullYear() + 1);
+        }
         const currentStorage = await File.sum('size_bytes', {
             where: { owner_id: ownerId }
         })

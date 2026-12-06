@@ -19,6 +19,12 @@ services:
       - ./certs/server.key:/etc/nginx/certs/server.key:ro
       - ./certs/server.crt:/etc/nginx/certs/server.crt:ro
       - ./certs/backend.crt:/etc/nginx/certs/backend.crt:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -k -sf https://127.0.0.1:8443/health/live || wget -q --no-check-certificate -O /dev/null https://127.0.0.1:8443/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped
   status:
     build: ./status
@@ -113,6 +119,12 @@ services:
       - secure_network
     depends_on:
       - backend
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     restart: unless-stopped
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.52.1
@@ -126,6 +138,12 @@ services:
       - /dev/disk:/dev/disk:ro
     networks:
       - secure_network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     restart: unless-stopped
   prometheus:
     image: prom/prometheus:v3.5.0
@@ -137,6 +155,12 @@ services:
       - ${HOME}/monitoring-data/prometheus:/prometheus
     networks:
       - secure_network
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:9090/-/healthy"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     restart: unless-stopped
     depends_on:
       - cadvisor
@@ -154,6 +178,12 @@ services:
       - '/sys:/host/sys:ro'
     networks:
       - secure_network
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:9100/metrics"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
   grafana:
     image: grafana/grafana:12.2.0
     container_name: grafana
@@ -173,6 +203,12 @@ services:
       - secure_network
     depends_on:
       - prometheus
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
 
 networks:
   secure_network:

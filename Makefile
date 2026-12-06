@@ -5,10 +5,15 @@ COMPOSE_FILE = docker-compose.yml
 
 all: up
 
-aistor:
-	@$(COMPOSE) up -d aistor-server
-up:
+up: vault-init
 	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --build
+	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --force-recreate backend
+
+vault:
+	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --build vault
+
+vault-init: vault
+	@bash ./scripts/init-vault.sh
 
 down:
 	@$(COMPOSE) -f $(COMPOSE_FILE) down
@@ -29,11 +34,11 @@ ps:
 	@$(COMPOSE) -f $(COMPOSE_FILE) ps
 
 clean: down
-	docker system prune -f
 
-fclean: down
-	docker system prune -a --volumes -f
+fclean:
+	@echo "Removing this Compose project's containers, images, networks, and volumes; Vault data will be erased."
+	@$(COMPOSE) -f $(COMPOSE_FILE) down --rmi local --volumes --remove-orphans
 
-re: fclean all
+re: down up
 
-.PHONY: all build up down stop start restart logs ps clean fclean re
+.PHONY: all  up vault-init vault down stop start restart logs ps clean fclean re

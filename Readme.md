@@ -1,4 +1,45 @@
-> **Current status:** Frontend-only. The UI currently works without a backend. Persistent storage, authentication, sharing, and API communication will be connected later.
+> **Current status:** This repository includes the frontend, backend, PostgreSQL, and a local Vault service. The steps below describe the development Compose setup; they are not a production deployment guide.
+
+## Local backend and Vault setup
+
+The default `make` target starts the development stack and bootstraps Vault before starting the backend.
+
+1. Copy the environment template and set at least the PostgreSQL values:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Set non-empty `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` values in `.env`. Add any application credentials needed for the features you plan to demo.
+
+2. Build and start the project:
+
+   ```bash
+   make
+   ```
+
+   On a new, empty `vault_data` volume, the setup initializes a **development-only** Vault, unseals it, enables AppRole, configures the backend read policy, creates the `backend` role, and stores the PostgreSQL connection settings at `secret/backend/database`. The backend receives its RoleID and SecretID as local Docker secrets and loads its database configuration from Vault before running migrations.
+
+   Recovery material and generated AppRole files are stored under the ignored `runtime-secrets/` directory with restrictive file permissions. Keep that directory private and never commit or share its contents. This automatic local setup uses a single unseal share and a locally stored root token for convenience; do not use it as a production Vault design.
+
+   If your Vault volume was already initialized manually and has no saved bootstrap state, the first interactive `make` asks for its existing root token and the required unseal shares, then stores them locally. This adopts the existing Vault without wiping it. If you do not have those credentials, stop and ask the Vault administrator; do not delete the volume to get past the prompt.
+
+3. Check that the backend can read the database secret without printing its values:
+
+   ```bash
+   make vault-test
+   ```
+
+4. Stop and start the project without deleting its data:
+
+   ```bash
+   make down
+   make
+   ```
+
+   The named `vault_data` volume persists across normal stops and container rebuilds. `make fclean` is destructive: it removes this Compose project's named volumes, including Vault and PostgreSQL data. Running `make` afterward creates a fresh development Vault and cannot restore secrets that were only in the deleted volume.
+
+Each teammate runs this setup on their own computer and gets a separate local Vault. Git does not synchronize Docker volumes; provide required development secret values through your team's approved secure method, not by sharing Vault root tokens, unseal material, or AppRole SecretIDs.
 
 ## 1. Goal
 

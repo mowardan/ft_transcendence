@@ -27,7 +27,11 @@ async function loginToVault()
         const respond = await fetch("https://vault:8200/v1/auth/approle/login", options);
         const data = await respond.json();
         if (!respond.ok)
+        {
+            console.error("Vault login status:", respond.status);
+            console.error("Vault login errors:", data?.errors);
             throw new Error("vault login faild");
+        }
         const token = data?.auth?.client_token;
         if (typeof token !== "string" || token.trim().length === 0)
             throw new Error("Vault returned an invalid client token");

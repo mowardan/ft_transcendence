@@ -1,13 +1,20 @@
-const path = require('node:path');
-const {getSecret} = require("../services/vaultClient");
 require('dotenv').config({
     quiet: true
 });
-  async  function  database()
-  {
-    const result  = await getSecret("database");
-    console.log(result); 
-  }
+//  const {getSecret} =  require('../services/vaultClient')
+
+
+// async function test() {
+//     try {
+//         const data = await getSecret("database");
+
+//         console.log(data);
+//     } catch (error) {
+//         console.error("Vault test failed:", error.message);
+//     }
+// }
+
+// test();
 const dbConfig = {
     username : process.env.POSTGRES_USER,
     password : process.env.POSTGRES_PASSWORD,

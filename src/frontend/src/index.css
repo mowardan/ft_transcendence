@@ -337,7 +337,7 @@ textarea:focus-visible {
   }
 }
 
-<<<<<<< HEAD
+
 /* ========================================
    Pseudo-element styles not convertible
    to Tailwind utilities
@@ -361,8 +361,6 @@ textarea:focus-visible {
   transform: rotate(180deg);
 }
 
-=======
->>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
 /* Dashboard left col adjustments */
 .dashboard-left-col .file-upload-wrapper {
   display: flex;

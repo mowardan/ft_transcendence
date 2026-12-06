@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 
@@ -8,7 +8,6 @@ const CODE_BLOCK_CLASS =
 
 const PublicApiDoc: React.FC = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
 
   const endpoints = [
     { methodPath: "GET /api/v1/files", desc: t("apiDoc.endpointListDesc") },

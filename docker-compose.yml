@@ -75,7 +75,7 @@ services:
       vault:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "node -e \"const http=require('http'); const port=process.env.BACKEND_PORT || '8081'; const req=http.get({host:'127.0.0.1', port, path:'/health/ready'}, res => { process.exit(res.statusCode === 200 ? 0 : 1); }); req.on('error', () => process.exit(1));\""]
+      test: ["CMD-SHELL", "node -e \"const https=require('https'); const port=process.env.BACKEND_PORT || '8081'; https.get({host:'127.0.0.1', port, path:'/health/ready', rejectUnauthorized:false}, res => { process.exit(res.statusCode === 200 ? 0 : 1); });\""]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -86,7 +86,7 @@ services:
     build:
       context: ./vault
     image: ft-transcendence-vault:2.2.2
-    container_name: valut
+    container_name: vault
     command: ['server']
     restart: unless-stopped
     healthcheck:

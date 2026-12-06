@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: "24"
+  NODE_VERSION: "20"
 
 jobs:
   frontend:
@@ -115,6 +115,10 @@ jobs:
       - name: Run authentication tests
         working-directory: src/backend/authentication
         run: npm test
+
+      - name: Check for known vulnerabilities
+        working-directory: src/backend/authentication
+        run: npm audit --audit-level=moderate
 
   docker:
     name: Docker build validation

@@ -73,6 +73,7 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+    stop_grace_period: 30s
   backend:
     build: ./src
     container_name: backend
@@ -109,6 +110,8 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+    init: true
+    stop_grace_period: 30s
   vault:
     build:
       context: ./vault
@@ -137,6 +140,7 @@ services:
       - vault_data:/vault/data
     networks:
       - vault_network
+    stop_grace_period: 30s
   frontend:
     build: ./src/frontend
     container_name: frontend
@@ -158,6 +162,8 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+    init: true
+    stop_grace_period: 10s
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.52.1
     container_name: cadvisor
@@ -256,6 +262,7 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+    stop_grace_period: 30s
 
 networks:
   secure_network:

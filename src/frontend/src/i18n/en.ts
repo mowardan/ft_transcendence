@@ -47,6 +47,7 @@ const en = {
       rename: "Rename",
       me: "Me",
       info: "Info",
+      changeLanguage: "Change language",
     },
 
 
@@ -247,13 +248,14 @@ const en = {
       noUploadedFilesDesc: "You have not uploaded any files yet. Upload a file to select and share it.",
       selectFileToShare: "Select a file to share",
       recipient: "Recipient",
-      recipientPlaceholder: "Enter email or username",
+      recipientPlaceholder: "Enter email",
       expiresAt: "Expires at",
       expirationRequired: "Please choose an expiration date.",
       expirationFuture: "Expiration date must be a valid future date.",
       shareSuccess: "File shared successfully!",
       backendSharePending: "The backend sharing API endpoint is not yet implemented on the server. The request payload is prepared and will be sent once the endpoint is ready.",
       viewOnlyNotice: "Sharing permission is view-only.",
+      tabsAriaLabel: "Shared files views",
     },
 
     profile: {
@@ -282,6 +284,7 @@ const en = {
       emailReadOnly: "Email address cannot be changed.",
       nameTooShort: "Username must be at least 4 characters long.",
       currentPasswordRequired: "Current password is required.",
+      namePlaceholder: "Enter your name",
     },
 
     settings: {
@@ -324,6 +327,7 @@ const en = {
       apiKeyRevokeFailed: "Failed to revoke API Key.",
       updatePassword: "Update Password",
       twoFactorSetupTitle: "Two-Factor Authentication (2FA)",
+      apiDocsLink: "API Documentation",
     },
 
     twoFactor: {

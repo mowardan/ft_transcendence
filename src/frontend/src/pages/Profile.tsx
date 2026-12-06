@@ -281,7 +281,7 @@ function Profile() {
                   label={t("auth.fullName", "Full Name")}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Enter your name"
+                  placeholder={t("profile.namePlaceholder")}
                   required
                   showAsterisk={false}
                   leftIcon={<UserIcon size={18} className="text-text-muted" />}

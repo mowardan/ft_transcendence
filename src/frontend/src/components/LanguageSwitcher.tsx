@@ -9,7 +9,7 @@ const LANGUAGES: { code: Language; label: string }[] = [
 ];
 
 const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
-  const { language, setLanguage } = useI18n();
+  const { language, setLanguage, t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -37,7 +37,7 @@ const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = false }) 
         type="button"
         className={`inline-flex items-center gap-1.5 py-[5px] px-2.5 border border-border rounded-full bg-surface text-text text-sm cursor-pointer transition-colors duration-150 whitespace-nowrap hover:bg-bg ${compact ? 'py-[5px] px-2' : ''}`}
         onClick={() => setIsOpen((prev) => !prev)}
-        aria-label="Change language"
+        aria-label={t("common.changeLanguage")}
         aria-expanded={isOpen}
       >
         <Globe size={15} />

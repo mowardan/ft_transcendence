@@ -47,6 +47,7 @@ const fr = {
       rename: "Renommer",
       me: "Moi",
       info: "Infos",
+      changeLanguage: "Changer de langue",
     },
 
 
@@ -247,13 +248,14 @@ const fr = {
       noUploadedFilesDesc: "Vous n'avez pas encore téléversé de fichiers. Téléversez un fichier pour le sélectionner et le partager.",
       selectFileToShare: "Sélectionnez un fichier à partager",
       recipient: "Destinataire",
-      recipientPlaceholder: "Entrez l'adresse e-mail ou l'identifiant",
+      recipientPlaceholder: "Entrez l'adresse e-mail",
       expiresAt: "Expire le",
       expirationRequired: "Veuillez choisir une date d'expiration.",
       expirationFuture: "La date d'expiration doit être une date future valide.",
       shareSuccess: "Fichier partagé avec succès !",
       backendSharePending: "Le point de terminaison de partage sur le serveur n'est pas encore disponible. La demande est prête et sera transmise dès que l'API sera implémentée.",
       viewOnlyNotice: "L'autorisation de partage est en lecture seule.",
+      tabsAriaLabel: "Onglets des fichiers partagés",
     },
 
     profile: {
@@ -282,6 +284,7 @@ const fr = {
       emailReadOnly: "L'adresse e-mail ne peut pas être modifiée.",
       nameTooShort: "Le nom d’utilisateur doit contenir entre 4 et 10 caractères",
       currentPasswordRequired: "Le mot de passe actuel est requis.",
+      namePlaceholder: "Entrez votre nom",
     },
 
     settings: {
@@ -324,6 +327,7 @@ const fr = {
       apiKeyRevokeFailed: "Échec de la révocation de la clé d'API.",
       updatePassword: "Mettre à jour le mot de passe",
       twoFactorSetupTitle: "Authentification à deux facteurs (2FA)",
+      apiDocsLink: "Documentation API",
     },
 
     twoFactor: {

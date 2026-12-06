@@ -47,6 +47,7 @@ const ar = {
       rename: "إعادة التسمية",
       me: "أنا",
       info: "معلومات",
+      changeLanguage: "تغيير اللغة",
     },
 
 
@@ -247,13 +248,14 @@ const ar = {
       noUploadedFilesDesc: "لم تقم برفع أي ملفات حتى الآن. ارفع ملفًا أولاً لتتمكن من تحديده ومشاركته.",
       selectFileToShare: "اختر ملفًا لمشاركته",
       recipient: "المستلم",
-      recipientPlaceholder: "أدخل البريد الإلكتروني أو اسم المستخدم",
+      recipientPlaceholder: "أدخل البريد الإلكتروني",
       expiresAt: "ينتهي في",
       expirationRequired: "يرجى اختيار تاريخ انتهاء الصلاحية.",
       expirationFuture: "يجب أن يكون تاريخ انتهاء الصلاحية في المستقبل.",
       shareSuccess: "تمت مشاركة الملف بنجاح!",
       backendSharePending: "نقطة نهاية مشاركة الملفات غير متوفرة بعد في الخادم الخلفي. البيانات جاهزة وسيتم إرسالها بمجرد تجهيز الواجهة البرمجية.",
       viewOnlyNotice: "إذن المشاركة للعرض فقط.",
+      tabsAriaLabel: "علامات تبويب الملفات المشتركة",
     },
 
     profile: {
@@ -282,6 +284,7 @@ const ar = {
       emailReadOnly: "لا يمكن تغيير عنوان البريد الإلكتروني.",
       nameTooShort: "يجب أن يتراوح طول اسم المستخدم بين 4 و10 أحرف",
       currentPasswordRequired: "كلمة المرور الحالية مطلوبة.",
+      namePlaceholder: "أدخل اسمك",
     },
 
     settings: {
@@ -324,6 +327,7 @@ const ar = {
       apiKeyRevokeFailed: "فشل إلغاء مفتاح API.",
       updatePassword: "تحديث كلمة المرور",
       twoFactorSetupTitle: "المصادقة الثنائية (2FA)",
+      apiDocsLink: "توثيق واجهة API",
     },
 
     twoFactor: {

@@ -315,7 +315,7 @@ function SharedFiles() {
       </header>
 
       {/* Tabs */}
-      <nav className="flex items-center gap-1 mb-5 border-b border-border" aria-label="Shared files views">
+      <nav className="flex items-center gap-1 mb-5 border-b border-border" aria-label={t("shared.tabsAriaLabel")}>
         <button
           type="button"
           className={`inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium border-b-2 cursor-pointer transition-colors duration-150 bg-transparent border-x-0 border-t-0 ${activeTab === "with-me" ? 'border-b-button-bg text-text' : 'border-b-transparent text-text-muted hover:text-text'}`}

@@ -258,8 +258,8 @@ function VerifyEmail() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-bg border border-border transition-colors duration-150 hover:bg-surface hover:border-text-muted"
-                title="Open Gmail"
-                aria-label="Open Gmail"
+                title={t("auth.openGmail")}
+                aria-label={t("auth.openGmail")}
               >
                 <GmailIcon size={34} />
               </a>

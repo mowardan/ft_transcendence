@@ -296,11 +296,11 @@ function Login() {
         </p>
 
         <footer className="flex items-center justify-center gap-2 text-xs text-text-muted mt-4 pt-4 border-t border-border">
-          <Link to="/terms" target="_blank" rel="noopener noreferrer" className="hover:text-text transition-colors duration-150 no-underline">
+          <Link to="/terms" className="hover:text-text transition-colors duration-150 no-underline">
             {t("auth.termsOfService")}
           </Link>
           <span aria-hidden="true">•</span>
-          <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-text transition-colors duration-150 no-underline">
+          <Link to="/privacy" className="hover:text-text transition-colors duration-150 no-underline">
             {t("auth.privacyPolicy")}
           </Link>
         </footer>

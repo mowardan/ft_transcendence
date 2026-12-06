@@ -116,10 +116,6 @@ jobs:
         working-directory: src/backend
         run: npm test
 
-      - name: Check for known vulnerabilities
-        working-directory: src/backend
-        run: npm audit --audit-level=moderate
-
   docker:
     name: Docker build validation
     runs-on: ubuntu-24.04

@@ -271,7 +271,7 @@ exports.updateUserInfo = async (req, res, next) => {
     try {
       const findUser = await User.findOne({
         where: { id: user.id },
-        attributes: ['id', 'username', 'email_notification']
+        attributes: ['id', 'username', 'email', 'email_notification']
     });
       if (!findUser) {
         return res.status(404).json({

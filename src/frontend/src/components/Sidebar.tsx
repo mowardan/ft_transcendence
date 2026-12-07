@@ -9,7 +9,6 @@ import {
   LogOut,
 } from "lucide-react";
 import { logout } from "../services/authService";
-import { clearStoredApiKey } from "../services/fileService";
 
 function Sidebar() {
   const { t } = useTranslation();
@@ -30,7 +29,6 @@ function Sidebar() {
       // Continue clearing client session even if API is offline
       console.error(err);
     }
-    clearStoredApiKey();
     localStorage.removeItem("user_name");
     localStorage.removeItem("user_email");
     localStorage.removeItem("user_id");

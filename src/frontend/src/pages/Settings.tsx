@@ -1,17 +1,15 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { RectangleEllipsis, KeyRound, Bell, CheckCircle2, AlertCircle, Copy, Check, Eye, EyeClosed } from "lucide-react";
+import { RectangleEllipsis, KeyRound, Bell, CheckCircle2, AlertCircle, Copy, Check } from "lucide-react";
 
 import Input from "../components/Input";
 import Button from "../components/Button";
+import Modal from "../components/Modal";
 import TwoFactorModal from "../components/TwoFactorModal";
 import TwoFactorDisableModal from "../components/TwoFactorDisableModal";
 import { changePassword, updateEmailNotification } from "../services/userService";
 import {
-  getStoredApiKey,
-  getStoredApiId,
-  clearStoredApiKey,
   generateApiKey,
   revokeApiKey,
 } from "../services/fileService";
@@ -38,9 +36,9 @@ function Settings() {
   const [isDisable2FAModalOpen, setIsDisable2FAModalOpen] = useState(false);
   const [twoFactorSuccessMsg, setTwoFactorSuccessMsg] = useState("");
 
-  const [apiKey, setApiKey] = useState<string>(() => getStoredApiKey());
-  const [apiId, setApiId] = useState<string>(() => getStoredApiId());
-  const [showApiKey, setShowApiKey] = useState(false);
+  const [oneTimeApiKey, setOneTimeApiKey] = useState<string>("");
+  const [apiId, setApiId] = useState<string>("");
+  const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
   const [apiKeyCopied, setApiKeyCopied] = useState(false);
   const [isGeneratingApiKey, setIsGeneratingApiKey] = useState(false);
   const [apiKeyMsg, setApiKeyMsg] = useState("");
@@ -52,6 +50,12 @@ function Settings() {
   const [passwordError, setPasswordError] = useState("");
   const [passwordSuccess, setPasswordSuccess] = useState("");
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      setOneTimeApiKey("");
+    };
+  }, []);
 
   useEffect(() => {
     if (!apiKeyMsg) return;
@@ -94,7 +98,6 @@ function Settings() {
         if (res.status === 401) {
           localStorage.removeItem("settings_2fa");
           localStorage.removeItem("is_authenticated");
-          clearStoredApiKey();
           navigate("/login");
         } else if (res.ok) {
           const data = await res.json().catch(() => null);
@@ -106,8 +109,6 @@ function Settings() {
           if (id) {
             localStorage.setItem("user_id", String(id));
           }
-          setApiKey(getStoredApiKey());
-          setApiId(getStoredApiId());
 
           if (data?.user?.totp_enabled !== undefined) {
             const isEnabled = Boolean(data.user.totp_enabled);
@@ -174,14 +175,16 @@ function Settings() {
   }
 
   async function handleGenerateApiKey() {
+    if (isGeneratingApiKey) return;
     setIsGeneratingApiKey(true);
     setApiKeyMsg("");
     setApiKeyError("");
     try {
       const res = await generateApiKey("Default API Key");
-      setApiKey(res.randomKey);
+      setOneTimeApiKey(res.randomKey);
       setApiId(String(res.apiId));
-      setShowApiKey(true);
+      setApiKeyCopied(false);
+      setIsApiKeyModalOpen(true);
       setApiKeyMsg(t("settings.apiKeyGenerated") || "New API Key generated successfully! Make sure to copy it.");
     } catch (err) {
       setApiKeyError(
@@ -192,22 +195,26 @@ function Settings() {
     }
   }
 
+  function handleCloseApiKeyModal() {
+    setIsApiKeyModalOpen(false);
+    setOneTimeApiKey("");
+    setApiKeyCopied(false);
+  }
+
   async function handleRevokeApiKey() {
     if (!apiId) {
-      setApiKey("");
+      setOneTimeApiKey("");
       setApiId("");
-      setShowApiKey(false);
-      clearStoredApiKey();
+      setIsApiKeyModalOpen(false);
       return;
     }
     setApiKeyMsg("");
     setApiKeyError("");
     try {
       await revokeApiKey(apiId);
-      setApiKey("");
+      setOneTimeApiKey("");
       setApiId("");
-      setShowApiKey(false);
-      clearStoredApiKey();
+      setIsApiKeyModalOpen(false);
       setApiKeyMsg(t("settings.apiKeyRevoked") || "API Key has been revoked.");
     } catch (err) {
       setApiKeyError(
@@ -217,8 +224,8 @@ function Settings() {
   }
 
   function handleCopyApiKey() {
-    if (!apiKey) return;
-    navigator.clipboard.writeText(apiKey);
+    if (!oneTimeApiKey) return;
+    navigator.clipboard.writeText(oneTimeApiKey);
     setApiKeyCopied(true);
     setTimeout(() => setApiKeyCopied(false), 2000);
   }
@@ -388,48 +395,17 @@ function Settings() {
           <div className="flex items-start justify-between gap-4 py-3">
             <div>
               <p className="m-0 text-sm font-medium text-text">{t("settings.activeApiKey")}</p>
-              {apiKey ? (
-                <div className="mt-2 flex items-center flex-wrap gap-2">
-                  <span
-                    className="inline-flex items-center h-8 font-mono text-xs sm:text-sm px-2.5 bg-bg border border-border rounded-sm max-w-full break-all select-all"
-                    title={showApiKey ? "API Key (Click to select)" : "Masked API Key"}
-                  >
-                    {showApiKey ? apiKey : "••••••••••••••••••••••••••••••••"}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setShowApiKey((prev) => !prev);
-                    }}
-                    title={showApiKey ? t("common.hide") : t("common.show")}
-                  >
-                    {showApiKey ? <EyeClosed size={14} /> : <Eye size={14} />}
-                    <span>{showApiKey ? t("common.hide") : t("common.show")}</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleCopyApiKey();
-                    }}
-                    title={t("common.copy")}
-                  >
-                    {apiKeyCopied ? <Check size={14} className="text-[#10b981]" /> : <Copy size={14} />}
-                    <span>{apiKeyCopied ? t("common.copied") : t("common.copy")}</span>
-                  </Button>
-                </div>
+              {apiId ? (
+                <p className="m-0 mt-1 text-xs text-text-muted">
+                  {t("settings.apiKeyActiveStatus")}
+                </p>
               ) : (
                 <p className="m-0 mt-1 text-xs text-text-muted">{t("settings.noApiKey")}</p>
               )}
             </div>
 
             <div className="flex gap-2">
-              {apiKey ? (
+              {apiId ? (
                 <Button
                   variant="ghost"
                   size="sm"
@@ -511,6 +487,47 @@ function Settings() {
           );
         }}
       />
+
+      {isApiKeyModalOpen && (
+        <Modal
+          onClose={handleCloseApiKeyModal}
+          title={t("settings.apiKeyModalTitle")}
+        >
+          <div className="flex flex-col gap-4">
+            <div className="flex items-start gap-2.5 p-3 rounded-sm border border-[#f59e0b]/40 bg-[#f59e0b]/10 text-text text-xs leading-relaxed">
+              <AlertCircle size={16} className="text-[#f59e0b] shrink-0 mt-0.5" />
+              <span>{t("settings.apiKeyOneTimeWarning")}</span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <code className="flex-1 font-mono text-xs sm:text-sm px-3 py-2 bg-bg border border-border rounded-sm break-all select-all">
+                {oneTimeApiKey}
+              </code>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={handleCopyApiKey}
+                title={t("common.copy")}
+              >
+                {apiKeyCopied ? <Check size={14} className="text-[#10b981]" /> : <Copy size={14} />}
+                <span>{apiKeyCopied ? t("common.copied") : t("common.copy")}</span>
+              </Button>
+            </div>
+
+            <div className="flex justify-end pt-2">
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={handleCloseApiKeyModal}
+              >
+                {t("common.close")}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
 
       <TwoFactorDisableModal
         isOpen={isDisable2FAModalOpen}

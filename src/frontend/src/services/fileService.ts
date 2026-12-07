@@ -1,69 +1,11 @@
 import { apiRequest } from "./api";
 import type { ApiFile, ApiFileListResponse, ApiShare, SharedWithMeFile, SharedByMeFile } from "../types/files";
 
-const STORAGE_KEY_API_KEY = "app_public_api_key";
-const STORAGE_KEY_API_ID = "app_public_api_id";
-
-// get the current user identifier so keys don't leak between accounts
-function getCurrentUserKey(): string {
-  const email = localStorage.getItem("user_email");
-  const id = localStorage.getItem("user_id");
-  const username = localStorage.getItem("user_name");
-  return (email || id || username || "").trim().toLowerCase();
-}
-
-// read stored key for the active user
-export function getStoredApiKey(): string {
-  const user = getCurrentUserKey();
-  if (!user) return "";
-  const key = localStorage.getItem(`app_public_api_key_${user}`);
-  if (!key || key === "null" || key === "undefined" || key.trim() === "") {
-    return "";
-  }
-  return key.trim();
-}
-
-// read stored api id for revoke requests
-export function getStoredApiId(): string {
-  const user = getCurrentUserKey();
-  if (!user) return "";
-  const id = localStorage.getItem(`app_public_api_id_${user}`);
-  if (!id || id === "null" || id === "undefined" || id.trim() === "") {
-    return "";
-  }
-  return id.trim();
-}
-
-// save key to localstorage scoped to this user
-function setStoredApiKey(key: string, id?: number | string): void {
-  const user = getCurrentUserKey();
-  if (!user || !key || key === "null" || key === "undefined") return;
-
-  localStorage.setItem(`app_public_api_key_${user}`, key.trim());
-  if (id !== undefined && id !== null) {
-    localStorage.setItem(`app_public_api_id_${user}`, String(id));
-  }
-  // cleanup legacy keys
-  localStorage.removeItem(STORAGE_KEY_API_KEY);
-  localStorage.removeItem(STORAGE_KEY_API_ID);
-}
-
-// remove key on logout or revoke
-export function clearStoredApiKey(): void {
-  const user = getCurrentUserKey();
-  if (user) {
-    localStorage.removeItem(`app_public_api_key_${user}`);
-    localStorage.removeItem(`app_public_api_id_${user}`);
-  }
-  localStorage.removeItem(STORAGE_KEY_API_KEY);
-  localStorage.removeItem(STORAGE_KEY_API_ID);
-}
-
 // generate new key from backend using session cookie
 export async function generateApiKey(
   name?: string
 ): Promise<{ randomKey: string; apiId: number }> {
-  const result = await apiRequest<{ randomKey: string; apiId: number }>(
+  return apiRequest<{ randomKey: string; apiId: number }>(
     "/api/auth/api-key/generate",
     {
       method: "POST",
@@ -71,28 +13,19 @@ export async function generateApiKey(
       body: JSON.stringify(name ? { name } : {}),
     }
   );
-
-  if (result?.randomKey) {
-    setStoredApiKey(result.randomKey, result.apiId);
-  }
-
-  return result;
 }
 
 // revoke key
 export async function revokeApiKey(
   apiId: number | string
 ): Promise<{ msg: string }> {
-  const result = await apiRequest<{ msg: string }>(
+  return apiRequest<{ msg: string }>(
     `/api/auth/api-key/revoke/${apiId}`,
     {
       method: "DELETE",
       credentials: "include",
     }
   );
-
-  clearStoredApiKey();
-  return result;
 }
 
 export interface ListFilesParams {
@@ -100,12 +33,9 @@ export interface ListFilesParams {
 }
 
 // GET /api/auth/files - fetch files
-export async function listPublicFiles(
-  params: ListFilesParams = {}
-): Promise<ApiFileListResponse> {
-  const queryString =
-    params.limit && params.limit > 0 ? `?limit=${params.limit}` : "";
-  const endpoint = `/api/auth/files${queryString}`;
+export async function listPublicFiles(): Promise<ApiFileListResponse> {
+
+  const endpoint = `/api/auth/files`;
 
   return apiRequest<ApiFileListResponse>(endpoint, {
     method: "GET",
@@ -134,7 +64,7 @@ export async function uploadPublicFile(
       `Upload failed with status ${res.status}`
     );
   }
-  
+
   const data = await res.json();
   return data.file;
 }

@@ -22,7 +22,7 @@ function Dashboard() {
 
   const fetchDashboardFiles = async () => {
     try {
-      const res = await listPublicFiles({ limit: 100 });
+      const res = await listPublicFiles();
       const fetchedFiles = res.files || [];
       setFiles(fetchedFiles);
       setTotalFilesCount(fetchedFiles.length);

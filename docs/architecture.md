@@ -33,9 +33,9 @@ flowchart LR
 | Component | Responsibility | Repository location |
 |---|---|---|
 | Frontend | React and TypeScript user interface, routes, forms, and API calls | `src/`, root `package.json` |
-| Backend API | Express routes, authentication, authorization, uploads, sharing, and API-key access | `src/backend/authentication/` |
-| PostgreSQL | Users, file metadata, shares, OAuth identities, API keys, and email-verification tokens | Sequelize models and migrations under `src/backend/authentication/` |
-| File volume | Uploaded file contents, stored separately from database metadata | `/app/authentication/uploads` in the backend container; Compose volume `uploaded_files` |
+| Backend API | Express routes, authentication, authorization, uploads, sharing, and API-key access | `src/backend/` |
+| PostgreSQL | Users, file metadata, shares, OAuth identities, API keys, and email-verification tokens | Sequelize models and migrations under `src/backend/` |
+| File volume | Uploaded file contents, stored separately from database metadata | `/app/uploads` in the backend container; Compose volume `uploaded_files` |
 | Nginx | HTTPS entry point and reverse proxy routing | `nginx/conf/nginx.conf` |
 | Monitoring | Prometheus, Grafana, cAdvisor, and Node Exporter | `docker-compose.yml`, `monitoring/`, `docs/monitoring.md` |
 | Status service | Separate status page/API container | `status/` |
@@ -101,7 +101,7 @@ The backend limit is 512 MiB. The Nginx request body limit is configured as `512
 
 ## Data model
 
-The main tables are defined by Sequelize migrations. The relationships below describe the foreign keys and ownership model; some Sequelize model associations are not declared in code.
+The main tables are defined by Sequelize migrations. The relationships below describe the foreign keys and ownership model:
 
 ```mermaid
 erDiagram

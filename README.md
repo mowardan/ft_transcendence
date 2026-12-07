@@ -544,11 +544,6 @@ The backend exposes liveness and database-readiness endpoints under `/health` (`
 
 ---
 
-
-## Individual Contributions — zael-mou
-
-My work focused primarily on DevOps, infrastructure, monitoring, service reliability, and selected backend functionality. The following items describe my individual contributions; they do not imply that I was the only person involved in the overall project.
-
 ### 1. Docker Compose and Infrastructure
 
 - Worked on the Docker Compose configuration and orchestration of application and monitoring services.
@@ -643,13 +638,17 @@ The subtotal above does not include candidates. The remaining candidate rows add
 
 #### Authentication
 
-- Implemented the backend authentication flows, including registration, login, user-data retrieval, and Google OAuth 2.0 sign-in.
-- **Challenge and solution:** [Describe an authentication challenge you faced and how you resolved it.]
+- Implemented the backend authentication flows, including registration, login, user-data retrieval, 2fa step (totp mechanism using Qr code and authenticator apps like google and microsoft), and Google OAuth 2.0 sign-in.
+- **Challenge and solution:** During Google OAuth implementation, I identified a potential CSRF vulnerability in the authentication flow. An attacker could attempt to manipulate the OAuth callback and trick the application into accepting an unauthorized authentication response
 
 #### REST Public API
 
 - Implemented the REST public API for file operations, including listing, retrieving, uploading, renaming, and deleting files with API-key authentication.
 - **Challenge and solution:** Preventing API keys from accessing another user's files. I stored only SHA-256 hashes of API keys and scoped file operations to the owner ID resolved from the validated key.
+
+### zael-mou
+
+My work focused primarily on DevOps, infrastructure, monitoring, service reliability, and selected backend functionality. The following items describe my individual contributions; they do not imply that I was the only person involved in the overall project.
 
 ## Resources
 

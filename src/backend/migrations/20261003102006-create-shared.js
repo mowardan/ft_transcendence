@@ -25,6 +25,8 @@ module.exports = {
 				key: 'id',
 			},
 			type: DataTypes.INTEGER,
+			onDelete: 'CASCADE'
+
 		},
 		recipient_user_id: {
 			type: DataTypes.INTEGER,

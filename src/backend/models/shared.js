@@ -26,6 +26,7 @@ module.exports = (sequelize, DataTypes) => {
 			},
 			type: DataTypes.INTEGER,
 			allowNull: true,
+			onDelete: 'CASCADE'
 		},
 		recipient_user_id: {
 			type: DataTypes.INTEGER,

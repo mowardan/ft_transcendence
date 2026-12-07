@@ -104,13 +104,14 @@ if [[ ! -s "$STAGING/uploaded_files.tar.gz" ]]; then
     exit 1
 fi
 
-# Project configuration and source files.
 echo "Backing up project files..."
 tar -czf "$STAGING/project_config.tar.gz" \
     --exclude='./.git' \
     --exclude='./node_modules' \
+    --exclude='./src/backend/node_modules' \
+    --exclude='./src/frontend/node_modules' \
     --exclude='./dist' \
-    --exclude='./src/backend/authentication/uploads' \
+    --exclude='./runtime-secrets' \
     --exclude='./logs' \
     -C "$PROJECT_DIR" .
 

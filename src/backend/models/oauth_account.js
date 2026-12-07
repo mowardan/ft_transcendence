@@ -1,6 +1,5 @@
 'use strict';
 
-const { TableName } = require('pg-promise');
 const { Model } = require('sequelize');
 
 module.exports = (sequelize, DataTypes) => {
@@ -14,8 +13,10 @@ module.exports = (sequelize, DataTypes) => {
 		},
 		user_id: {
 			type: DataTypes.INTEGER,
+			allowNull: true,
+			unique: true,
 			references: {
-				model: 'User',
+				model: 'Users',
 				key: 'id'
 			},
 			onDelete: 'CASCADE'
@@ -41,7 +42,7 @@ module.exports = (sequelize, DataTypes) => {
         sequelize,
 		timestamps: false,
         modelName: 'Oauth_account',
-		TableName: 'Oauth_accounts',
+		tableName: 'Oauth_accounts',
     });
 
     return Oauth_account;

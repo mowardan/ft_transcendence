@@ -22,7 +22,7 @@ module.exports = (sequelize, DataTypes) => {
 			type: DataTypes.INTEGER,
 		},
 		owner_id: {
-			allowNull: false,
+			allowNull: true,
 			references: {
 				model: 'Users',
 				key: 'id'
@@ -59,6 +59,7 @@ module.exports = (sequelize, DataTypes) => {
 		sequelize,
 		timestamps: false,
 		modelName: 'File',
+		tableName: 'Files',
 		indexes: [
 			{
 				name: "owner_id_and_filename_pair",

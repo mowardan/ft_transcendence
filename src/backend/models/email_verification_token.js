@@ -1,7 +1,5 @@
 'use strict';
-const {
-  Model, DataTypes
-} = require('sequelize');
+const { Model } = require('sequelize');
 
 module.exports = (sequelize, DataTypes) => {
     class Email_verification_token extends Model {
@@ -22,9 +20,10 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.INTEGER,
             allowNull: false,
             references: {
-                model: 'User',
+                model: 'Users',
                 key: 'id'
             },
+            onDelete: 'CASCADE',
         },
         token_hash: {
             type: DataTypes.STRING(64),
@@ -43,6 +42,7 @@ module.exports = (sequelize, DataTypes) => {
         sequelize,
         timestamps: false,
         modelName: 'Email_verification_token',
+        tableName: 'Email_verification_tokens',
     });
     return Email_verification_token;
 };

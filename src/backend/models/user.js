@@ -23,7 +23,7 @@ module.exports = (sequelize, DataTypes) => {
             unique: true,
         },
         password: {
-            type: DataTypes.STRING,
+            type: DataTypes.STRING(60),
             allowNull: true,
         },
         picture_url: {
@@ -59,6 +59,7 @@ module.exports = (sequelize, DataTypes) => {
     }, {
         sequelize,
         modelName: 'User',
+        tableName: 'Users',
         timestamps: false,
     });
 

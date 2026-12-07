@@ -36,13 +36,13 @@ ps:
 
 clean: down
 
-fclean:
+fclean: clean
 	@echo "Removing this Compose project's containers, images, networks, and volumes; Vault data will be erased."
 	@rm -f ./runtime-secrets/vault-init.json
-	@docker system prune -a -f --volumes
 	@$(COMPOSE) -f $(COMPOSE_FILE) down --rmi local --volumes --remove-orphans
+	@docker system prune -a -f --volumes
 
-re: down up
+re: fclean up
 
 health-summary:
 	@printf '%s\n' \

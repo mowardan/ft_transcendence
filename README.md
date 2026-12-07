@@ -380,7 +380,7 @@ The backend also checks each owner's summed `Files.size_bytes` against the 512 M
 
 ### Database Schema
 
-The schema is created by the Sequelize migrations in [`src/backend/authentication/migrations/`](src/backend/authentication/migrations/). The diagram shows the intended ownership relationships; some foreign-key fields in the migrations are nullable.
+The database schema is created by the Sequelize migrations in [`src/backend/migrations/`](src/backend/migrations/). The diagram below reflects the migration-defined tables and foreign keys. A crow's foot marks the many side; `o|` means zero or one, and `||` means exactly one.
 
 ```mermaid
 erDiagram
@@ -388,7 +388,7 @@ erDiagram
     Users o|--o{ Shared : receives
     Files o|--o{ Shared : shared_as
     Users ||--o{ Api_keys : owns
-    Users ||--o{ Email_verification_tokens : verifies
+    Users ||--o{ Email_verification_tokens : has
     Users o|--o| Oauth_accounts : links
 
     Users {
@@ -403,6 +403,7 @@ erDiagram
         string mfa_challenge_jti
         datetime createdAt
     }
+
     Files {
         integer id PK
         integer owner_id FK
@@ -411,7 +412,9 @@ erDiagram
         string storage_path
         integer size_bytes
         datetime createdAt
+        datetime expires_at
     }
+
     Shared {
         integer id PK
         integer file_id FK
@@ -420,6 +423,7 @@ erDiagram
         datetime expires_at
         datetime createdAt
     }
+
     Api_keys {
         integer id PK
         integer user_id FK
@@ -428,14 +432,16 @@ erDiagram
         datetime revoked_at
         datetime createdAt
     }
+
     Oauth_accounts {
         integer id PK
-        integer user_id FK_UK
+        integer user_id FK
         string provider
         string provider_user_id
-        string[] granted_scopes
+        string granted_scopes
         datetime createdAt
     }
+
     Email_verification_tokens {
         integer id PK
         integer user_id FK
@@ -445,7 +451,9 @@ erDiagram
     }
 ```
 
-`Users.email` is unique and limited to 60 characters. A unique `(owner_id, filename)` index prevents duplicate display names for one owner. API keys and email-verification tokens store SHA-256 hashes rather than the raw credentials. OAuth accounts have a unique `user_id` in the migration, so each local user can be linked to at most one OAuth account.
+Each `File` can have zero or one owner according to the migration's nullable `owner_id`; each `Shared` row can have zero or one file and zero or one recipient because both foreign-key columns are nullable in that migration. A user can have zero or many files, shares, API keys, and email-verification tokens. The migration makes `Oauth_accounts.user_id` unique, so a user can have at most one linked OAuth account. Deleting a user cascades to their files, shares where they are the recipient, OAuth accounts, email-verification tokens, and API keys; the `Shared.file_id` foreign key has no explicit cascade action.
+
+`Users.email` is unique and limited to 60 characters. A unique `(owner_id, filename)` index prevents duplicate display names for one owner. API keys and email-verification tokens store SHA-256 hashes rather than the raw credentials. `Oauth_accounts.user_id` is unique, and `granted_scopes` is a PostgreSQL text array. The Sequelize model definitions now match the migration's nullable foreign keys, unique OAuth user link, and cascade behavior. The API normally creates files and shares with their owner and recipient IDs populated, even though the database permits those foreign-key values to be null.
 
 ### Backend Tests
 

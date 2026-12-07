@@ -5,13 +5,13 @@ require('dotenv').config({
 
 const https = require('https');
 const fs = require('node:fs');
-const { getSecret } = require('./services/vaultClient');
+const { getSecret, loginToVault} = require('./services/vaultClient');
 
 const port = process.env.BACKEND_PORT || 8081;
 const CLEANUP_INTERVAL_MS = 60 * 60 * 1000; // 1 hour
 
-
 async function startServer() {
+	const token = await loginToVault();
 	try {
 		const [
 			databaseSecrets,
@@ -21,12 +21,12 @@ async function startServer() {
 			passwwordResetSecret,
 			smtpAppPassword,
 		] = await Promise.all([
-			getSecret('database'),
-			getSecret('google-oauth'),
-			getSecret('jwt'),
-			getSecret('mfa'),
-			getSecret('password-reset'),
-			getSecret('smtp')
+			getSecret('database', token),
+			getSecret('google-oauth', token),
+			getSecret('jwt', token),
+			getSecret('mfa', token),
+			getSecret('password-reset', token),
+			getSecret('smtp', token)
 		]);
 		process.env.POSTGRES_PASSWORD = databaseSecrets.POSTGRES_PASSWORD.trim();
 		process.env.GOOGLE_CLIENT_SECRET = googleSecrets.client_secret.trim();

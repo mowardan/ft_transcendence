@@ -8,11 +8,29 @@
 
 ### Key Features
 * **User Authentication & Account Security:** Email/password registration and login, email verification, password reset flow, Google OAuth 2.0 integration, and TOTP-based Two-Factor Authentication (2FA).
-* **File Management & Storage Quota:** Upload, list, rename, preview, download, and permanently delete files. The backend checks a per-user quota of `512 MiB`; concurrent uploads are not serialized, so a race can exceed the limit.
+* **File Management & Storage Quota:** Upload, list, rename, preview, download, and delete files, with a backend-enforced per-user quota of `512 MiB`.
 * **Controlled File Sharing:** Share uploaded files with other registered users by email with view-only permissions, expiration timestamps, and separate *Shared with me* / *Shared by me* management views.
 * **Public API & API Keys:** Generate and revoke user-scoped API keys in Settings and inspect the interactive `/api-docs` documentation page.
-* **Internationalization & RTL Support:** UI translations in English (`en`), French (`fr`), and Arabic (`ar`) with dynamic LTR/RTL layout mirroring. Some strings and Markdown documents remain English-only.
+* **Internationalization & RTL Support:** English, French, and Arabic translations, including legal and public API pages, with RTL layout support for Arabic.
 * **Compliance & Operations:** Privacy Policy and Terms of Service pages, containerized deployment with Docker Compose, and health/architecture documentation under [`docs/`](docs/).
+
+## Team Information
+
+| 42 login | Assigned role(s) | Responsibilities |
+| :--- | :--- | :--- |
+| mowardan |  |  |
+| mfahmi |  |  |
+| hounejja |  |  |
+| zael-mou |  |  |
+
+## Project Management
+
+| Topic | Team details |
+| :--- | :--- |
+| Work organization and task distribution |  |
+| Meetings and coordination |  |
+| Project management tools |  |
+| Communication channels |  |
 
 ---
 
@@ -52,9 +70,9 @@ The repository documentation provided for this README does not specify the team'
    cp .env.example .env
    ```
 
-2. Populate the required variables in `.env` (PostgreSQL credentials; JWT, reset-password, TOTP, and MFA secrets; Google OAuth credentials; SMTP credentials; and `APP_BASE_URL=https://localhost:5400`). Keep secret values out of Git.
+2. Set the non-secret runtime configuration in `.env`. Backend credentials are provisioned through the Vault seed file described below; keep secret files and values out of Git.
 3. Ensure the TLS certificates referenced by [`docker-compose.yml`](docker-compose.yml) exist under `./certs/` (`server.crt`, `server.key`, `backend.crt`, `backend.key`, `vault-server.crt`, `vault.key`, `vault-ca.crt`). The Vault bootstrap script generates the backend AppRole credential files under the ignored `./runtime-secrets/` directory.
-4. `make up` runs [`scripts/init-vault.sh`](scripts/init-vault.sh), which initializes or unseals the local Vault and configures AppRole, its read policy, and KV v2 secrets before starting the application. The script requires `runtime-secrets/vault-seed.env` to be provisioned with the development secret values. Keep this file and the generated Vault recovery material private; do not commit or share them.
+4. `make up` runs [`scripts/init-vault.sh`](scripts/init-vault.sh), which initializes or unseals the local Vault and configures AppRole, its read policy, and KV v2 secrets before starting the application. Provision `runtime-secrets/vault-seed.env` with the development secret values and `runtime-secrets/db_pass` with the matching PostgreSQL password used by the file-backed Docker secret. Keep these files and the generated Vault recovery material private; do not commit or share them.
 
 ### Run the Full Application (Docker)
 
@@ -105,7 +123,6 @@ Declared in [`src/frontend/package.json`](src/frontend/package.json):
 | Styling | `tailwindcss`, `@tailwindcss/vite` | `^4.3.3` | Utility-first styling with CSS theme tokens |
 | Internationalization | `i18next`, `react-i18next` | `^26.4.2` / `^17.0.13` | Multi-language translations (`en`, `fr`, `ar`) |
 | Icons | `lucide-react` | `^1.57.0` | UI icon set |
-| Markdown Rendering | `react-markdown`, `remark-gfm` | `^10.1.0` / `^4.0.1` | Renders Terms, Privacy Policy, and Public API docs |
 | Build & Tooling | `vite`, `@vitejs/plugin-react` | `^8.2.2` / `^6.1.0` | Development server and production bundler |
 | Type Checking | `typescript` | `~6.0.2` | Static typing (`tsc -b`) |
 | Linting | `eslint`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh` | `^10.9.0` | Code quality and React Hooks lint rules |
@@ -382,7 +399,7 @@ This table records my contributions only. It does not assign the remaining featu
 
 ## Backend
 
-The backend is a Node.js and Express API in [`src/backend/authentication/`](src/backend/authentication/). It handles account authentication, email verification and password recovery, Google OAuth, TOTP two-factor authentication, profile settings, file operations, file sharing, API keys, and health checks. The frontend and API are served through Nginx; browser-to-Nginx traffic and Nginx-to-backend traffic use HTTPS in the Compose configuration.
+The backend is a Node.js and Express API in [`src/backend/`](src/backend/). It handles account authentication, email verification and password recovery, Google OAuth, TOTP two-factor authentication, profile settings, file operations, file sharing, API keys, and health checks. The frontend and API are served through Nginx; browser-to-Nginx traffic and Nginx-to-backend traffic use HTTPS in the Compose configuration.
 
 ### Backend Technical Stack
 
@@ -395,7 +412,7 @@ The backend is a Node.js and Express API in [`src/backend/authentication/`](src/
 | `bcryptjs`, JWT, Passport, `otplib` | Password hashing, cookie authentication, Google OAuth, and TOTP | Provides the account and second-factor flows used by the application. |
 | Multer + `file-type` | Multipart upload handling and content-type verification | Enforces one-file uploads, size limits, MIME allowlists, and signature checks. |
 | Nodemailer | Verification, recovery, sharing, and notification emails | Sends account and file-related email messages through the configured SMTP provider. |
-| HashiCorp Vault | Intended AppRole access to backend secrets | Keeps secret retrieval separate from application source; runtime AppRole setup is required. |
+| HashiCorp Vault | Backend uses AppRole to retrieve runtime secrets before loading the database and application | Keeps runtime credentials out of application source; the Vault seed and AppRole setup are required. |
 | Nginx + ModSecurity CRS | HTTPS reverse proxy and WAF | Routes browser requests and filters incoming HTTP traffic. |
 
 PostgreSQL is used for structured records with explicit ownership and relationships. Uploaded bytes are stored in the persistent `uploaded_files` Docker volume; file metadata and ownership are stored in PostgreSQL.
@@ -409,11 +426,9 @@ PostgreSQL is used for structured records with explicit ownership and relationsh
 | `/api/v1` | API-key-authenticated file listing, upload, metadata, rename, and deletion. |
 | `/health` | Liveness (`/live`) and database readiness (`/ready`) probes. |
 
-Passwords are hashed with bcrypt. Normal app authentication uses an HttpOnly JWT cookie; API keys are stored as hashes and scope file access to their owner. File and share operations check ownership or share permissions in backend code. Rate limits protect login, registration, recovery, TOTP, uploads, and the public API. Uploads are limited by Multer to 512 MiB per file and checked against an allowlist; binary content is checked against detected file signatures, and text/Markdown uploads are checked for valid UTF-8. The Nginx configuration currently sets `client_max_body_size 10M`, so requests through the public reverse proxy are capped at 10 MiB even though the backend accepts larger uploads directly.
+Passwords are hashed with bcrypt. Normal app authentication uses an HttpOnly JWT cookie; API keys are stored as hashes and scope file access to their owner. File and share operations check ownership or share permissions in backend code. Rate limits protect login, registration, recovery, TOTP, uploads, and the public API. Uploads are limited by Multer to 512 MiB per file and checked against an allowlist; binary content is checked against detected file signatures, and text/Markdown uploads are checked for valid UTF-8. The Nginx configuration currently sets `client_max_body_size 512M`, matching the configured Nginx request-body limit.
 
 The backend also checks each owner's summed `Files.size_bytes` against the 512 MiB quota before saving a new file. That check is not protected by a per-user lock, so simultaneous uploads can race and exceed the limit slightly.
-
-> **Current Vault status:** A live check from the backend container successfully authenticated with AppRole and read the database and SMTP secrets. The application is still not healthy: the backend logs show PostgreSQL rejecting the password because [`configs/config.js`](src/backend/configs/config.js) passes the Promise returned by `getDatabasePass()` to Sequelize instead of resolving it first. The SMTP transporter has the same unresolved-Promise issue in [`configs/mailer.js`](src/backend/configs/mailer.js). AppRole login is therefore verified, but end-to-end use of the retrieved secrets by a healthy backend is not.
 
 ### Database Schema
 
@@ -497,10 +512,10 @@ Each `File` can have zero or one owner according to the migration's nullable `ow
 Backend tests use Jest and Supertest. From the repository root, run them with:
 
 ```bash
-npm test --prefix src/backend/authentication
+npm test --prefix src/backend
 ```
 
-The authentication test configuration requires a reachable PostgreSQL test database and the environment variables described above.
+Backend tests require a reachable PostgreSQL database configured for the test environment.
 
 
 ---
@@ -592,9 +607,11 @@ This assessment uses the module definitions supplied for this project. It lists 
 | Subject module | Level | Points | Implementation and justification | Contributors |
 | :--- | :--- | :--- | :--- | :--- |
 | Frameworks for frontend and backend | Major | 2 | React provides the frontend framework; Express provides the backend framework. | Team members listed above; individual assignment not recorded |
-| Secured public API | Major | 2 | `/api/v1` provides five endpoints: list files, get one file, upload, rename with `PUT`, and delete. Requests use owner-scoped API keys; routes have rate limits; [`docs/public-api.md`](docs/public-api.md) documents the API and is rendered in the app's `/api-docs` page. | Team members listed above; individual assignment not recorded |
+| Secured public API | Major | 2 | `/api/v1` provides five endpoints: list files, get one file, upload, rename with `PUT`, and delete. Requests use owner-scoped API keys; routes have rate limits; [`docs/public-api.md`](docs/public-api.md) documents the API, with an interactive localized guide at `/api-docs`. | Team members listed above; individual assignment not recorded |
 | ORM | Minor | 1 | Sequelize models and migrations define the PostgreSQL persistence layer and its relationships. | Team members listed above; individual assignment not recorded |
 | Custom design system | Minor | 1 | The frontend has a project color palette and typography, Lucide icons, and at least 10 reusable components (including buttons, inputs, dialogs, file cards, and navigation). | Team members listed above; individual assignment not recorded |
+| File upload and management | Minor | 1 | Users can upload, list, preview, download, rename, and delete files. The backend checks allowed file content and signatures, enforces file-size and per-user storage limits, and the UI displays an upload progress indicator. | Team members listed above; individual assignment not recorded |
+| Multiple languages | Minor | 1 | The interface and legal/public API pages support English, French, and Arabic; the selected language is persisted, and Arabic uses RTL layout. | Team members listed above; individual assignment not recorded |
 | Complete notification system | Minor | 1 | Email notifications cover file upload, rename, and deletion; profile and avatar updates; password changes and resets; 2FA changes; and API-key creation and revocation. Sharing also emails the recipient when access is created or renewed. | Team members listed above; individual assignment not recorded |
 | Recipient-based expiring file sharing (custom module) | Minor | 1 | Users can share an owned file with a verified account, grant read-only access until a chosen expiration time, review active shares in “Shared by me” / “Shared with me,” and revoke access. Backend checks ownership, recipient identity, permission, and expiry; access is enforced before a recipient can read or download the file. This is a custom module because the subject lists file upload/management but not controlled sharing between accounts. It is Minor rather than Major because it implements one focused sharing workflow, with a single read permission and no collaborative editing, organization-level policy, or complex role hierarchy. | Team members listed above; individual assignment not recorded |
 | Remote authentication with OAuth 2.0 | Minor | 1 | Passport-based Google OAuth sign-in and callback flow are implemented. | Team members listed above; individual assignment not recorded |
@@ -620,6 +637,20 @@ The subtotal above does not include candidates. The remaining candidate rows add
 
 ---
 
+## Individual Contributions
+
+### hounejja
+
+#### Authentication
+
+- Implemented the backend authentication flows, including registration, login, user-data retrieval, and Google OAuth 2.0 sign-in.
+- **Challenge and solution:** [Describe an authentication challenge you faced and how you resolved it.]
+
+#### REST Public API
+
+- Implemented the REST public API for file operations, including listing, retrieving, uploading, renaming, and deleting files with API-key authentication.
+- **Challenge and solution:** Preventing API keys from accessing another user's files. I stored only SHA-256 hashes of API keys and scoped file operations to the owner ID resolved from the validated key.
+
 ## Resources
 
 ### Documentation & Technical References
@@ -629,7 +660,7 @@ The subtotal above does not include candidates. The remaining candidate rows add
 * [React Router Documentation](https://reactrouter.com/) — Client-side routing, nested layouts (`Outlet`), and navigation hooks.
 * [Tailwind CSS v4 Documentation](https://tailwindcss.com/docs) — `@theme` CSS tokens, responsive utilities, and `rtl:` variants.
 * [i18next](https://www.i18next.com/) & [react-i18next](https://react.i18next.com/) — Multi-language translation setup (`en`, `fr`, `ar`).
-* [Lucide React](https://lucide.dev/guide/packages/lucide-react) & [react-markdown](https://github.com/remarkjs/react-markdown) — UI iconography and GFM markdown rendering.
+* [Lucide React](https://lucide.dev/guide/packages/lucide-react) — UI iconography.
 * [MDN Web Docs (Fetch, FormData, Blob, Web Storage, Accessibility)](https://developer.mozilla.org/) — Client-side HTTP requests, file downloads/previews, `localStorage`, and ARIA semantics.
 * [Express](https://expressjs.com/), [Sequelize](https://sequelize.org/), & [PostgreSQL](https://www.postgresql.org/docs/) — Backend API, ORM migrations/models, and database layer.
 * [Docker Compose](https://docs.docker.com/compose/), [OWASP ModSecurity CRS](https://coreruleset.org/docs/), & [HashiCorp Vault](https://developer.hashicorp.com/vault/docs) — Container orchestration, WAF reverse proxy, and secrets management.

@@ -18,7 +18,7 @@
 
 | 42 login | Assigned role(s) | Responsibilities |
 | :--- | :--- | :--- |
-| mowardan |  |  |
+| mowardan | Developer |  Frontend |
 | mfahmi |  |  |
 | hounejja |  |  |
 | zael-mou |  |  |
@@ -115,11 +115,100 @@ This table records my contributions only. It does not assign the remaining featu
 
 ---
 
+## Frontend
+
+This section documents the Frontend architecture and my individual Frontend contributions (**mowardan**).
+
+### 1. Frontend Technical Stack
+
+| Technology | Version / Role | Use in this project |
+| :--- | :--- | :--- |
+| **React** | `^19.2.8` | Component-based SPA architecture using hooks and Context API. |
+| **TypeScript** | `~6.0.2` | Static typing across pages, components, services, and API response models (`src/types/`). |
+| **Vite** | `^8.2.2` | Frontend build tool, dev server, and `@tailwindcss/vite` integration. |
+| **React Router** | `^7.18.3` | Client-side routing, nested layouts (`Layout` with `Outlet`), and protected/public route handling. |
+| **Tailwind CSS** | `^4.3.3` | Utility-first styling, responsive design, and `rtl:` variants for Arabic layout mirroring. |
+| **i18next / react-i18next** | `^26.4.2` / `^17.0.13` | Multi-language support (`en`, `fr`, `ar`) with persisted language selection and RTL switching. |
+| **Lucide React** | `^1.57.0` | Consistent UI iconography across navigation, file actions, and forms. |
+
+### 2. Implemented Frontend Features
+
+| Feature | Description | Responsible Team Member(s) |
+| :--- | :--- | :--- |
+| **Authentication & Account Flows** | Login, registration, email verification, forgot/reset password, Google OAuth callback handling, and TOTP 2FA verification/setup/disable modals. | **mowardan** (Frontend UI & API integration); *collaborative with backend auth by hounejja* |
+| **Dashboard & Storage Analytics** | User overview displaying file count, storage used vs. `512 MiB` quota visualization, and shared-file summary. | **mowardan** (Individual) |
+| **File Management** | Upload with client-side size/type validation and progress indicator, file listing, preview, download, rename, and deletion. | **mowardan** (Frontend); *collaborative with mfahmi and hounejja * |
+| **Controlled File Sharing** | Share files by recipient email with expiration timestamps, and manage *Shared with me* / *Shared by me* views with revoke actions. | **mowardan** (collaborative with backend auth by mfahmi) |
+| **Profile & Settings** | Profile editing, avatar upload/display, password update, email notification toggle, 2FA management, and one-time Public API Key generation/revocation modal. | **mowardan** (collaborative with backend auth by hounejja) |
+| **Internationalization (i18n) & RTL** | Full UI translation in English, French, and Arabic (`en.ts`, `fr.ts`, `ar.ts`), language switcher, and automatic `dir="rtl"` layout mirroring. | **mowardan** (Individual) |
+| **Public API Docs & Legal Pages** | Localized `/api-docs` interactive documentation page, Privacy Policy (`/privacy-policy`), and Terms of Service (`/terms-of-service`). | **mowardan** (Individual) |
+| **Custom Design System** | Reusable UI primitives (`Button`, `Input`, `Modal`, `FileCard`, `FileUpload`, `ErrorMessage`, `Header`, `Sidebar`, `Layout`, `LanguageSwitcher`). | **mowardan** (Individual) |
+
+### 3. Individual Contribution – Frontend
+
+* **Pages (`src/frontend/src/pages/`):** Implemented all 14 application pages: `Dashboard.tsx`, `Files.tsx`, `SharedFiles.tsx`, `Profile.tsx`, `Settings.tsx`, `Login.tsx`, `Register.tsx`, `VerifyEmail.tsx`, `ForgotPassword.tsx`, `ResetPassword.tsx`, `TwoFactorVerify.tsx`, `PublicApiDoc.tsx`, `PrivacyPolicy.tsx`, and `TermsOfService.tsx`.
+* **Components (`src/frontend/src/components/`):** Built the reusable component library (`Button`, `Input`, `Modal`, `ErrorMessage`, `FileCard`, `FileUpload`, `Header`, `Sidebar`, `Layout`, `LanguageSwitcher`, `TwoFactorModal`, `TwoFactorDisableModal`).
+* **API Integration & Services (`src/frontend/src/services/`):** Implemented `api.ts` (`apiRequest<T>()`), `authService.ts`, `fileService.ts`, and `userService.ts` to communicate with `/api/auth`, `/api`, and `/api/v1` using cookie-based (`credentials: 'include'`) requests and typed error handling.
+* **Routing, State & i18n:** Configured client-side routing in `App.tsx`, language state and RTL direction switching via `LanguageContext.ts` / `LanguageProvider.tsx`, and helper utilities (`avatar.ts`, `fileSize.ts`).
+
+### 4. Challenges and Solutions
+
+* **Securing Public API key handling on the client:** Replaced `localStorage` persistence of generated API keys with a one-time display `Modal` in `Settings.tsx` so raw keys are shown only at creation time and never retained in browser storage.
+* **Centralizing API communication:** Refactored `fileService.ts` to route compatible endpoints through the shared `apiRequest<T>()` helper in `api.ts`, eliminating duplicated `fetch` boilerplate and standardizing error/auth handling.
+* **Consistent RTL & multi-language support:** Coordinated `i18next` dictionaries (`en`, `fr`, `ar`) with dynamic `document.documentElement.dir` updates and Tailwind `rtl:` utilities so navigation, inputs, and modals mirror cleanly in Arabic.
+
+---
+
 ## Backend
 
 The backend is a Node.js and Express API in [`src/backend/`](src/backend/). It handles account authentication, email verification and password recovery, Google OAuth, TOTP two-factor authentication, profile settings, file operations, file sharing, API keys, and health checks. The frontend and API are served through Nginx; browser-to-Nginx traffic and Nginx-to-backend traffic use HTTPS in the Compose configuration.
 
-### Backend Technical Stack
+### Frontend
+
+This section documents the Frontend architecture and my individual Frontend contributions (**mowardan**).
+
+### 1. Frontend Technical Stack
+
+| Technology | Version / Role | Use in this project |
+| :--- | :--- | :--- |
+| **React** | `^19.2.8` | Component-based SPA architecture using hooks and Context API. |
+| **TypeScript** | `~6.0.2` | Static typing across pages, components, services, and API response models (`src/types/`). |
+| **Vite** | `^8.2.2` | Frontend build tool, dev server, and `@tailwindcss/vite` integration. |
+| **React Router** | `^7.18.3` | Client-side routing, nested layouts (`Layout` with `Outlet`), and protected/public route handling. |
+| **Tailwind CSS** | `^4.3.3` | Utility-first styling, responsive design, and `rtl:` variants for Arabic layout mirroring. |
+| **i18next / react-i18next** | `^26.4.2` / `^17.0.13` | Multi-language support (`en`, `fr`, `ar`) with persisted language selection and RTL switching. |
+| **Lucide React** | `^1.57.0` | Consistent UI iconography across navigation, file actions, and forms. |
+
+### 2. Implemented Frontend Features
+
+| Feature | Description | Responsible Team Member(s) |
+| :--- | :--- | :--- |
+| **Authentication & Account Flows** | Login, registration, email verification, forgot/reset password, Google OAuth callback handling, and TOTP 2FA verification/setup/disable modals. | **mowardan** (Frontend UI & API integration); *collaborative with backend auth by hounejja* |
+| **Dashboard & Storage Analytics** | User overview displaying file count, storage used vs. `512 MiB` quota visualization, and shared-file summary. | **mowardan** (Individual) |
+| **File Management** | Upload with client-side size/type validation and progress indicator, file listing, preview, download, rename, and deletion. | **mowardan** (Frontend); *collaborative validation updates with houssam142* |
+| **Controlled File Sharing** | Share files by recipient email with expiration timestamps, and manage *Shared with me* / *Shared by me* views with revoke actions. | **mowardan** (Individual) |
+| **Profile & Settings** | Profile editing, avatar upload/display, password update, email notification toggle, 2FA management, and one-time Public API Key generation/revocation modal. | **mowardan** (Individual) |
+| **Internationalization (i18n) & RTL** | Full UI translation in English, French, and Arabic (`en.ts`, `fr.ts`, `ar.ts`), language switcher, and automatic `dir="rtl"` layout mirroring. | **mowardan** (Individual) |
+| **Public API Docs & Legal Pages** | Localized `/api-docs` interactive documentation page, Privacy Policy (`/privacy-policy`), and Terms of Service (`/terms-of-service`). | **mowardan** (Individual) |
+| **Custom Design System** | Reusable UI primitives (`Button`, `Input`, `Modal`, `FileCard`, `FileUpload`, `ErrorMessage`, `Header`, `Sidebar`, `Layout`, `LanguageSwitcher`). | **mowardan** (Individual) |
+
+### 3. Individual Contribution – Frontend
+
+* **Pages (`src/frontend/src/pages/`):** Implemented all 14 application pages: `Dashboard.tsx`, `Files.tsx`, `SharedFiles.tsx`, `Profile.tsx`, `Settings.tsx`, `Login.tsx`, `Register.tsx`, `VerifyEmail.tsx`, `ForgotPassword.tsx`, `ResetPassword.tsx`, `TwoFactorVerify.tsx`, `PublicApiDoc.tsx`, `PrivacyPolicy.tsx`, and `TermsOfService.tsx`.
+* **Components (`src/frontend/src/components/`):** Built the reusable component library (`Button`, `Input`, `Modal`, `ErrorMessage`, `FileCard`, `FileUpload`, `Header`, `Sidebar`, `Layout`, `LanguageSwitcher`, `TwoFactorModal`, `TwoFactorDisableModal`).
+* **API Integration & Services (`src/frontend/src/services/`):** Implemented `api.ts` (`apiRequest<T>()`), `authService.ts`, `fileService.ts`, and `userService.ts` to communicate with `/api/auth`, `/api`, and `/api/v1` using cookie-based (`credentials: 'include'`) requests and typed error handling.
+* **Routing, State & i18n:** Configured client-side routing in `App.tsx`, language state and RTL direction switching via `LanguageContext.ts` / `LanguageProvider.tsx`, and helper utilities (`avatar.ts`, `fileSize.ts`).
+
+### 4. Challenges and Solutions
+
+* **Preventing `useEffect` render loops in `SharedFiles`:** Resolving unstable dependency references in `SharedFiles.tsx` that triggered repeated fetch cycles, by stabilizing callbacks and separating data-loading effects.
+* **Securing Public API key handling on the client:** Replaced `localStorage` persistence of generated API keys with a one-time display `Modal` in `Settings.tsx` so raw keys are shown only at creation time and never retained in browser storage.
+* **Centralizing API communication:** Refactored `fileService.ts` to route compatible endpoints through the shared `apiRequest<T>()` helper in `api.ts`, eliminating duplicated `fetch` boilerplate and standardizing error/auth handling.
+* **Consistent RTL & multi-language support:** Coordinated `i18next` dictionaries (`en`, `fr`, `ar`) with dynamic `document.documentElement.dir` updates and Tailwind `rtl:` utilities so navigation, inputs, and modals mirror cleanly in Arabic.
+
+---
+
+## Backend Technical Stack
 
 | Technology | Use in this project | Why it fits |
 | :--- | :--- | :--- |
@@ -135,7 +224,52 @@ The backend is a Node.js and Express API in [`src/backend/`](src/backend/). It h
 
 PostgreSQL is used for structured records with explicit ownership and relationships. Uploaded bytes are stored in the persistent `uploaded_files` Docker volume; file metadata and ownership are stored in PostgreSQL.
 
-### Backend Routes and Security
+### Frontend
+
+This section documents the Frontend architecture and my individual Frontend contributions (**mowardan**).
+
+### 1. Frontend Technical Stack
+
+| Technology | Version / Role | Use in this project |
+| :--- | :--- | :--- |
+| **React** | `^19.2.8` | Component-based SPA architecture using hooks and Context API. |
+| **TypeScript** | `~6.0.2` | Static typing across pages, components, services, and API response models (`src/types/`). |
+| **Vite** | `^8.2.2` | Frontend build tool, dev server, and `@tailwindcss/vite` integration. |
+| **React Router** | `^7.18.3` | Client-side routing, nested layouts (`Layout` with `Outlet`), and protected/public route handling. |
+| **Tailwind CSS** | `^4.3.3` | Utility-first styling, responsive design, and `rtl:` variants for Arabic layout mirroring. |
+| **i18next / react-i18next** | `^26.4.2` / `^17.0.13` | Multi-language support (`en`, `fr`, `ar`) with persisted language selection and RTL switching. |
+| **Lucide React** | `^1.57.0` | Consistent UI iconography across navigation, file actions, and forms. |
+
+### 2. Implemented Frontend Features
+
+| Feature | Description | Responsible Team Member(s) |
+| :--- | :--- | :--- |
+| **Authentication & Account Flows** | Login, registration, email verification, forgot/reset password, Google OAuth callback handling, and TOTP 2FA verification/setup/disable modals. | **mowardan** (Frontend UI & API integration); *collaborative with backend auth by hounejja* |
+| **Dashboard & Storage Analytics** | User overview displaying file count, storage used vs. `512 MiB` quota visualization, and shared-file summary. | **mowardan** (Individual) |
+| **File Management** | Upload with client-side size/type validation and progress indicator, file listing, preview, download, rename, and deletion. | **mowardan** (Frontend); *collaborative validation updates with houssam142* |
+| **Controlled File Sharing** | Share files by recipient email with expiration timestamps, and manage *Shared with me* / *Shared by me* views with revoke actions. | **mowardan** (Individual) |
+| **Profile & Settings** | Profile editing, avatar upload/display, password update, email notification toggle, 2FA management, and one-time Public API Key generation/revocation modal. | **mowardan** (Individual) |
+| **Internationalization (i18n) & RTL** | Full UI translation in English, French, and Arabic (`en.ts`, `fr.ts`, `ar.ts`), language switcher, and automatic `dir="rtl"` layout mirroring. | **mowardan** (Individual) |
+| **Public API Docs & Legal Pages** | Localized `/api-docs` interactive documentation page, Privacy Policy (`/privacy-policy`), and Terms of Service (`/terms-of-service`). | **mowardan** (Individual) |
+| **Custom Design System** | Reusable UI primitives (`Button`, `Input`, `Modal`, `FileCard`, `FileUpload`, `ErrorMessage`, `Header`, `Sidebar`, `Layout`, `LanguageSwitcher`). | **mowardan** (Individual) |
+
+### 3. Individual Contribution – Frontend
+
+* **Pages (`src/frontend/src/pages/`):** Implemented all 14 application pages: `Dashboard.tsx`, `Files.tsx`, `SharedFiles.tsx`, `Profile.tsx`, `Settings.tsx`, `Login.tsx`, `Register.tsx`, `VerifyEmail.tsx`, `ForgotPassword.tsx`, `ResetPassword.tsx`, `TwoFactorVerify.tsx`, `PublicApiDoc.tsx`, `PrivacyPolicy.tsx`, and `TermsOfService.tsx`.
+* **Components (`src/frontend/src/components/`):** Built the reusable component library (`Button`, `Input`, `Modal`, `ErrorMessage`, `FileCard`, `FileUpload`, `Header`, `Sidebar`, `Layout`, `LanguageSwitcher`, `TwoFactorModal`, `TwoFactorDisableModal`).
+* **API Integration & Services (`src/frontend/src/services/`):** Implemented `api.ts` (`apiRequest<T>()`), `authService.ts`, `fileService.ts`, and `userService.ts` to communicate with `/api/auth`, `/api`, and `/api/v1` using cookie-based (`credentials: 'include'`) requests and typed error handling.
+* **Routing, State & i18n:** Configured client-side routing in `App.tsx`, language state and RTL direction switching via `LanguageContext.ts` / `LanguageProvider.tsx`, and helper utilities (`avatar.ts`, `fileSize.ts`).
+
+### 4. Challenges and Solutions
+
+* **Preventing `useEffect` render loops in `SharedFiles`:** Resolving unstable dependency references in `SharedFiles.tsx` that triggered repeated fetch cycles, by stabilizing callbacks and separating data-loading effects.
+* **Securing Public API key handling on the client:** Replaced `localStorage` persistence of generated API keys with a one-time display `Modal` in `Settings.tsx` so raw keys are shown only at creation time and never retained in browser storage.
+* **Centralizing API communication:** Refactored `fileService.ts` to route compatible endpoints through the shared `apiRequest<T>()` helper in `api.ts`, eliminating duplicated `fetch` boilerplate and standardizing error/auth handling.
+* **Consistent RTL & multi-language support:** Coordinated `i18next` dictionaries (`en`, `fr`, `ar`) with dynamic `document.documentElement.dir` updates and Tailwind `rtl:` utilities so navigation, inputs, and modals mirror cleanly in Arabic.
+
+---
+
+## Backend Routes and Security
 
 | Route prefix | Purpose |
 | :--- | :--- |
@@ -225,7 +359,52 @@ Each `File` can have zero or one owner according to the migration's nullable `ow
 
 `Users.email` is unique and limited to 60 characters. A unique `(owner_id, filename)` index prevents duplicate display names for one owner. API keys and email-verification tokens store SHA-256 hashes rather than the raw credentials. `Oauth_accounts.user_id` is unique, and `granted_scopes` is a PostgreSQL text array. The Sequelize model definitions now match the migration's nullable foreign keys, unique OAuth user link, and cascade behavior. The API normally creates files and shares with their owner and recipient IDs populated, even though the database permits those foreign-key values to be null.
 
-### Backend Tests
+### Frontend
+
+This section documents the Frontend architecture and my individual Frontend contributions (**mowardan**).
+
+### 1. Frontend Technical Stack
+
+| Technology | Version / Role | Use in this project |
+| :--- | :--- | :--- |
+| **React** | `^19.2.8` | Component-based SPA architecture using hooks and Context API. |
+| **TypeScript** | `~6.0.2` | Static typing across pages, components, services, and API response models (`src/types/`). |
+| **Vite** | `^8.2.2` | Frontend build tool, dev server, and `@tailwindcss/vite` integration. |
+| **React Router** | `^7.18.3` | Client-side routing, nested layouts (`Layout` with `Outlet`), and protected/public route handling. |
+| **Tailwind CSS** | `^4.3.3` | Utility-first styling, responsive design, and `rtl:` variants for Arabic layout mirroring. |
+| **i18next / react-i18next** | `^26.4.2` / `^17.0.13` | Multi-language support (`en`, `fr`, `ar`) with persisted language selection and RTL switching. |
+| **Lucide React** | `^1.57.0` | Consistent UI iconography across navigation, file actions, and forms. |
+
+### 2. Implemented Frontend Features
+
+| Feature | Description | Responsible Team Member(s) |
+| :--- | :--- | :--- |
+| **Authentication & Account Flows** | Login, registration, email verification, forgot/reset password, Google OAuth callback handling, and TOTP 2FA verification/setup/disable modals. | **mowardan** (Frontend UI & API integration); *collaborative with backend auth by hounejja* |
+| **Dashboard & Storage Analytics** | User overview displaying file count, storage used vs. `512 MiB` quota visualization, and shared-file summary. | **mowardan** (Individual) |
+| **File Management** | Upload with client-side size/type validation and progress indicator, file listing, preview, download, rename, and deletion. | **mowardan** (Frontend); *collaborative validation updates with houssam142* |
+| **Controlled File Sharing** | Share files by recipient email with expiration timestamps, and manage *Shared with me* / *Shared by me* views with revoke actions. | **mowardan** (Individual) |
+| **Profile & Settings** | Profile editing, avatar upload/display, password update, email notification toggle, 2FA management, and one-time Public API Key generation/revocation modal. | **mowardan** (Individual) |
+| **Internationalization (i18n) & RTL** | Full UI translation in English, French, and Arabic (`en.ts`, `fr.ts`, `ar.ts`), language switcher, and automatic `dir="rtl"` layout mirroring. | **mowardan** (Individual) |
+| **Public API Docs & Legal Pages** | Localized `/api-docs` interactive documentation page, Privacy Policy (`/privacy-policy`), and Terms of Service (`/terms-of-service`). | **mowardan** (Individual) |
+| **Custom Design System** | Reusable UI primitives (`Button`, `Input`, `Modal`, `FileCard`, `FileUpload`, `ErrorMessage`, `Header`, `Sidebar`, `Layout`, `LanguageSwitcher`). | **mowardan** (Individual) |
+
+### 3. Individual Contribution – Frontend
+
+* **Pages (`src/frontend/src/pages/`):** Implemented all 14 application pages: `Dashboard.tsx`, `Files.tsx`, `SharedFiles.tsx`, `Profile.tsx`, `Settings.tsx`, `Login.tsx`, `Register.tsx`, `VerifyEmail.tsx`, `ForgotPassword.tsx`, `ResetPassword.tsx`, `TwoFactorVerify.tsx`, `PublicApiDoc.tsx`, `PrivacyPolicy.tsx`, and `TermsOfService.tsx`.
+* **Components (`src/frontend/src/components/`):** Built the reusable component library (`Button`, `Input`, `Modal`, `ErrorMessage`, `FileCard`, `FileUpload`, `Header`, `Sidebar`, `Layout`, `LanguageSwitcher`, `TwoFactorModal`, `TwoFactorDisableModal`).
+* **API Integration & Services (`src/frontend/src/services/`):** Implemented `api.ts` (`apiRequest<T>()`), `authService.ts`, `fileService.ts`, and `userService.ts` to communicate with `/api/auth`, `/api`, and `/api/v1` using cookie-based (`credentials: 'include'`) requests and typed error handling.
+* **Routing, State & i18n:** Configured client-side routing in `App.tsx`, language state and RTL direction switching via `LanguageContext.ts` / `LanguageProvider.tsx`, and helper utilities (`avatar.ts`, `fileSize.ts`).
+
+### 4. Challenges and Solutions
+
+* **Preventing `useEffect` render loops in `SharedFiles`:** Resolving unstable dependency references in `SharedFiles.tsx` that triggered repeated fetch cycles, by stabilizing callbacks and separating data-loading effects.
+* **Securing Public API key handling on the client:** Replaced `localStorage` persistence of generated API keys with a one-time display `Modal` in `Settings.tsx` so raw keys are shown only at creation time and never retained in browser storage.
+* **Centralizing API communication:** Refactored `fileService.ts` to route compatible endpoints through the shared `apiRequest<T>()` helper in `api.ts`, eliminating duplicated `fetch` boilerplate and standardizing error/auth handling.
+* **Consistent RTL & multi-language support:** Coordinated `i18next` dictionaries (`en`, `fr`, `ar`) with dynamic `document.documentElement.dir` updates and Tailwind `rtl:` utilities so navigation, inputs, and modals mirror cleanly in Arabic.
+
+---
+
+## Backend Tests
 
 Backend tests use Jest and Supertest. From the repository root, run them with:
 

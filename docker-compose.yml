@@ -243,10 +243,8 @@ services:
       - "127.0.0.1:3000:3000"
     environment:
       GF_SMTP_PASSWORD: /run/secrets/grafana_password
-    secrets:
-      - grafana_password
     volumes:
-      - ${HOME}/monitoring-data/grafana:/var/lib/grafana:rw
+      - grafana_data:/var/lib/grafana:rw
     networks:
       - secure_network
     depends_on:

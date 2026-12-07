@@ -1,6 +1,8 @@
 require('dotenv').config({
 	quiet: true
 });
+
+
 const https = require('https');
 const fs = require('node:fs');
 const { getSecret } = require('./services/vaultClient');

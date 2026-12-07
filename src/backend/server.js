@@ -11,8 +11,8 @@ const port = process.env.BACKEND_PORT || 8081;
 const CLEANUP_INTERVAL_MS = 60 * 60 * 1000; // 1 hour
 
 async function startServer() {
-	const token = await loginToVault();
 	try {
+		const token = await loginToVault();
 		const [
 			databaseSecrets,
 			googleSecrets,

@@ -269,7 +269,6 @@ mv -- "$tmp_role_id" "$backendRoleIdPath"
 
 chmod 600 "$backendRoleIdPath" "$backendSecretPath"
 
-
 required_secrets=(
     database
     google-oauth

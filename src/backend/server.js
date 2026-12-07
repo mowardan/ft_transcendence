@@ -26,15 +26,13 @@ async function startServer() {
 			getSecret('password-reset'),
 			getSecret('smtp')
 		]);
-
-		process.env.POSTGRES_PASSWORD = databaseSecrets.POSTGRES_PASSWORD;
-		process.env.GOOGLE_CLIENT_SECRET = googleSecrets.client_secret;
+		process.env.POSTGRES_PASSWORD = databaseSecrets.POSTGRES_PASSWORD.trim();
+		process.env.GOOGLE_CLIENT_SECRET = googleSecrets.client_secret.trim();
 		process.env.JWT_SECRET_KEY = jwtSecret.JWT_SECRET_KEY;
 		process.env.MFA_CHALLENGE_SECRET = mfaSecret.MFA_CHALLENGE_SECRET;
 		process.env.TOTP_ENCRYPTION_KEY = mfaSecret.TOTP_ENCRYPTION_KEY;
 		process.env.PASSWORD_RESET_KEY = passwwordResetSecret.PASSWORD_RESET_KEY;
 		process.env.SMTP_APP_PASSWORD = smtpAppPassword.SMTP_APP_PASSWORD;
-
 
 		const { runMigrations, ConnectToDB } = require('./utils/umzug');
 		

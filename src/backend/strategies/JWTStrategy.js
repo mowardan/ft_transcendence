@@ -2,7 +2,6 @@
 const passport = require('passport');
 const { ExtractJwt, Strategy: JwtStrategy,  } = require('passport-jwt');
 const { User } = require('../models');
-const crypto = require('crypto');
 
 
 const cookieExtractor = (req) => {

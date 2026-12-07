@@ -1,6 +1,3 @@
-const API_URL =
-  import.meta.env.VITE_API_URL || "";
-
 export type RequestOptions = RequestInit;
 
 export async function apiRequest<T>(
@@ -11,7 +8,7 @@ export async function apiRequest<T>(
 
   headers.set("Content-Type", "application/json");
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
+  const response = await fetch(`${endpoint}`, {
     credentials: "include",
     ...options,
     headers,

@@ -282,7 +282,7 @@ const en = {
       randomAvatar: "Random Avatar",
       switchAvatar: "Switch Avatar",
       emailReadOnly: "Email address cannot be changed.",
-      nameTooShort: "Username must be at least 4 characters long.",
+      nameTooShort: "Username must be between 4 and 10 characters long.",
       currentPasswordRequired: "Current password is required.",
       namePlaceholder: "Enter your name",
     },

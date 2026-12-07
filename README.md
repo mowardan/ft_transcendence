@@ -308,7 +308,7 @@ The application uses React built-in state and context without external state lib
 
 API helpers live under [`src/frontend/src/services/`](src/frontend/src/services/):
 
-* **`api.ts`**: Exports `apiRequest<T>(endpoint, options)` which prepends `import.meta.env.VITE_API_URL || ""`, sets `credentials: "include"` and `Content-Type: application/json`, parses error messages (`data.message`, `data.msg`, or `data.errors[0].msg`), and handles `204 No Content`.
+* **`api.ts`**: Exports `apiRequest<T>(endpoint, options)`, sets `credentials: "include"` and `Content-Type: application/json`, parses error messages (`data.message`, `data.msg`, or `data.errors[0].msg`), and handles `204 No Content`.
 * **`authService.ts`**: `resendVerification()`, `logout()`.
 * **`userService.ts`**: `updateProfile()`, `changePassword()`, `updateAvatar()`, `updateEmailNotification()`.
 * **`fileService.ts`**:

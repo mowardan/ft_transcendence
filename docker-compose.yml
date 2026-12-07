@@ -57,10 +57,15 @@ services:
     env_file: ./.env
     networks:
       - secure_network
+    secrets:
+      - db_password
     volumes:
       - postgres_data:/var/lib/postgresql/18/docker
     ports:
       - "5432:5432"
+    depends_on:
+      vault:
+        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\" -h 127.0.0.1"]
       interval: 10s
@@ -283,3 +288,5 @@ secrets:
     file: "./runtime-secrets/backend-secret-id"
   vault_ca:
     file: "./certs/vault-ca.crt"
+  db_password:
+    file: "./runtime-secrets/db_pass"

@@ -16,6 +16,27 @@
 
 ---
 
+## Team Information
+
+### zael-mou
+
+**Role:** DevOps / Infrastructure Engineer, with Backend Contributions.
+
+**Responsibilities:**
+- Contributed to Docker Compose infrastructure, service orchestration, networks, volumes, and health-check configuration.
+- Configured and integrated the monitoring stack, including Prometheus, Grafana, cAdvisor, and Node Exporter.
+- Worked on backend health checks and service-readiness verification.
+- Contributed to file expiration enforcement and expired-file cleanup in the backend.
+- Worked on backup and disaster-recovery scripts and procedures.
+
+The other team members' roles and responsibilities should be added by those members so that this section accurately reflects their work.
+
+## Project Management
+
+The repository documentation provided for this README does not specify the team's task-distribution process, meeting schedule, project-management tools, or communication channels. These details should be completed by the team rather than inferred.
+
+---
+
 ## Instructions
 
 ### Prerequisites
@@ -341,6 +362,22 @@ Client-side validation is implemented directly in form handlers and components b
 | RTL language support (`ar`) | **Implemented** | `document.documentElement.dir`, `rtl:` layout/dropdown/input mirroring, logical CSS properties |
 | Privacy Policy & Terms of Service pages | **Implemented** (partial navigation) | Substantive markdown pages at `/privacy` and `/terms`, linked from `Login` and `Register`, not linked inside the authenticated `Layout` shell |
 
+
+### Feature and Module Attribution — zael-mou
+
+The following project areas include my documented contributions:
+
+| Area | My contribution |
+| :--- | :--- |
+| Monitoring | Prometheus/Grafana integration, cAdvisor and Node Exporter integration, Grafana persistence |
+| Infrastructure | Docker Compose service configuration, networks, volumes, health-based dependencies, and mounts |
+| Health checks | Backend liveness/readiness work, health-check tests, and Compose health-check integration |
+| File expiration | Expiration filtering and download-access enforcement |
+| Expired-file cleanup | Work on the backend cleanup service |
+| Backups and disaster recovery | Backup scripting and procedures for database and persistent service data; automation/recovery gaps remain documented above |
+
+This table records my contributions only. It does not assign the remaining features to specific teammates.
+
 ---
 
 ## Backend
@@ -465,6 +502,87 @@ npm test --prefix src/backend/authentication
 
 The authentication test configuration requires a reachable PostgreSQL test database and the environment variables described above.
 
+
+---
+
+## Infrastructure, Monitoring, and Operations
+
+The application is orchestrated with Docker Compose. Its infrastructure includes the Nginx reverse proxy and WAF, backend, frontend, PostgreSQL, Vault, monitoring services, and status page.
+
+### Monitoring Stack
+
+The monitoring stack consists of:
+- **Prometheus:** Collects metrics from configured targets.
+- **cAdvisor:** Exposes container resource metrics.
+- **Node Exporter:** Exposes host-level system metrics.
+- **Grafana:** Uses Prometheus as a data source to visualize metrics through dashboards.
+
+Prometheus is configured to scrape itself and the exporters. Grafana is integrated with Prometheus and uses persistent storage so its data can survive container recreation.
+
+### My Infrastructure Contributions
+
+I worked on integrating and configuring the monitoring services in Docker Compose, connecting Grafana to Prometheus, and configuring Grafana persistence. I also worked with Docker networks, named volumes, service dependencies, health checks, and container mounts while integrating and troubleshooting the infrastructure.
+
+### Health Checks
+
+The backend exposes liveness and database-readiness endpoints under `/health` (`/health/live` and `/health/ready`). PostgreSQL and backend health checks are also used in the Compose configuration to express service readiness and dependencies. I contributed to the backend health-check implementation, its tests, and its integration with Docker Compose.
+
+---
+
+
+## Individual Contributions — zael-mou
+
+My work focused primarily on DevOps, infrastructure, monitoring, service reliability, and selected backend functionality. The following items describe my individual contributions; they do not imply that I was the only person involved in the overall project.
+
+### 1. Docker Compose and Infrastructure
+
+- Worked on the Docker Compose configuration and orchestration of application and monitoring services.
+- Configured and investigated Docker networks and persistent named volumes.
+- Worked with service dependencies and `depends_on` conditions based on service health.
+- Investigated container mounts, permissions, and resource visibility needed by monitoring services.
+
+### 2. Monitoring and Grafana
+
+- Integrated Prometheus, Grafana, cAdvisor, and Node Exporter into the monitoring stack.
+- Configured Grafana as a service in Docker Compose and connected it to Prometheus as a data source.
+- Configured persistent Grafana storage.
+- Checked Prometheus targets and verified communication between the monitoring components.
+- Studied and troubleshot the metrics pipeline, including the distinction between host-level and container-level metrics.
+
+### 3. Backend Health Checks
+
+- Worked on backend liveness and readiness endpoints.
+- Contributed to PostgreSQL and backend health-check configuration.
+- Connected service health conditions to Docker Compose dependencies.
+- Worked on backend health-check tests.
+
+### 4. File Expiration and Cleanup
+
+- Worked on the backend logic that uses `expires_at` to determine whether a file is still accessible.
+- Contributed to filtering expired files from file-listing and file-retrieval operations.
+- Worked on enforcing expiration restrictions during file downloads through the file-access service.
+- Worked on the expired-file cleanup service in `services/fileCleanupService.js`.
+
+The repository contains the cleanup service, but this README does not claim that every cleanup path or scheduled execution has been fully validated.
+
+### 5. Backup and Disaster Recovery
+
+- Worked on shell scripts and procedures for backing up PostgreSQL data and global objects.
+- Worked on including persistent Grafana and Prometheus data, uploaded files, and relevant project configuration in backup archives.
+- Worked on archive handling, backup validation, retention logic, and cron-based scheduling.
+- Studied and worked through database restoration procedures.
+
+**Current limitation:** The team README's repository review identifies that the full-backup script references `scripts/backup.sh`, which is absent, and that an automated backup schedule is not yet defined in the repository. Therefore, the backup and disaster-recovery work is documented as an ongoing contribution, not as a fully completed and verified automated recovery system.
+
+### Challenges and How I Addressed Them
+
+- **Understanding container metrics:** I studied cgroups, container resource information, and exporter metrics to understand how cAdvisor and Node Exporter expose different types of resource data to Prometheus.
+- **Persistent data in Docker:** I investigated the difference between named volumes and bind mounts, and how persistent data is shared with containers.
+- **Service readiness:** I worked with health checks and Compose dependency conditions to distinguish a running container from a service that is ready.
+- **Backup reliability:** I worked through the handling of database dumps, named volumes, archive creation, retention, and restoration considerations.
+
+---
+
 ## Modules
 
 This assessment uses the module definitions supplied for this project. It lists modules supported by the implementation, then separates incomplete candidates so they are not silently included in the score. Major modules are 2 points; Minor modules are 1 point.
@@ -483,7 +601,7 @@ This assessment uses the module definitions supplied for this project. It lists 
 | Two-factor authentication | Minor | 1 | Users can enroll in, verify, and disable TOTP 2FA; login requires a second-factor challenge when enabled. | Team members listed above; individual assignment not recorded |
 | User activity analytics and insights dashboard | Minor | 1 | The dashboard summarizes the signed-in user's file count, storage used, and files shared with them, and visualizes storage consumption against the quota. | Team members listed above; individual assignment not recorded |
 | Right-to-left language support | Minor | 1 | Arabic sets the document direction to RTL, and layout, navigation, inputs, and menus include RTL-specific mirroring and adjustments. | Team members listed above; individual assignment not recorded |
-| Monitoring with Prometheus and Grafana | Major | 2 | Compose starts Prometheus, Grafana, cAdvisor, and Node Exporter. Prometheus scrapes itself and both exporters; a Grafana dashboard JSON and monitoring documentation are present. The docs report alert testing and secured Grafana access, but some Grafana settings live in persistent host data rather than versioned provisioning files. | Team members listed above; individual assignment not recorded |
+| Monitoring with Prometheus and Grafana | Major | 2 | Compose starts Prometheus, Grafana, cAdvisor, and Node Exporter. Prometheus scrapes itself and both exporters; a Grafana dashboard JSON and monitoring documentation are present. The docs report alert testing and secured Grafana access, but some Grafana settings live in persistent host data rather than versioned provisioning files. | zael-mou: monitoring-stack integration, Grafana configuration, Prometheus integration, and persistence; add any other contributors if applicable |
 
 **Supported-module subtotal: 14 points** (3 Major modules = 6 points; 8 Minor modules = 8 points).
 
@@ -494,7 +612,7 @@ This assessment uses the module definitions supplied for this project. It lists 
 | File upload and management | Minor | 1 | Upload, file type/signature and size checks, access control, preview/download, delete, and a visible progress indicator exist. The browser-side code checks file size, but callers do not pass `acceptedTypes`, and upload progress is simulated. The reverse proxy also limits request bodies to 10 MiB. Confirm whether the evaluator accepts these gaps. |
 | Multiple languages | Minor | 1 | English, French, and Arabic dictionaries and a language switcher exist, but Markdown documents and some UI text remain English-only, so the requirement that all user-facing text be translatable is not met yet. |
 | WAF/ModSecurity plus Vault | Major | 2 | ModSecurity and Vault configuration exist. A live backend-container check confirms AppRole login and database/SMTP secret reads succeed, but the backend is unhealthy because Sequelize and Nodemailer receive unresolved Promises as passwords. Keep this module uncounted until the backend resolves and uses the Vault values successfully. |
-| Health, status, backups, and disaster recovery | Minor | 1 | Backend and status services have health checks, the status page is included in Compose, and backup scripts plus a DR document exist. The module still lacks a repository-defined automated backup schedule; the full-backup script also references `scripts/backup.sh`, which is absent, so this combined module is not counted as complete. |
+| Health, status, backups, and disaster recovery | Minor | 1 | Backend and status services have health checks, the status page is included in Compose, and backup scripts plus a DR document exist. The module still lacks a repository-defined automated backup schedule; the full-backup script also references `scripts/backup.sh`, which is absent, so this combined module is not counted as complete. My contribution: zael-mou worked on backend health checks and backup/disaster-recovery procedures. |
 
 The project does not implement the basic chat/friends system, game modules, advanced role-based permissions, organizations, advanced search, SSR, PWA, or data export/import modules listed in the subject. Do not count the user-interaction module based on profiles alone: its minimum requirements also include chat and friends.
 
@@ -518,4 +636,4 @@ The subtotal above does not include candidates. The remaining candidate rows add
 
 ### AI Assistance
 
-AI assistance was used in this collaboration to review and update technical documentation (the public API, architecture, disaster recovery, monitoring, and this backend section), and to review/debug backend authentication, validation, CI, and Vault configuration. Team members should add any other AI tools and project tasks used outside this collaboration so this disclosure covers the full project history.
+AI assistance was used in this collaboration to review and update technical documentation (the public API, architecture, disaster recovery, monitoring, and this backend section), and to review/debug backend authentication, validation, CI, and Vault configuration. Team members should add any other AI tools and project tasks used outside this collaboration so this disclosure covers the full project history. For my own work, I also used ChatGPT as a learning and troubleshooting assistant to understand Docker and Docker Compose, Linux cgroups, Prometheus, Grafana, cAdvisor, Node Exporter, health checks, shell scripting, backup/restore workflows, and backend file-expiration logic. I used it to discuss implementation approaches and investigate errors; I reviewed and tested the relevant project changes rather than treating generated explanations as proof that a feature worked.

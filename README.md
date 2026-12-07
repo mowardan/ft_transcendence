@@ -54,16 +54,6 @@ Once running, the application is served over HTTPS through the Nginx reverse pro
 https://localhost:5400
 ```
 
-### Run Frontend Locally (Standalone Development)
-
-```bash
-cd src/frontend
-npm install
-npm run dev      # Start Vite dev server on port 5173
-npm run lint     # Run ESLint checks
-npm run build    # Run TypeScript check (tsc -b) and build production bundle
-```
-
 ---
 
 ## Team Information

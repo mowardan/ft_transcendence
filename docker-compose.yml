@@ -193,7 +193,7 @@ services:
       - "127.0.0.1:9090:9090"
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ${HOME}/monitoring-data/prometheus:/prometheus
+      - prometheus_data:/prometheus
     networks:
       - secure_network
     healthcheck:
@@ -269,6 +269,7 @@ volumes:
   vault_data:
   postgres_data:
   grafana_data:
+  prometheus_data:
 
 secrets:
   backend-role-id:

@@ -299,7 +299,7 @@ Client-side validation is implemented directly in form handlers and components b
 
 ### File Management, Upload, Download, and Sharing
 
-* **Dashboard ([`Dashboard.tsx`](src/frontend/src/pages/Dashboard.tsx)):** Loads up to `100` files via `listPublicFiles({ limit: 100 })`, displays stat cards (Total Files, Storage Used, Shared Items from `/api/auth/me`), an SVG circular storage-usage ring against `STORAGE_QUOTA` (`512 MiB`), and an embedded `FileUpload` dropzone.
+* **Dashboard ([`Dashboard.tsx`](src/frontend/src/pages/Dashboard.tsx)):** Loads up to `100` files via `listPublicFiles()`, displays stat cards (Total Files, Storage Used, Shared Items from `/api/auth/me`), an SVG circular storage-usage ring against `STORAGE_QUOTA` (`512 MiB`), and an embedded `FileUpload` dropzone.
 * **My Files ([`Files.tsx`](src/frontend/src/pages/Files.tsx)):** Renders the user's files as `FileCard` tiles with modals for Upload, Rename (`PATCH /api/auth/files/:id`), and Delete confirmation (`DELETE /api/auth/files/:id`).
   * **Download:** Calls `downloadPublicFile(id)` (`GET /api/auth/files/:id/download`), wraps the returned `Blob` in an object URL, and triggers a programmatic `<a download>` click.
   * **Preview:** Creates a `Blob` object URL and opens it in a new browser tab (`window.open` with `opener = null`). If `downloadPublicFile` fails, `getFileBlobUrl` falls back to generating a plain-text metadata `Blob` (`File`, `Type`, `Size`).

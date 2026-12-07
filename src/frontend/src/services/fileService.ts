@@ -100,12 +100,9 @@ export interface ListFilesParams {
 }
 
 // GET /api/auth/files - fetch files
-export async function listPublicFiles(
-  params: ListFilesParams = {}
-): Promise<ApiFileListResponse> {
-  const queryString =
-    params.limit && params.limit > 0 ? `?limit=${params.limit}` : "";
-  const endpoint = `/api/auth/files${queryString}`;
+export async function listPublicFiles(): Promise<ApiFileListResponse> {
+
+  const endpoint = `/api/auth/files`;
 
   return apiRequest<ApiFileListResponse>(endpoint, {
     method: "GET",

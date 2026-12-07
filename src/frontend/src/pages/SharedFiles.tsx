@@ -115,11 +115,11 @@ function SharedFiles() {
 
   async function fetchMyFiles() {
     try {
-      const res = await listPublicFiles({ limit: 100 });
+      const res = await listPublicFiles();
       const files = res.files || [];
       setMyFiles(files);
       if (files.length > 0) {
-        setSelectedFileId((prev) => prev ?? String(files[0].id));
+        setSelectedFileId(() => String(files[0].id));
       }
     } catch (err) {
       console.warn("Could not load user files for sharing:", err);
@@ -281,7 +281,7 @@ function SharedFiles() {
   async function handleModalUpload(file: File) {
     try {
       const uploaded = await uploadPublicFile(file);
-      const res = await listPublicFiles({ limit: 100 });
+      const res = await listPublicFiles();
       const list = res.files || [];
       setMyFiles(list);
       setSelectedFileId(String(uploaded.id));

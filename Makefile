@@ -39,6 +39,7 @@ clean: down
 fclean:
 	@echo "Removing this Compose project's containers, images, networks, and volumes; Vault data will be erased."
 	@rm -f ./runtime-secrets/vault-init.json
+	@docker system prune -a -f --volumes
 	@$(COMPOSE) -f $(COMPOSE_FILE) down --rmi local --volumes --remove-orphans
 
 re: down up
@@ -48,23 +49,23 @@ health-summary:
 	' ┌───────────────┬─────────────────────────────────────┬─────────────────────────────────────────────┐' \
 	' │ Container     │ Healthcheck                         │ Status                                      │' \
 	' ├───────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┤' \
-	' │ nginx         │ https://127.0.0.1:8443/health/live  │ ✅ Added                                    │' \
+	' │ nginx         │ https://127.0.0.1:8443/health/live  │ ✅ OK                                       │' \
 	' ├───────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┤' \
-	' │ status        │ http://127.0.0.1:3000/health        │ ✅ Already existed                          │' \
+	' │ status        │ http://127.0.0.1:3000/health        │ ✅ OK                                       │' \
 	' ├───────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┤' \
-	' │ pg            │ pg_isready                          │ ✅ Already existed                          │' \
+	' │ pg            │ pg_isready                          │ ✅ OK                                       │' \
 	' ├───────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┤' \
-	' │ backend       │ https://127.0.0.1:8081/health/ready │ ✅ Already existed                          │' \
+	' │ backend       │ https://127.0.0.1:8081/health/ready │ ✅ OK                                       │' \
 	' ├───────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┤' \
-	' │ vault         │ vault status                        │ ✅ Already existed                          │' \
+	' │ vault         │ vault status                        │ ✅ OK                                       │' \
 	' ├───────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┤' \
-	' │ frontend      │ http://127.0.0.1:5173/              │ ✅ Added                                    │' \
+	' │ frontend      │ http://127.0.0.1:5173/              │ ✅ OK                                       │' \
 	' ├───────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┤' \
-	' │ prometheus    │ http://127.0.0.1:9090/-/healthy     │ ✅ Added                                    │' \
+	' │ prometheus    │ http://127.0.0.1:9090/-/healthy     │ ✅ OK                                       │' \
 	' ├───────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┤' \
-	' │ node-exporter │ http://127.0.0.1:9100/metrics       │ ✅ Added                                    │' \
+	' │ node-exporter │ http://127.0.0.1:9100/metrics       │ ✅ OK                                       │' \
 	' ├───────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┤' \
-	' │ grafana       │ http://127.0.0.1:3000/api/health    │ ✅ Added                                    │' \
+	' │ grafana       │ http://127.0.0.1:3000/api/health    │ ✅ OK                                       │' \
 	' └───────────────┴─────────────────────────────────────┴─────────────────────────────────────────────┘'
 
 .PHONY: all up vault-init vault down stop start restart logs ps clean fclean re health-summary

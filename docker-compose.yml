@@ -192,4 +192,4 @@ secrets:
   backend-secret-id:
     file: "./runtime-secrets/backend-secret-id"
   vault_ca:
-    file: "./certs/vault-ca.crt"
+  file: "./certs/vault-ca.crt"

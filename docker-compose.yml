@@ -6,7 +6,7 @@ services:
     environment:
       MODSEC_REQ_BODY_LIMIT: "536870912"
       MODSEC_REQ_BODY_NOFILES_LIMIT: "536870912"
-      ALLOWED_METHODS: "GET HEAD POST OPTIONS DELETE PATCH"
+      ALLOWED_METHODS: "GET HEAD POST OPTIONS DELETE PATCH PUT"
     networks:
       - secure_network
     ports:
@@ -57,10 +57,17 @@ services:
     env_file: ./.env
     networks:
       - secure_network
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
     volumes:
       - postgres_data:/var/lib/postgresql/18/docker
     ports:
       - "5432:5432"
+    depends_on:
+      vault:
+        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\" -h 127.0.0.1"]
       interval: 10s
@@ -238,12 +245,9 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     environment:
-      GF_SMTP_ENABLED: "true"
-      GF_SMTP_HOST: "smtp.gmail.com:587"
-      GF_SMTP_USER: "zakariamountassire556@gmail.com"
-      GF_SMTP_PASSWORD: "${GRAFANA_SMTP_PASSWORD}"
-      GF_SMTP_FROM_ADDRESS: "zakariamountassire556@gmail.com"
-      GF_SMTP_FROM_NAME: "Grafana"
+      GF_SMTP_PASSWORD: /run/secrets/grafana_password
+    secrets:
+      - grafana_password
     volumes:
       - ${HOME}/monitoring-data/grafana:/var/lib/grafana:rw
     networks:
@@ -251,12 +255,6 @@ services:
     depends_on:
       prometheus:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-sf", "http://127.0.0.1:3000/api/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 15s
     logging:
       driver: json-file
       options:
@@ -275,6 +273,7 @@ volumes:
   uploaded_files:
   vault_data:
   postgres_data:
+  grafana_data:
 
 secrets:
   backend-role-id:
@@ -283,3 +282,8 @@ secrets:
     file: "./runtime-secrets/backend-secret-id"
   vault_ca:
     file: "./certs/vault-ca.crt"
+  db_password:
+    file: "./runtime-secrets/db_pass"
+  grafana_password:
+    file: "./runtime-secrets/grafana_password"
+  

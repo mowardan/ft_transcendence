@@ -70,5 +70,5 @@ async function getSecret(secretName)
     }
 }
 
-module.exports = {getSecret};
+module.exports = { getSecret };
 // getSecret("google-oauth");

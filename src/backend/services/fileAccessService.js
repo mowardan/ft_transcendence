@@ -6,13 +6,16 @@ async function getReadableFile(fileId, userId) {
         where: {
             id: fileId
         },
-        attributes: ['id', 'owner_id', 'filename', 'storage_path', 'size_bytes']
+        attributes: ['id', 'owner_id', 'filename', 'storage_path', 'size_bytes', 'expires_at']
     });
 
     if (!file) {
         return null;
     }
 
+    if (file.expires_at && new Date(file.expires_at) <= new Date()) {
+        return null;
+    }
     if (file.owner_id === userId) {
         return file;
     }

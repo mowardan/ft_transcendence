@@ -21,7 +21,11 @@ async function getSharedWithMe(req, res, next)
         {
             const file = await File.findOne({
                 where:{
-                    id: share.file_id
+                    id: share.file_id,
+                    [Op.or]: [
+                        { expires_at: null },
+                        { expires_at: { [Op.gt]: new Date() } }
+                    ]
                 },
                  attributes: [
                     'id',
@@ -55,7 +59,11 @@ async function getSharedByMe(req, res, next)
     {
         const files = await File.findAll({
             where:{
-                owner_id: req.user.id
+                owner_id: req.user.id,
+                [Op.or]: [
+                    { expires_at: null },
+                    { expires_at: { [Op.gt]: new Date() } }
+                ]
             },
             attributes: [
                 'id',
@@ -106,8 +114,7 @@ async function getSharedByMe(req, res, next)
 async function deleteShare(req, res , next)
 {
     try{
-        const shareId = Number(req.params.shareId ?? req.params.shared);
-        const userId = Number(req.user.id);
+        const shareId = Number(req.params.shareId ?? req.params.shared ?? req.params.id);        const userId = Number(req.user.id);
         if(!Number.isInteger(shareId) || shareId <= 0)
         {
             return res.status(400).json({

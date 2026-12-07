@@ -64,16 +64,16 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-          cache-dependency-path: src/backend/authentication/package-lock.json
+          cache-dependency-path: src/backend/package-lock.json
 
       - name: Install backend dependencies
-        working-directory: src/backend/authentication
+        working-directory: src/backend
         run: npm ci
 
       - name: Isolate tests from the checked-in environment file
-        working-directory: src/backend/authentication
+        working-directory: src/backend
         run: truncate -s 0 .env
 
       - name: Run backend auth tests
-        working-directory: src/backend/authentication
+        working-directory: src/backend
         run: npm test

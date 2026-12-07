@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Shield, Key, Bell, CheckCircle2, AlertCircle, Copy, Check, Eye, EyeOff } from "lucide-react";
+import { RectangleEllipsis, KeyRound, Bell, CheckCircle2, AlertCircle, Copy, Check, Eye, EyeClosed } from "lucide-react";
 
 import Input from "../components/Input";
 import Button from "../components/Button";
@@ -271,7 +271,7 @@ function Settings() {
       <div className="flex flex-col gap-5">
         <div className="bg-surface border border-border rounded-lg p-5">
           <h3 className="m-0 text-base font-bold text-text flex items-center gap-2 mb-4">
-            <Shield size={20} className="text-[#10b981]" />
+            <RectangleEllipsis size={20} className="text-[#10b981]" />
             <span>{t("settings.security")}</span>
           </h3>
 
@@ -308,7 +308,7 @@ function Settings() {
           <div className="h-px bg-border my-4" />
 
           <h4 className="m-0 text-sm font-semibold text-text flex items-center gap-2 mb-4">
-            <Key size={18} className="text-text-muted" />
+            <KeyRound size={18} className="text-text-muted" />
             <span>{t("profile.changePassword")}</span>
           </h4>
 
@@ -369,7 +369,7 @@ function Settings() {
         <div className="bg-surface border border-border rounded-lg p-5">
           <div className="flex items-center gap-2 mb-1">
             <h3 className="m-0 text-base font-bold text-text flex items-center gap-2">
-              <Key size={20} className="text-[#10b981] shrink-0" />
+              <KeyRound size={20} className="text-[#10b981] shrink-0" />
               <span className="whitespace-nowrap">
                 {t("settings.apiKeysTitle")}
               </span>
@@ -379,7 +379,7 @@ function Settings() {
               to="/api-docs"
               className="ms-auto whitespace-nowrap text-sm text-text-muted hover:text-text transition-colors duration-150 no-underline"
             >
-              API Documentation →
+              {t("settings.apiDocsLink")} →
             </Link>
           </div>
           <p className="m-0 text-xs text-text-muted mb-4">
@@ -406,7 +406,7 @@ function Settings() {
                     }}
                     title={showApiKey ? t("common.hide") : t("common.show")}
                   >
-                    {showApiKey ? <EyeOff size={14} /> : <Eye size={14} />}
+                    {showApiKey ? <EyeClosed size={14} /> : <Eye size={14} />}
                     <span>{showApiKey ? t("common.hide") : t("common.show")}</span>
                   </Button>
                   <Button
@@ -444,7 +444,7 @@ function Settings() {
                   onClick={handleGenerateApiKey}
                   disabled={isGeneratingApiKey}
                 >
-                  <Key size={14} />
+                  <KeyRound size={14} />
                   <span>{isGeneratingApiKey ? t("settings.generatingKey") : t("settings.generateKey")}</span>
                 </Button>
               )}

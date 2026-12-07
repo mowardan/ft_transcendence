@@ -47,6 +47,7 @@ const fr = {
       rename: "Renommer",
       me: "Moi",
       info: "Infos",
+      changeLanguage: "Changer de langue",
     },
 
 
@@ -224,12 +225,8 @@ const fr = {
       openNewTab: "Ouvrir dans un nouvel onglet",
       deleteConfirmMessage: "Êtes-vous sûr de vouloir supprimer « {{name}} » ? Cela supprimera définitivement le fichier du disque et de la base de données.",
       deleting: "Suppression en cours...",
-<<<<<<< HEAD
-      storageFull: "Stockage plein. Veuillez supprimer certains fichiers pour pouvoir en téléverser d’autres."
-=======
       storageFull: "Stockage plein. Veuillez supprimer certains fichiers pour pouvoir en téléverser d’autres.",
       unsupportedFile: "Ce type de fichier n’est pas pris en charge.",
->>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
     },
 
     shared: {
@@ -251,13 +248,14 @@ const fr = {
       noUploadedFilesDesc: "Vous n'avez pas encore téléversé de fichiers. Téléversez un fichier pour le sélectionner et le partager.",
       selectFileToShare: "Sélectionnez un fichier à partager",
       recipient: "Destinataire",
-      recipientPlaceholder: "Entrez l'adresse e-mail ou l'identifiant",
+      recipientPlaceholder: "Entrez l'adresse e-mail",
       expiresAt: "Expire le",
       expirationRequired: "Veuillez choisir une date d'expiration.",
       expirationFuture: "La date d'expiration doit être une date future valide.",
       shareSuccess: "Fichier partagé avec succès !",
       backendSharePending: "Le point de terminaison de partage sur le serveur n'est pas encore disponible. La demande est prête et sera transmise dès que l'API sera implémentée.",
       viewOnlyNotice: "L'autorisation de partage est en lecture seule.",
+      tabsAriaLabel: "Onglets des fichiers partagés",
     },
 
     profile: {
@@ -286,6 +284,7 @@ const fr = {
       emailReadOnly: "L'adresse e-mail ne peut pas être modifiée.",
       nameTooShort: "Le nom d’utilisateur doit contenir entre 4 et 10 caractères",
       currentPasswordRequired: "Le mot de passe actuel est requis.",
+      namePlaceholder: "Entrez votre nom",
     },
 
     settings: {
@@ -328,6 +327,7 @@ const fr = {
       apiKeyRevokeFailed: "Échec de la révocation de la clé d'API.",
       updatePassword: "Mettre à jour le mot de passe",
       twoFactorSetupTitle: "Authentification à deux facteurs (2FA)",
+      apiDocsLink: "Documentation API",
     },
 
     twoFactor: {
@@ -353,8 +353,6 @@ const fr = {
       hoursAgo: "Il y a {{count}} h",
       daysAgo: "Il y a {{count}} j",
     },
-<<<<<<< HEAD
-=======
 
     terms: {
       badge: "Conditions & Règles",
@@ -518,7 +516,6 @@ const fr = {
       status429: "Limite de débit dépassée.",
       rateLimitNote: "Les routes /api/v1 partagent une limite de 100 requêtes par 15 minutes. Les téléversements ont également une limite distincte de 10 envois par 15 minutes, basée par défaut sur l'adresse IP du client, et retournent 429 en cas de dépassement.",
     },
->>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
   },
 };
 

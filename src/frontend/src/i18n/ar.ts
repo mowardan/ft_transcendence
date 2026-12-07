@@ -47,6 +47,7 @@ const ar = {
       rename: "إعادة التسمية",
       me: "أنا",
       info: "معلومات",
+      changeLanguage: "تغيير اللغة",
     },
 
 
@@ -224,12 +225,8 @@ const ar = {
       openNewTab: "فتح في تبويب جديد",
       deleteConfirmMessage: "هل أنت متأكد من رغبتك في حذف «{{name}}»؟ سيؤدي ذلك إلى إزالة الملف نهائياً من القرص وقاعدة البيانات.",
       deleting: "جارٍ الحذف...",
-<<<<<<< HEAD
-      storageFull: "مساحة التخزين ممتلئة. يُرجى حذف بعض الملفات لتتمكن من رفع ملفات جديدة."
-=======
       storageFull: "مساحة التخزين ممتلئة. يُرجى حذف بعض الملفات لتتمكن من رفع ملفات جديدة.",
       unsupportedFile: "نوع هذا الملف غير مدعوم.",
->>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
     },
 
     shared: {
@@ -251,13 +248,14 @@ const ar = {
       noUploadedFilesDesc: "لم تقم برفع أي ملفات حتى الآن. ارفع ملفًا أولاً لتتمكن من تحديده ومشاركته.",
       selectFileToShare: "اختر ملفًا لمشاركته",
       recipient: "المستلم",
-      recipientPlaceholder: "أدخل البريد الإلكتروني أو اسم المستخدم",
+      recipientPlaceholder: "أدخل البريد الإلكتروني",
       expiresAt: "ينتهي في",
       expirationRequired: "يرجى اختيار تاريخ انتهاء الصلاحية.",
       expirationFuture: "يجب أن يكون تاريخ انتهاء الصلاحية في المستقبل.",
       shareSuccess: "تمت مشاركة الملف بنجاح!",
       backendSharePending: "نقطة نهاية مشاركة الملفات غير متوفرة بعد في الخادم الخلفي. البيانات جاهزة وسيتم إرسالها بمجرد تجهيز الواجهة البرمجية.",
       viewOnlyNotice: "إذن المشاركة للعرض فقط.",
+      tabsAriaLabel: "علامات تبويب الملفات المشتركة",
     },
 
     profile: {
@@ -286,6 +284,7 @@ const ar = {
       emailReadOnly: "لا يمكن تغيير عنوان البريد الإلكتروني.",
       nameTooShort: "يجب أن يتراوح طول اسم المستخدم بين 4 و10 أحرف",
       currentPasswordRequired: "كلمة المرور الحالية مطلوبة.",
+      namePlaceholder: "أدخل اسمك",
     },
 
     settings: {
@@ -328,6 +327,7 @@ const ar = {
       apiKeyRevokeFailed: "فشل إلغاء مفتاح API.",
       updatePassword: "تحديث كلمة المرور",
       twoFactorSetupTitle: "المصادقة الثنائية (2FA)",
+      apiDocsLink: "توثيق واجهة API",
     },
 
     twoFactor: {
@@ -353,8 +353,6 @@ const ar = {
       hoursAgo: "منذ {{count}} س",
       daysAgo: "منذ {{count}} ي",
     },
-<<<<<<< HEAD
-=======
 
     terms: {
       badge: "الشروط والقواعد",
@@ -518,7 +516,6 @@ const ar = {
       status429: "تم تجاوز حد الطلبات المسموح به.",
       rateLimitNote: "تشترك مسارات /api/v1 في حد 100 طلب كل 15 دقيقة، وتخضع طلبات الرفع أيضاً لحد منفصل قدره 10 عمليات رفع كل 15 دقيقة حسب عنوان IP، مع إرجاع 429 عند التجاوز.",
     },
->>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
   },
 };
 

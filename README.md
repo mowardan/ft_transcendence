@@ -32,8 +32,8 @@
    ```
 
 2. Populate the required variables in `.env` (PostgreSQL credentials; JWT, reset-password, TOTP, and MFA secrets; Google OAuth credentials; SMTP credentials; and `APP_BASE_URL=https://localhost:5400`). Keep secret values out of Git.
-3. Ensure the TLS certificates referenced by [`docker-compose.yml`](docker-compose.yml) exist under `./certs/` (`server.crt`, `server.key`, `backend.crt`, `backend.key`, `vault-server.crt`, `vault.key`, `vault-ca.crt`) and the Vault AppRole credential files exist under `./runtime-secrets/` (`backend-role-id`, `backend-secret-id`).
-4. Initialize and unseal Vault, enable/configure AppRole, install the backend policy, and create the KV v2 database secret expected by the backend. This setup is not automated in this repository. In the current development setup, the backend has reported `permission denied` during AppRole login; the full Docker stack should not be considered ready until that integration is configured and verified.
+3. Ensure the TLS certificates referenced by [`docker-compose.yml`](docker-compose.yml) exist under `./certs/` (`server.crt`, `server.key`, `backend.crt`, `backend.key`, `vault-server.crt`, `vault.key`, `vault-ca.crt`). The Vault bootstrap script generates the backend AppRole credential files under the ignored `./runtime-secrets/` directory.
+4. `make up` runs [`scripts/init-vault.sh`](scripts/init-vault.sh), which initializes or unseals the local Vault and configures AppRole, its read policy, and KV v2 secrets before starting the application. The script requires `runtime-secrets/vault-seed.env` to be provisioned with the development secret values. Keep this file and the generated Vault recovery material private; do not commit or share them.
 
 ### Run the Full Application (Docker)
 
@@ -376,7 +376,7 @@ Passwords are hashed with bcrypt. Normal app authentication uses an HttpOnly JWT
 
 The backend also checks each owner's summed `Files.size_bytes` against the 512 MiB quota before saving a new file. That check is not protected by a per-user lock, so simultaneous uploads can race and exceed the limit slightly.
 
-> **Current Vault limitation:** Vault is configured for HTTPS and AppRole, but AppRole login in the current development setup has returned `permission denied`. The policy and secret must be provisioned in Vault and the AppRole credentials must match that role. The Vault-backed database-secret path is not considered verified until startup and database access succeed.
+> **Current Vault status:** A live check from the backend container successfully authenticated with AppRole and read the database and SMTP secrets. The application is still not healthy: the backend logs show PostgreSQL rejecting the password because [`configs/config.js`](src/backend/configs/config.js) passes the Promise returned by `getDatabasePass()` to Sequelize instead of resolving it first. The SMTP transporter has the same unresolved-Promise issue in [`configs/mailer.js`](src/backend/configs/mailer.js). AppRole login is therefore verified, but end-to-end use of the retrieved secrets by a healthy backend is not.
 
 ### Database Schema
 
@@ -485,7 +485,7 @@ This assessment uses the module definitions supplied for this project. It lists 
 | :--- | :--- | :--- | :--- |
 | File upload and management | Minor | 1 | Upload, file type/signature and size checks, access control, preview/download, delete, and a visible progress indicator exist. The browser-side code checks file size, but callers do not pass `acceptedTypes`, and upload progress is simulated. The reverse proxy also limits request bodies to 10 MiB. Confirm whether the evaluator accepts these gaps. |
 | Multiple languages | Minor | 1 | English, French, and Arabic dictionaries and a language switcher exist, but Markdown documents and some UI text remain English-only, so the requirement that all user-facing text be translatable is not met yet. |
-| WAF/ModSecurity plus Vault | Major | 2 | ModSecurity and Vault configuration and AppRole client code exist. Vault AppRole login has returned `permission denied`, so the complete secrets integration is not verified. |
+| WAF/ModSecurity plus Vault | Major | 2 | ModSecurity and Vault configuration exist. A live backend-container check confirms AppRole login and database/SMTP secret reads succeed, but the backend is unhealthy because Sequelize and Nodemailer receive unresolved Promises as passwords. Keep this module uncounted until the backend resolves and uses the Vault values successfully. |
 | Health, status, backups, and disaster recovery | Minor | 1 | Backend and status services have health checks, the status page is included in Compose, and backup scripts plus a DR document exist. The module still lacks a repository-defined automated backup schedule; the full-backup script also references `scripts/backup.sh`, which is absent, so this combined module is not counted as complete. |
 
 The project does not implement the basic chat/friends system, game modules, advanced role-based permissions, organizations, advanced search, SSR, PWA, or data export/import modules listed in the subject. Do not count the user-interaction module based on profiles alone: its minimum requirements also include chat and friends.

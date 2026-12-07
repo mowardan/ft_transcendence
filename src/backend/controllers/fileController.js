@@ -4,9 +4,11 @@ const isUtf8TextFile = require('../utils/fileUploadUtils');
 const fs = require('node:fs');
 const path = require('node:path');
 const multer = require('multer');
+const { Op } = require('sequelize');
 const { File, User } = require('../models');
 const sendNotification = require('../services/notificationService');
 const { getReadableFile } = require('../services/fileAccessService');
+const { validateExpirationDate } = require('../utils/expirationValidator');
 const uploadDirectory = path.resolve(
     path.join(__dirname, '/..', '/uploads')
 );
@@ -67,7 +69,13 @@ exports.fileUploadMiddleware = (req, res, next) => {
 
 exports.fileList = async (req, res, next) => {
     const apiUserId = req?.apiUserId || req?.user?.id;
-    const where = { owner_id: apiUserId };
+    const where = {
+        owner_id: apiUserId,
+        [Op.or]: [
+            { expires_at: null },
+            { expires_at: { [Op.gt]: new Date() } }
+        ]
+    };
     try {
         const { count, rows } = await File.findAndCountAll({
             where,
@@ -92,7 +100,14 @@ exports.getFilebyId = async (req, res, next) => {
     try {
         const ownerId = req?.user?.id || req?.apiUserId;
         const file = await File.findOne({
-            where: { id: fileId, owner_id: ownerId },
+            where: {
+                id: fileId,
+                owner_id: ownerId,
+                [Op.or]: [
+                    { expires_at: null },
+                    { expires_at: { [Op.gt]: new Date() } }
+                ]
+            },
             attributes: ['id', 'filename', 'mime_type', 'size_bytes', 'createdAt']
         });
         if (!file) {
@@ -150,6 +165,21 @@ exports.fileUpload = async (req, res, next) => {
             await fs.promises.unlink(req.file.path) ;
             return res.status(401).json({ message: 'Authentication is required.' });
         }
+
+        // Parse and validate optional expires_at from multipart form-data
+        const expirationResult = validateExpirationDate(req.body?.expires_at);
+        let expiresAt = null;
+        if (!expirationResult.valid) {
+            await fs.promises.unlink(req.file.path);
+            return res.status(400).json({ msg: expirationResult.message });
+        }
+        expiresAt = expirationResult.date;
+
+        // Default to 1 year expiration if not provided
+        if (!expiresAt) {
+            expiresAt = new Date();
+            expiresAt.setFullYear(expiresAt.getFullYear() + 1);
+        }
         const currentStorage = await File.sum('size_bytes', {
             where: { owner_id: ownerId }
         })
@@ -181,8 +211,9 @@ exports.fileUpload = async (req, res, next) => {
             storage_path: req.file.path,
             size_bytes: req.file.size,
             createdAt: new Date(),
+            expires_at: expiresAt,
         }, {
-            fields: ['owner_id', 'filename', 'mime_type', 'storage_path', 'size_bytes', 'createdAt']
+            fields: ['owner_id', 'filename', 'mime_type', 'storage_path', 'size_bytes', 'createdAt', 'expires_at']
         });
 
         const findUser = await User.findOne({
@@ -212,6 +243,7 @@ exports.fileUpload = async (req, res, next) => {
                 mime_type: savedFile.mime_type,
                 size_bytes: savedFile.size_bytes,
                 created_at: savedFile.created_at,
+                expires_at: savedFile.expires_at,
             },
         });
     } catch (err) {

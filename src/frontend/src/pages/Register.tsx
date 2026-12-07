@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { AlertCircle } from "lucide-react";
+import {Eye, EyeClosed, AlertCircle } from "lucide-react";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 
 function Register() {
@@ -162,13 +162,23 @@ function Register() {
               onChange={(event) => setConfirmPassword(event.target.value)}
               required
             />
-            <button
+           <button
               type="button"
-              className="mt-1 bg-transparent border-none text-xs text-text-muted cursor-pointer hover:text-text transition-colors duration-150 p-0"
+              className="mt-1 bg-transparent border-none text-xs text-text-muted cursor-pointer hover:text-text transition-colors duration-150 p-0 inline-flex items-center gap-1"
               onClick={() => setShowPassword((current) => !current)}
             >
-              {showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
-            </button>
+              {showPassword ? (
+                <>
+                  <EyeClosed size={18} />
+                  {t("auth.hidePassword")}
+                </>
+              ) : (
+                <>
+                  <Eye size={18} />
+                  {t("auth.showPassword")}
+                </>
+              )}
+          </button>
           </div>
 
           <div className="flex items-start gap-2 mb-4">
@@ -251,11 +261,11 @@ function Register() {
         </p>
 
         <footer className="flex items-center justify-center gap-2 text-xs text-text-muted mt-4 pt-4 border-t border-border">
-          <Link to="/terms" target="_blank" rel="noopener noreferrer" className="hover:text-text transition-colors duration-150 no-underline">
+          <Link to="/terms" className="hover:text-text transition-colors duration-150 no-underline">
             {t("auth.termsOfService")}
           </Link>
           <span aria-hidden="true">•</span>
-          <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-text transition-colors duration-150 no-underline">
+          <Link to="/privacy" className="hover:text-text transition-colors duration-150 no-underline">
             {t("auth.privacyPolicy")}
           </Link>
         </footer>

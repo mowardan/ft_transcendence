@@ -47,6 +47,7 @@ const en = {
       rename: "Rename",
       me: "Me",
       info: "Info",
+      changeLanguage: "Change language",
     },
 
 
@@ -225,10 +226,7 @@ const en = {
       deleteConfirmMessage: "Are you sure you want to delete \"{{name}}\"? This will permanently remove the file from disk and database.",
       deleting: "Deleting...",
       storageFull: "Storage full. Please delete some files to upload more.",
-<<<<<<< HEAD
-=======
       unsupportedFile: "This file type is not supported.",
->>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
     },
 
     shared: {
@@ -250,13 +248,14 @@ const en = {
       noUploadedFilesDesc: "You have not uploaded any files yet. Upload a file to select and share it.",
       selectFileToShare: "Select a file to share",
       recipient: "Recipient",
-      recipientPlaceholder: "Enter email or username",
+      recipientPlaceholder: "Enter email",
       expiresAt: "Expires at",
       expirationRequired: "Please choose an expiration date.",
       expirationFuture: "Expiration date must be a valid future date.",
       shareSuccess: "File shared successfully!",
       backendSharePending: "The backend sharing API endpoint is not yet implemented on the server. The request payload is prepared and will be sent once the endpoint is ready.",
       viewOnlyNotice: "Sharing permission is view-only.",
+      tabsAriaLabel: "Shared files views",
     },
 
     profile: {
@@ -285,6 +284,7 @@ const en = {
       emailReadOnly: "Email address cannot be changed.",
       nameTooShort: "Username must be at least 4 characters long.",
       currentPasswordRequired: "Current password is required.",
+      namePlaceholder: "Enter your name",
     },
 
     settings: {
@@ -327,6 +327,7 @@ const en = {
       apiKeyRevokeFailed: "Failed to revoke API Key.",
       updatePassword: "Update Password",
       twoFactorSetupTitle: "Two-Factor Authentication (2FA)",
+      apiDocsLink: "API Documentation",
     },
 
     twoFactor: {
@@ -352,8 +353,6 @@ const en = {
       hoursAgo: "{{count}}h ago",
       daysAgo: "{{count}}d ago",
     },
-<<<<<<< HEAD
-=======
 
     terms: {
       badge: "Terms & Rules",
@@ -517,7 +516,6 @@ const en = {
       status429: "A rate limit was exceeded.",
       rateLimitNote: "The /api/v1 routes share a limit of 100 requests per 15 minutes. Upload requests also pass through a separate limit of 10 uploads per 15 minutes. These limits use the client IP address by default, rather than the API key, and return 429 when exceeded.",
     },
->>>>>>> d7737e615a51ebca3d9cbd755884376187bf5db5
   },
 };
 

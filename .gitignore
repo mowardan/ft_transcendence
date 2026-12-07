@@ -15,7 +15,7 @@ dist-ssr
 *.local
 **/.env
 runtime-secrets/
-/src/backend/authentication/uploads/
+/src/backend/uploads/
 
 # Editor directories and files
 .vscode/*
@@ -28,6 +28,5 @@ runtime-secrets/
 *.sln
 *.sw?
 .env
-/src/backend/authentication/.env
-/src/backend/authentication/node_modules
+/src/backend/node_modules
 Backend-Recoding-Map.md

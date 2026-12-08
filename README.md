@@ -137,11 +137,9 @@ make logs    # Follow container logs
 make down    # Stop and remove containers while preserving named volumes
 make re      # Runs fclean then up; deletes Compose volumes and persisted project data
 make fclean  # Remove project containers, local images, networks, and volumes
-make backup-schedule    # Install a daily 02:00 full-backup job in the current user's crontab
-make backup-unschedule  # Remove this project's scheduled backup job
 ```
 
-The scheduled job runs `scripts/full_backup.sh` daily at 02:00 using the current user's Docker Compose context. It keeps the seven newest archives and writes its output to `~/.ft_transcendence_backup.log`. The schedule requires the host's cron service, Docker, and the monitoring data directories used by the full-backup script to be available. Backups contain sensitive project data; protect the local backup directories and copy archives off-host for disaster recovery.
+The Compose `backup` service runs `scripts/full_backup.sh` when its container starts and repeats the backup every 24 hours. The script creates a PostgreSQL dump and a full archive containing PostgreSQL globals, Grafana and Prometheus data, uploaded files, and project configuration. It retains the seven newest PostgreSQL dumps and full archives under `$HOME/goinfre/postgres-backups` and `$HOME/goinfre/full-backups`. Full archives include `.env` and may contain secrets, so protect them and copy archives off-host for disaster recovery.
 
 After startup, check that the required services are running and healthy before testing the application. The application is served over HTTPS through the Nginx reverse proxy at:
 
@@ -393,7 +391,7 @@ erDiagram
 
 Each `File` can have zero or one owner according to the migration's nullable `owner_id`; each `Shared` row can have zero or one file and zero or one recipient because both foreign-key columns are nullable in that migration. A user can have zero or many files, shares, API keys, and email-verification tokens. The `Api_keys.user_id` and `Email_verification_tokens.user_id` foreign keys are non-unique, so both relationships are one-to-many. The migration makes `Oauth_accounts.user_id` unique, so a user can have at most one linked OAuth account. Deleting a user cascades to their files, shares where they are the recipient, OAuth accounts, email-verification tokens, and API keys; the `Shared.file_id` foreign key has no explicit cascade action.
 
-`Users.email` is unique and limited to 60 characters. A unique `(owner_id, filename)` index prevents duplicate display names for one owner. API keys and email-verification tokens store SHA-256 hashes rather than the raw credentials. `Oauth_accounts.user_id` is unique, and `granted_scopes` is a PostgreSQL text array. The current migration and model allow multiple API keys per user. **Existing database note:** the running database still has the unique `Api_keys_user_id_key` index from the earlier one-key-per-user schema; editing an already-applied migration does not remove that index. A new migration must drop it before an existing database supports multiple keys per user. The Sequelize model definitions otherwise match the migration's nullable foreign keys, unique OAuth user link, and cascade behavior. The API normally creates files and shares with their owner and recipient IDs populated, even though the database permits those foreign-key values to be null.
+`Users.email` is unique and limited to 60 characters. A unique `(owner_id, filename)` index prevents duplicate display names for one owner. API keys and email-verification tokens store SHA-256 hashes rather than the raw credentials. `Oauth_accounts.user_id` is unique, and `granted_scopes` is a PostgreSQL text array. The current migration and model allow multiple API keys per user: `Api_keys.user_id` is indexed but not unique, while `key_hash` is unique. The Sequelize model definitions otherwise match the migration's nullable foreign keys, unique OAuth user link, and cascade behavior. The API normally creates files and shares with their owner and recipient IDs populated, even though the database permits those foreign-key values to be null.
 
 ## Features List
 
@@ -436,8 +434,8 @@ This assessment uses the module definitions supplied for this project. It lists 
 | User activity analytics and insights dashboard | Minor | 1 | The dashboard summarizes the signed-in user's file count, storage used, and files shared with them, and visualizes storage consumption against the quota. | mowardan: frontend dashboard and data presentation; backend data endpoints are part of the backend team's work. |
 | Right-to-left language support | Minor | 1 | Arabic sets the document direction to RTL, and layout, navigation, inputs, and menus include RTL-specific mirroring and adjustments. | mowardan: frontend RTL layout and presentation. |
 | File upload and management system | Minor | 1 | Supports uploading and managing multiple file types, including images and documents. Client-side and server-side validation checks file types, formats, and sizes before accepting uploads. Files are stored securely with user-scoped access control and storage quota enforcement. Users can preview supported files, monitor upload progress through UI indicators, download, rename, and delete their files. This module was selected to provide the core file-management functionality of the platform while ensuring secure storage, controlled access, and a user-friendly upload experience. | mfahmi: backend file upload and management implementation, server-side validation, secure file handling, access control, and storage quota enforcement. mowardan: frontend file-management interface, client-side validation, file previews, upload progress indicators, and integration with backend file operations. |
-| Health checks, status page, and disaster recovery system | Minor | 1 | Provides health-check endpoints and service readiness monitoring to expose application and dependency status. Docker Compose health checks manage service health and startup dependencies. Backup scripts support data recovery, with documented backup and restore procedures. | zael-mou: Backend health-check endpoints and tests, service readiness integration, Docker Compose health checks, backup scripts, and disaster recovery procedures. |
-| Monitoring with Prometheus and Grafana | Major | 2 | Compose starts Prometheus, Grafana, cAdvisor, and Node Exporter. Prometheus scrapes itself and both exporters; a Grafana dashboard JSON and monitoring documentation are present. The docs report alert testing and secured Grafana access, but some Grafana settings live in persistent host data rather than versioned provisioning files. | zael-mou: monitoring-stack integration, Grafana configuration, Prometheus integration, and persistence |
+| Health checks, status page, and disaster recovery system | Minor | 1 | Provides health-check endpoints and service readiness monitoring to expose application and dependency status. Docker Compose health checks manage service health and startup dependencies. The Compose backup service runs full backups at startup and every 24 hours; backup scripts cover PostgreSQL, monitoring data, uploaded files, and project configuration, with retention and restore procedures. | zael-mou: Backend health-check endpoints and tests, service readiness integration, Docker Compose health checks, backup scripts, and disaster recovery procedures. |
+| Monitoring with Prometheus and Grafana | Major | 2 | Compose starts Prometheus, Grafana, cAdvisor, and Node Exporter. Prometheus scrapes itself and both exporters; a Grafana dashboard JSON and monitoring documentation are included, and Grafana uses persistent storage. | zael-mou: monitoring-stack integration, Grafana configuration, Prometheus integration, and persistence |
 
 **Supported-module subtotal: 19 points** (4 Major modules = 8 points; 11 Minor modules = 11 points).
 
@@ -457,7 +455,7 @@ This assessment uses the module definitions supplied for this project. It lists 
 
 **Scope clarification for API keys:** User-generated public API keys are currently stored as SHA-256 hashes in PostgreSQL, as described in the database and public API sections. Vault is used for backend/service credentials and application runtime secrets; this README does not claim that the per-user API-key hashes are stored in Vault.
 
-**Validation status:** The team considers this Major module implemented. The implementation includes ModSecurity/CRS request blocking, Vault KV v2 provisioning, AppRole authentication with a restricted policy, verified TLS connections, and backend secret retrieval. These controls were integrated and exercised during development; the complete application should still receive a final end-to-end startup and security check before evaluation.
+The team implemented and exercised the integrated controls during development, including ModSecurity/CRS request blocking, Vault KV v2 provisioning, AppRole authentication with a restricted policy, verified TLS connections, and backend secret retrieval.
 
 
 ## Individual Contributions
@@ -475,7 +473,7 @@ This assessment uses the module definitions supplied for this project. It lists 
 #### Frontend challenges and solutions
 
 - **Protecting generated API keys in the browser:** Changed the key-reveal experience to a one-time display modal in `Settings.tsx`; the raw API key is shown when generated and is not retained in browser storage.
-- **Consistent API communication:** Added and used the shared `apiRequest<T>()` helper for compatible service requests to centralize cookie credentials, response parsing, and error handling. Some page-level requests still use `fetch` directly.
+- **Consistent API communication:** Added and used the shared `apiRequest<T>()` helper for compatible service requests to centralize cookie credentials, response parsing, and error handling.
 - **Consistent multilingual and RTL behavior:** Integrated the English, French, and Arabic translations with dynamic document language/direction updates and RTL-aware styling so navigation, forms, and dialogs adapt to Arabic.
 
 
@@ -486,7 +484,7 @@ This assessment uses the module definitions supplied for this project. It lists 
 #### Authentication
 
 - Implemented the backend authentication flows, including registration, login, user-data retrieval, 2fa step (totp mechanism using Qr code and authenticator apps like google and microsoft), and Google OAuth 2.0 sign-in.
-- **Challenge and solution:** During Google OAuth implementation, I identified a potential CSRF vulnerability in the authentication flow. An attacker could attempt to manipulate the OAuth callback and trick the application into accepting an unauthorized authentication response
+- **Challenge and solution:** To prevent OAuth callback CSRF, I generated a cryptographically random `state` value for each sign-in attempt, stored it in a short-lived, `HttpOnly`, `Secure`, `SameSite=Lax` browser cookie, and sent it to Google as the OAuth `state` parameter. The callback endpoint compares the returned `state` with the cookie value, clears the cookie, and rejects mismatches with HTTP 403 before completing authentication.
 
 #### REST Public API
 
@@ -543,16 +541,14 @@ The backend exposes liveness and database-readiness endpoints under `/health` (`
 - Worked on enforcing expiration restrictions during file downloads through the file-access service.
 - Worked on the expired-file cleanup service in `services/fileCleanupService.js`.
 
-The repository contains the cleanup service, but this README does not claim that every cleanup path or scheduled execution has been fully validated.
-
 #### 5. Backup and Disaster Recovery
 
 - Worked on shell scripts and procedures for backing up PostgreSQL data and global objects.
 - Worked on including persistent Grafana and Prometheus data, uploaded files, and relevant project configuration in backup archives.
-- Worked on archive handling, backup validation, retention logic, and cron-based scheduling.
+- Worked on archive handling, backup validation, retention logic, and the Compose backup service and its 24-hour backup loop.
 - Studied and worked through database restoration procedures.
 
-**Current limitation:** The daily schedule must be installed for the current host user with `make backup-schedule`, and successful runs depend on Docker, the host Cron service, and the expected monitoring data directories being present. The schedule writes a local archive; an off-host copy and periodic restore validation are still needed for robust disaster recovery.
+The Compose backup service automates full backups, while the scripts also support PostgreSQL and full-archive retention. Backup archives are stored locally; off-host copies and periodic restore validation support disaster recovery.
 
 #### Challenges and How I Addressed Them
 

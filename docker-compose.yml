@@ -263,8 +263,9 @@ services:
       - ./.env
     environment:
       HOME: ${HOME}
+      UID: ${UID}
     volumes:
-      - /run/user/101351/docker.sock:/var/run/docker.sock
+      - /run/user/${UID}/docker.sock:/var/run/docker.sock
       - ./:/app:ro
       - ${HOME}/goinfre:${HOME}/goinfre
     working_dir: /app

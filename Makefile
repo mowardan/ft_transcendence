@@ -6,16 +6,17 @@ export UID := $(shell id -u)
 
 all: up
 
-up: vault-init env
-	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --build
-	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --force-recreate backend
+up: certs_init
+	@$(COMPOSE) -f $(COMPOSE_FILE) build
+	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --no-build vault
+	@bash ./scripts/init-vault.sh
+	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --no-build
+	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --no-build --force-recreate backend
 	@$(MAKE) health-summary
 
 vault:
 	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --build vault
 
-vault-init: certs_init vault
-	@bash ./scripts/init-vault.sh
 certs_init:
 	@bash ./scripts/generate-dev-certs.sh
 

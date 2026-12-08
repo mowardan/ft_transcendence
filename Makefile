@@ -14,8 +14,10 @@ up: vault-init
 vault:
 	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --build vault
 
-vault-init: vault
+vault-init: certs_init vault
 	@bash ./scripts/init-vault.sh
+certs_init:
+	@bash ./scripts/generate-dev-certs.sh
 
 down:
 	@$(COMPOSE) -f $(COMPOSE_FILE) down

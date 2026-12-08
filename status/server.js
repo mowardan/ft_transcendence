@@ -77,9 +77,9 @@ async function runChecks() {
 
   try {
     const [backend, database, nginx] = await Promise.all([
-      checkHttp("http://backend:8081/health/live"),
+      checkHttp("https://backend:8081/health/live"),
       checkDatabase(),
-      checkHttp("https://nginx"),
+      checkHttp("https://nginx:8443/health/live"),
     ]);
 
     services.backend = { name: "Backend", ...backend };

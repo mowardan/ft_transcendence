@@ -20,6 +20,15 @@ mkdir -p "$BACKUP_DIR"
 
 echo "[$(date)] Starting PostgreSQL backup..."
 
+echo "Waiting for PostgreSQL..."
+
+until docker compose exec -T pg sh -c \
+    'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > /dev/null 2>&1; do
+    sleep 1
+done
+
+echo "PostgreSQL is ready."
+
 docker compose exec -T pg sh -c \
     'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$TEMP_FILE"
 

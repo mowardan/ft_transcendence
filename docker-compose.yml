@@ -270,6 +270,9 @@ services:
       - /run/user/${UID}/docker.sock:/var/run/docker.sock
       - ./:/app:ro
       - ${HOME}/goinfre:${HOME}/goinfre
+    depends_on:
+      pg:
+        condition: service_healthy
     working_dir: /app
     command: bash ./scripts/backup_automation.sh
     restart: unless-stopped

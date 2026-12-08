@@ -48,7 +48,7 @@ fclean: clean
 re: fclean up
 
 env:
-	@grep -q '^UID=' .env || printf '\nUID=%s\n' "$$(id -u)" >> .env
+	@@grep -q '^UID=' .env || printf '\nUID=%s\n' "$$(id -u)" >> .env
 
 health-summary:
 	@printf '%s\n' \

@@ -495,8 +495,8 @@ This assessment uses the module definitions supplied for this project. It lists 
 
 ### Notification System
 
-- Implemented an automated email notification system using Node.js and Nodemailer, integrating SMTP to deliver notifications for file creation, updates, and deletion.
-- **Challenge – Reliable Email Delivery:** Integrating SMTP with Nodemailer and ensuring notifications are triggered by the correct file lifecycle events (creation, update, and deletion), while handling email delivery errors without affecting the main file-management operations.
+- Implemented an automated email notification system using Node.js and Nodemailer, integrating SMTPS to deliver notifications for file creation, updates, and deletion.
+- **Challenge – Reliable Email Delivery:** Integrating SMTPS with Nodemailer and ensuring notifications are triggered by the correct file lifecycle events (creation, update, and deletion), while handling email delivery errors without affecting the main file-management operations.
 
 ### zael-mou
 

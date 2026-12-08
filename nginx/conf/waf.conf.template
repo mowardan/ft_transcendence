@@ -1,0 +1,59 @@
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+server{
+    listen 8080;
+    server_name localhost;
+    location /{
+        return 301 https://$host:5401$request_uri;
+    }
+    include includes/location_common.conf; 
+}
+
+server {
+        listen 8443 ssl;
+        server_name localhost;
+
+        ssl_certificate /etc/nginx/certs/server.crt;
+        ssl_certificate_key  /etc/nginx/certs/server.key;
+
+        index index.html index.htm;
+        client_max_body_size 512M;
+
+        proxy_ssl_trusted_certificate /etc/nginx/certs/backend.crt;
+        proxy_ssl_verify on;
+        proxy_ssl_server_name on;
+        proxy_ssl_name backend;
+        
+        resolver 127.0.0.11 valid=11s;
+        location /health/ {
+            proxy_pass https://backend:8081;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location / {
+            set $frontend_upstream frontend:5173;
+            proxy_pass http://$frontend_upstream;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_http_version 1.1;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header Connection $connection_upgrade;
+
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        location /api/ {
+            set $backend_upstream backend:8081;
+            proxy_pass https://$backend_upstream;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        include includes/location_common.conf;
+}

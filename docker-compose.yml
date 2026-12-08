@@ -1,21 +1,43 @@
 services:
   nginx:
-    build: ./nginx
+    build : ./nginx
     container_name: nginx
-    image: nginx
+    image: nginx_waf
+    environment:
+      MODSEC_REQ_BODY_LIMIT: "536870912"
+      MODSEC_REQ_BODY_NOFILES_LIMIT: "536870912"
+      ALLOWED_METHODS: "GET HEAD POST OPTIONS DELETE PATCH PUT"
     networks:
       - secure_network
     ports:
-      - "5400:80"
+      - "5400:8443"
+      - "5401:8080"
     depends_on:
-      - frontend
-      - backend
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    volumes:
+      - ./certs/server.key:/etc/nginx/certs/server.key:ro
+      - ./certs/server.crt:/etc/nginx/certs/server.crt:ro
+      - ./certs/backend.crt:/etc/nginx/certs/backend.crt:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -k -sf https://127.0.0.1:8443/health/live || wget -q --no-check-certificate -O /dev/null https://127.0.0.1:8443/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
   status:
     build: ./status
     container_name: status
     ports:
-      - "5401:3000"
+      - "5402:3000"
     networks:
       - secure_network
     restart: unless-stopped
@@ -24,14 +46,28 @@ services:
       interval: 10s
       timeout: 5s
       retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
   pg:
-    image: postgres:latest
+    image: postgres:18
     container_name: pg
-    env_file: ./src/backend/authentication/.env
+    env_file: ./.env
     networks:
       - secure_network
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
     volumes:
-      - ${HOME}/goinfre/postgres-data:/var/lib/postgresql/18/docker
+      - postgres_data:/var/lib/postgresql/18/docker
+    ports:
+      - "5432:5432"
+    depends_on:
+      vault:
+        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\" -h 127.0.0.1"]
       interval: 10s
@@ -39,41 +75,210 @@ services:
       retries: 5
       start_period: 15s
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    stop_grace_period: 30s
   backend:
     build: ./src
     container_name: backend
     image: backend
-    env_file: ./src/backend/authentication/.env
-    environment:
-      NODE_ENV: development
-      BACKEND_PORT: ${BACKEND_PORT:-8081}
+    env_file: ./.env
+    secrets:
+    - backend-role-id
+    - backend-secret-id
+    - vault_ca
     volumes:
-      - uploaded_files:/app/authentication/uploads
+      - ./certs/backend.crt:/run/certs/backend.crt:ro
+      - ./certs/backend.key:/run/certs/backend.key:ro 
+      - uploaded_files:/app/uploads
     networks:
       - secure_network
+      - vault_network
     depends_on:
       pg:
         condition: service_healthy
+      vault:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "node -e \"const http=require('http'); const port=process.env.BACKEND_PORT || '8081'; const req=http.get({host:'127.0.0.1', port, path:'/health/ready'}, res => { process.exit(res.statusCode === 200 ? 0 : 1); }); req.on('error', () => process.exit(1));\""]
+      test: ["CMD-SHELL", "node -e \"const https=require('https'); const port=process.env.BACKEND_PORT || '8081'; https.get({host:'127.0.0.1', port, path:'/health/ready', rejectUnauthorized:false}, res => { process.exit(res.statusCode === 200 ? 0 : 1); });\""]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 20s
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    init: true
+    stop_grace_period: 30s
+  vault:
+    build:
+      context: ./vault
+    image: ft-transcendence-vault:2.2.2
+    container_name: vault
+    command: ['server']
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'VAULT_ADDR=https://127.0.0.1:8200 VAULT_SKIP_VERIFY=true vault status -format=json >/dev/null 2>&1'
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    volumes:
+      - ./vault/config/vault.hcl:/vault/config/vault.hcl:ro
+      - ./certs/vault-server.crt:/vault/tls/vault.crt:ro
+      - ./certs/vault.key:/vault/tls/vault.key:ro
+      - ./certs/vault-ca.crt:/vault/tls/vault-ca.crt:ro
+      - vault_data:/vault/data
+    networks:
+      - vault_network
+    stop_grace_period: 30s
   frontend:
-    build: .
+    build: ./src/frontend
     container_name: frontend
     image: frontend
     networks:
       - secure_network
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    init: true
+    stop_grace_period: 10s
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
+    container_name: cadvisor
+    privileged: true
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro
+    networks:
+      - secure_network
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - secure_network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/healthy"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    depends_on:
+      - cadvisor
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: node-exporter
+    restart: unless-stopped
+    command:
+      - '--path.rootfs=/host'
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+    volumes:
+      - '/:/host:ro'
+      - '/proc:/host/proc:ro'
+      - '/sys:/host/sys:ro'
+    networks:
+      - secure_network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9100/metrics"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+  grafana:
+    image: grafana/grafana:12.2.0
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SMTP_PASSWORD: /run/secrets/grafana_password
+    volumes:
+      - grafana_data:/var/lib/grafana:rw
+    networks:
+      - secure_network
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    stop_grace_period: 30s
 
 networks:
   secure_network:
     driver: bridge
+  vault_network:
+    driver: bridge
+    internal: true
 
 volumes:
   uploaded_files:
+  vault_data:
+  postgres_data:
+  grafana_data:
+  prometheus_data:
+
+secrets:
+  backend-role-id:
+    file: "./runtime-secrets/backend-role-id"
+  backend-secret-id:
+    file: "./runtime-secrets/backend-secret-id"
+  vault_ca:
+    file: "./certs/vault-ca.crt"
+  db_password:
+    file: "./runtime-secrets/db_pass"
+  grafana_password:
+    file: "./runtime-secrets/grafana_password"

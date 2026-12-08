@@ -1,5 +1,5 @@
-FROM nginx:alpine
+FROM owasp/modsecurity-crs:4.30.0-nginx-202611190211
 
-COPY conf/nginx.conf /etc/nginx/nginx.conf
+COPY conf/waf.conf.template /etc/nginx/templates/conf.d/default.conf.template
 
-EXPOSE 80
+EXPOSE 8443 8080

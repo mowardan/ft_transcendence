@@ -2,6 +2,7 @@ NAME = transcendence
 
 COMPOSE = docker compose
 COMPOSE_FILE = docker-compose.yml
+export UID := $(shell id -u)
 
 all: up
 

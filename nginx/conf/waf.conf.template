@@ -6,7 +6,7 @@ server{
     listen 8080;
     server_name localhost;
     location /{
-        return 301 https://$host:5401$request_uri;
+        return 301 https://$host:5400$request_uri;
     }
     include includes/location_common.conf; 
 }

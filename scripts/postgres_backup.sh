@@ -15,6 +15,7 @@ cleanup() {
 trap cleanup EXIT
 
 cd "$PROJECT_DIR"
+export COMPOSE_PROJECT_NAME=ft_transcendence
 mkdir -p "$BACKUP_DIR"
 
 echo "[$(date)] Starting PostgreSQL backup..."

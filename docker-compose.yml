@@ -89,7 +89,7 @@ services:
     secrets:
     - backend-role-id
     - backend-secret-id
-    - vault_ca
+    - vault-server.crt
     volumes:
       - ./certs/backend.crt:/run/certs/backend.crt:ro
       - ./certs/backend.key:/run/certs/backend.key:ro 
@@ -140,7 +140,6 @@ services:
       - ./vault/config/vault.hcl:/vault/config/vault.hcl:ro
       - ./certs/vault-server.crt:/vault/tls/vault.crt:ro
       - ./certs/vault.key:/vault/tls/vault.key:ro
-      - ./certs/vault-ca.crt:/vault/tls/vault-ca.crt:ro
       - vault_data:/vault/data
     networks:
       - vault_network
@@ -254,6 +253,24 @@ services:
         max-size: 10m
         max-file: "3"
     stop_grace_period: 30s
+  backup:
+    build:
+      context: .
+      dockerfile: backup/Dockerfile
+    container_name: ft-backup
+    env_file:
+      - ./.env
+    environment:
+      HOME: ${HOME}
+      UID: ${UID}
+    volumes:
+      - /run/user/${UID}/docker.sock:/var/run/docker.sock
+      - ./:/app:ro
+      - ${HOME}/goinfre:${HOME}/goinfre
+    working_dir: /app
+    command: bash ./scripts/backup_automation.sh
+    restart: unless-stopped
+
 
 networks:
   secure_network:
@@ -274,8 +291,8 @@ secrets:
     file: "./runtime-secrets/backend-role-id"
   backend-secret-id:
     file: "./runtime-secrets/backend-secret-id"
-  vault_ca:
-    file: "./certs/vault-ca.crt"
+  vault-server.crt:
+    file: "./certs/vault-server.crt"
   db_password:
     file: "./runtime-secrets/db_pass"
   grafana_password:

@@ -1,0 +1,5 @@
+FROM docker:cli
+
+RUN apk add --no-cache bash docker-cli-compose findutils
+
+WORKDIR /app

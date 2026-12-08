@@ -20,7 +20,7 @@
 * **Docker Engine** and the **Docker Compose plugin** (`docker compose`)
 * **GNU Make**
 * **OpenSSL** (needed when generating, inspecting, or renewing the local TLS certificates)
-* **Node.js 20.19+ or 22.12+** and **npm** (only for frontend development/building outside Docker; required by the locked Vite version)
+* **Node.js 20.19+ or 22.12+** and **npm** 
 
 ### Environment, certificates, and secrets setup
 
@@ -149,15 +149,6 @@ https://localhost:5400
 
 **Important data warning:** `make down` preserves named volumes, including the Vault storage. `make fclean` removes Compose volumes, including PostgreSQL, uploaded files, and Vault data. Use `make fclean` only when you intentionally want to erase the persisted project state. Removing the Vault volume creates a new, empty Vault storage; it is not a way to recover an existing Vault whose unseal material has been lost.
 
-### Run Frontend Locally (Standalone Development)
-
-```bash
-cd src/frontend
-npm install
-npm run dev      # Start Vite dev server on port 5173
-npm run lint     # Run ESLint checks
-npm run build    # Type-check (tsc -b) and build production bundle
-```
 
 ---
 

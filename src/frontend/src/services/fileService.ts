@@ -28,9 +28,6 @@ export async function revokeApiKey(
   );
 }
 
-export interface ListFilesParams {
-  limit?: number;
-}
 
 // GET /api/auth/files - fetch files
 export async function listPublicFiles(): Promise<ApiFileListResponse> {

@@ -254,6 +254,23 @@ services:
         max-size: 10m
         max-file: "3"
     stop_grace_period: 30s
+  backup:
+    build:
+      context: .
+      dockerfile: backup/Dockerfile
+    container_name: ft-backup
+    env_file:
+      - ./.env
+    environment:
+      HOME: ${HOME}
+    volumes:
+      - /run/user/101351/docker.sock:/var/run/docker.sock
+      - ./:/app:ro
+      - ${HOME}/goinfre:${HOME}/goinfre
+    working_dir: /app
+    command: bash ./scripts/backup_automation.sh
+    restart: unless-stopped
+
 
 networks:
   secure_network:

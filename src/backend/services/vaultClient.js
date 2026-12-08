@@ -42,7 +42,6 @@ async function loginToVault()
 async function getSecret(secretName, token)
 {
     try{
-        // const token = await loginToVault();
         const url = `https://vault:8200/v1/secret/data/backend/${secretName}`;
         const option = {
             method : "GET",

@@ -117,6 +117,8 @@ services:
     init: true
     stop_grace_period: 30s
   vault:
+    group_add:
+      - "0"
     build:
       context: ./vault
     image: ft-transcendence-vault:2.2.2

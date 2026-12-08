@@ -2,11 +2,10 @@ NAME = transcendence
 
 COMPOSE = docker compose
 COMPOSE_FILE = docker-compose.yml
-export UID := $(shell id -u)
 
 all: up
 
-up: certs_init
+up: certs_init env
 	@$(COMPOSE) -f $(COMPOSE_FILE) build
 	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --no-build vault
 	@bash ./scripts/init-vault.sh
@@ -49,8 +48,7 @@ fclean: clean
 re: fclean up
 
 env:
-	@echo "" >> .env
-	@echo "UID=$$(id -u)" >> .env
+	@@grep -q '^UID=' .env || printf '\nUID=%s\n' "$$(id -u)" >> .env
 
 health-summary:
 	@printf '%s\n' \

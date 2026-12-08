@@ -93,7 +93,7 @@ services:
     volumes:
       - ./certs/backend.crt:/run/certs/backend.crt:ro
       - ./certs/backend.key:/run/certs/backend.key:ro 
-      - uploaded_files:/app/authentication/uploads
+      - uploaded_files:/app/uploads
     networks:
       - secure_network
       - vault_network

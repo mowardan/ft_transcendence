@@ -135,9 +135,13 @@ make up      # Bootstrap/provision Vault, build images, and start the applicatio
 make ps      # Check running container status and health
 make logs    # Follow container logs
 make down    # Stop and remove containers while preserving named volumes
-make re      # Run the Makefile's down/up cycle and rebuild as configured
+make re      # Runs fclean then up; deletes Compose volumes and persisted project data
 make fclean  # Remove project containers, local images, networks, and volumes
+make backup-schedule    # Install a daily 02:00 full-backup job in the current user's crontab
+make backup-unschedule  # Remove this project's scheduled backup job
 ```
+
+The scheduled job runs `scripts/full_backup.sh` daily at 02:00 using the current user's Docker Compose context. It keeps the seven newest archives and writes its output to `~/.ft_transcendence_backup.log`. The schedule requires the host's cron service, Docker, and the monitoring data directories used by the full-backup script to be available. Backups contain sensitive project data; protect the local backup directories and copy archives off-host for disaster recovery.
 
 After startup, check that the required services are running and healthy before testing the application. The application is served over HTTPS through the Nginx reverse proxy at:
 
@@ -167,6 +171,8 @@ npm run build    # Type-check (tsc -b) and build production bundle
 | mfahmi | Product Owner (PO); Technical Lead / Architect; Backend Developer | Defines and prioritizes the product direction and backlog, validates completed features, and contributes to stakeholder communication; leads technical architecture and integration decisions while implementing backend, database, file-sharing, rate-limiting, Vault, and Nginx/ModSecurity WAF components. |
 | hounejja | Project Manager / Scrum Master; Backend Developer | Coordinates team planning and progress, and implements backend authentication flows, Google OAuth 2.0, TOTP 2FA, and the REST public API. |
 | zael-mou | DevOps / Infrastructure Engineer; Backend Contributor | Handles Docker Compose infrastructure, monitoring (Grafana/Prometheus), health checks, and contributes backend file-expiration enforcement and cleanup, alongside backup/disaster-recovery work. |
+
+**Role assignment summary:** mfahmi is the Product Owner (PO) and Technical Lead; hounejja is the Project Manager (PM). All four team members are developers, with the implementation areas shown above: mowardan (frontend), mfahmi and hounejja (backend), and zael-mou (infrastructure and selected backend work).
 
 ### Role definitions and responsibilities
 
@@ -247,14 +253,14 @@ The tree is a high-level guide to the main areas rather than an exhaustive file 
 
 ### Frontend
 
- React + TypeScript SPA (`src/frontend/`) providing the UI for auth/2FA, profile and API key management, file operations and expiring shares, legal/API docs, and EN/FR/AR (RTL) localization.
+The React + TypeScript SPA (`src/frontend/`) provides the UI for authentication and 2FA, profile and API key management, file operations and expiring shares, legal/API docs, and English/French/Arabic localization with RTL support.
 
 ### 1. Frontend Technical Stack
 
 | Technology | Version / Role | Use in this project |
 | :--- | :--- | :--- |
 | **React** | `^19.2.8` | Component-based SPA architecture using hooks and Context API. |
-| **TypeScript** | `~6.0.2` | Static typing across pages, components, services, and API response models (`src/types/`). |
+| **TypeScript** | `~6.0.2` | Static typing across pages, components, services, and API response models (`src/frontend/src/types/`). |
 | **Vite** | `^8.2.2` | Frontend build tool, dev server, and `@tailwindcss/vite` integration. |
 | **React Router** | `^7.18.3` | Client-side routing, nested layouts (`Layout` with `Outlet`), and protected/public route handling. |
 | **Tailwind CSS** | `^4.3.3` | Utility-first styling, responsive design, and `rtl:` variants for Arabic layout mirroring. |
@@ -286,7 +292,7 @@ The backend is a Node.js and Express API in [`src/backend/`](src/backend/). It h
 
 | Technology | Use in this project | Why it fits |
 | :--- | :--- | :--- |
-| Node.js 26 | Backend runtime in [`src/Dockerfile`](src/Dockerfile) | Runs the JavaScript API and its asynchronous I/O. |
+| Node.js 20 | Backend runtime in [`src/Dockerfile`](src/Dockerfile) | Runs the JavaScript API and its asynchronous I/O. |
 | Express 4 | HTTP API and middleware | Separates route groups, validation/auth middleware, and controllers. |
 | PostgreSQL 18 | Persistent user, file metadata, share, and token data | Relational foreign keys and unique constraints fit the ownership and sharing relationships. |
 | Sequelize 6 + Umzug | ORM models and startup migrations | Defines the data access layer and applies versioned schema migrations. |
@@ -321,8 +327,8 @@ erDiagram
     Users o|--o{ Files : owns
     Users o|--o{ Shared : receives
     Files o|--o{ Shared : shared_as
-    Users ||--|| Api_keys : owns
-    Users ||--|| Email_verification_tokens : has
+    Users ||--o{ Api_keys : owns
+    Users ||--o{ Email_verification_tokens : has
     Users o|--o| Oauth_accounts : links
 
     Users {
@@ -372,7 +378,7 @@ erDiagram
         integer user_id FK
         string provider
         string provider_user_id
-        string granted_scopes
+        string[] granted_scopes
         datetime createdAt
     }
 
@@ -385,9 +391,9 @@ erDiagram
     }
 ```
 
-Each `File` can have zero or one owner according to the migration's nullable `owner_id`; each `Shared` row can have zero or one file and zero or one recipient because both foreign-key columns are nullable in that migration. A user can have zero or many files, shares, API keys, and email-verification tokens. The migration makes `Oauth_accounts.user_id` unique, so a user can have at most one linked OAuth account. Deleting a user cascades to their files, shares where they are the recipient, OAuth accounts, email-verification tokens, and API keys; the `Shared.file_id` foreign key has no explicit cascade action.
+Each `File` can have zero or one owner according to the migration's nullable `owner_id`; each `Shared` row can have zero or one file and zero or one recipient because both foreign-key columns are nullable in that migration. A user can have zero or many files, shares, API keys, and email-verification tokens. The `Api_keys.user_id` and `Email_verification_tokens.user_id` foreign keys are non-unique, so both relationships are one-to-many. The migration makes `Oauth_accounts.user_id` unique, so a user can have at most one linked OAuth account. Deleting a user cascades to their files, shares where they are the recipient, OAuth accounts, email-verification tokens, and API keys; the `Shared.file_id` foreign key has no explicit cascade action.
 
-`Users.email` is unique and limited to 60 characters. A unique `(owner_id, filename)` index prevents duplicate display names for one owner. API keys and email-verification tokens store SHA-256 hashes rather than the raw credentials. `Oauth_accounts.user_id` is unique, and `granted_scopes` is a PostgreSQL text array. The Sequelize model definitions now match the migration's nullable foreign keys, unique OAuth user link, and cascade behavior. The API normally creates files and shares with their owner and recipient IDs populated, even though the database permits those foreign-key values to be null.
+`Users.email` is unique and limited to 60 characters. A unique `(owner_id, filename)` index prevents duplicate display names for one owner. API keys and email-verification tokens store SHA-256 hashes rather than the raw credentials. `Oauth_accounts.user_id` is unique, and `granted_scopes` is a PostgreSQL text array. The current migration and model allow multiple API keys per user. **Existing database note:** the running database still has the unique `Api_keys_user_id_key` index from the earlier one-key-per-user schema; editing an already-applied migration does not remove that index. A new migration must drop it before an existing database supports multiple keys per user. The Sequelize model definitions otherwise match the migration's nullable foreign keys, unique OAuth user link, and cascade behavior. The API normally creates files and shares with their owner and recipient IDs populated, even though the database permits those foreign-key values to be null.
 
 ## Features List
 
@@ -430,7 +436,7 @@ This assessment uses the module definitions supplied for this project. It lists 
 | User activity analytics and insights dashboard | Minor | 1 | The dashboard summarizes the signed-in user's file count, storage used, and files shared with them, and visualizes storage consumption against the quota. | mowardan: frontend dashboard and data presentation; backend data endpoints are part of the backend team's work. |
 | Right-to-left language support | Minor | 1 | Arabic sets the document direction to RTL, and layout, navigation, inputs, and menus include RTL-specific mirroring and adjustments. | mowardan: frontend RTL layout and presentation. |
 | File upload and management system | Minor | 1 | Supports uploading and managing multiple file types, including images and documents. Client-side and server-side validation checks file types, formats, and sizes before accepting uploads. Files are stored securely with user-scoped access control and storage quota enforcement. Users can preview supported files, monitor upload progress through UI indicators, download, rename, and delete their files. This module was selected to provide the core file-management functionality of the platform while ensuring secure storage, controlled access, and a user-friendly upload experience. | mfahmi: backend file upload and management implementation, server-side validation, secure file handling, access control, and storage quota enforcement. mowardan: frontend file-management interface, client-side validation, file previews, upload progress indicators, and integration with backend file operations. |
-| Health check, status page, and disaster recovery system | Minor | 1 | Provides health-check endpoints and service readiness monitoring to expose application and dependency status. Docker Compose health checks manage service readiness and startup dependencies. Automated database backups are scheduled using Cron, with backup and restoration procedures documented to support data recovery in case of service failures or data loss. This module was selected to improve service reliability, operational visibility, and data protection. | zael-mou: backend health-check endpoints and tests, service readiness integration, Docker Compose health checks, Cron-based backup automation, and disaster recovery procedures. |
+| Health check, status page, and disaster recovery system | Minor | 1 | Provides health-check endpoints and service readiness monitoring to expose application and dependency status. Docker Compose health checks manage service readiness and startup dependencies. `make backup-schedule` installs a daily 02:00 host Cron job for the full-backup script; `make backup-unschedule` removes it. The backup and restore procedures are documented. | zael-mou: backend health-check endpoints and tests, service readiness integration, Docker Compose health checks, backup scripts and schedule, and disaster recovery procedures. |
 | Monitoring with Prometheus and Grafana | Major | 2 | Compose starts Prometheus, Grafana, cAdvisor, and Node Exporter. Prometheus scrapes itself and both exporters; a Grafana dashboard JSON and monitoring documentation are present. The docs report alert testing and secured Grafana access, but some Grafana settings live in persistent host data rather than versioned provisioning files. | zael-mou: monitoring-stack integration, Grafana configuration, Prometheus integration, and persistence |
 
 **Supported-module subtotal: 19 points** (4 Major modules = 8 points; 11 Minor modules = 11 points).
@@ -469,7 +475,7 @@ This assessment uses the module definitions supplied for this project. It lists 
 #### Frontend challenges and solutions
 
 - **Protecting generated API keys in the browser:** Changed the key-reveal experience to a one-time display modal in `Settings.tsx`; the raw API key is shown when generated and is not retained in browser storage.
-- **Consistent API communication:** Added and used the shared `apiRequest<T>()` helper for compatible service requests to centralize cookie credentials, response parsing, and error handling. Some page-level requests still use `fetch` directly, as noted in the API Communication section.
+- **Consistent API communication:** Added and used the shared `apiRequest<T>()` helper for compatible service requests to centralize cookie credentials, response parsing, and error handling. Some page-level requests still use `fetch` directly.
 - **Consistent multilingual and RTL behavior:** Integrated the English, French, and Arabic translations with dynamic document language/direction updates and RTL-aware styling so navigation, forms, and dialogs adapt to Arabic.
 
 
@@ -546,7 +552,7 @@ The repository contains the cleanup service, but this README does not claim that
 - Worked on archive handling, backup validation, retention logic, and cron-based scheduling.
 - Studied and worked through database restoration procedures.
 
-**Current limitation:** The team README's repository review identifies that the full-backup script references `scripts/backup.sh`, which is absent, and that an automated backup schedule is not yet defined in the repository. Therefore, the backup and disaster-recovery work is documented as an ongoing contribution, not as a fully completed and verified automated recovery system.
+**Current limitation:** The daily schedule must be installed for the current host user with `make backup-schedule`, and successful runs depend on Docker, the host Cron service, and the expected monitoring data directories being present. The schedule writes a local archive; an off-host copy and periodic restore validation are still needed for robust disaster recovery.
 
 #### Challenges and How I Addressed Them
 
@@ -615,7 +621,3 @@ As Product Owner, I define and prioritize the product direction, maintain the ba
 * [ModSecurity Documentation](https://github.com/owasp-modsecurity/ModSecurity/wiki) and [OWASP Core Rule Set Documentation](https://coreruleset.org/docs/) — WAF request inspection and managed detection rules.
 * [HashiCorp Vault AppRole Documentation](https://developer.hashicorp.com/vault/docs/auth/approle) — Machine authentication for the backend's secret retrieval workflow.
 * [Docker Compose](https://docs.docker.com/compose/) — Container orchestration, service networks, volumes, health checks, and Compose secrets.
-
-### AI Assistance
-
-AI assistance was used in this collaboration to review and update technical documentation (the public API, architecture, disaster recovery, monitoring, and this backend section), and to review/debug backend authentication, validation, CI, and Vault configuration. Team members should add any other AI tools and project tasks used outside this collaboration so this disclosure covers the full project history. For my own work, I also used ChatGPT as a learning and troubleshooting assistant to understand Docker and Docker Compose, Linux cgroups, Prometheus, Grafana, cAdvisor, Node Exporter, health checks, shell scripting, backup/restore workflows, and backend file-expiration logic. I used it to discuss implementation approaches and investigate errors; I reviewed and tested the relevant project changes rather than treating generated explanations as proof that a feature worked.

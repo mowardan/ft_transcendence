@@ -4,29 +4,41 @@ This document describes the architecture currently present in the repository. De
 
 ## System context
 
-The application is a browser-based file-sharing service. The React client calls an Express API through Nginx. The API stores metadata and account data in PostgreSQL and stores uploaded file contents in a persistent Docker volume.
+The application is a browser-based file-sharing service. The React client calls an Express API through Nginx. The API stores metadata and account data in PostgreSQL. Uploaded bytes are intended to use a persistent Docker volume, but the current Compose mount path does not match the backend's upload path, so uploaded files are not persisted by that volume as configured.
 
 ```mermaid
 flowchart LR
     Browser[Browser]
-    Edge[Nginx reverse proxy\nTLS listener :443]
+    Edge[Nginx reverse proxy\nTLS listener :8443]
     UI[React / Vite frontend\n:5173]
     API[Express backend\n:8081]
     DB[(PostgreSQL)]
-    Files[(uploaded_files volume)]
+    Files[Backend writes to /app/uploads]
+    UploadVolume[(Compose uploaded_files volume\nmounted at /app/authentication/uploads)]
+    Vault[HashiCorp Vault]
+    Prometheus[Prometheus]
+    Grafana[Grafana]
+    Exporters[cAdvisor and Node Exporter]
+    Status[Status page]
     Google[Google OAuth]
     Mail[SMTP email provider]
 
     Browser -->|HTTPS, host port 5400| Edge
+    Browser -->|HTTP, host port 5402| Status
     Edge -->|HTTP| UI
-    Edge -->|HTTP /api and /health| API
+    Edge -->|HTTPS /api| API
+    Edge -->|HTTPS /health| API
     API --> DB
-    API --> Files
+    API -->|writes file bytes| Files
+    UploadVolume -. does not cover current upload path .-> Files
+    API -->|AppRole and KV v2 over verified TLS| Vault
     API <--> Google
     API --> Mail
+    Prometheus -->|scrapes| Exporters
+    Grafana -->|queries| Prometheus
 ```
 
-**Transport detail:** Nginx accepts HTTPS using the certificate configured at `/etc/nginx/certs/server.crt`. The current proxy directives use `http://` for both the frontend and backend upstreams. The Express server uses `app.listen`, so the Nginx-to-backend hop is HTTP in the current configuration.
+**Transport detail:** The Nginx image copies `nginx/conf/waf.conf.template` into the image's Nginx template directory. Nginx accepts client HTTPS using `/etc/nginx/certs/server.crt` and proxies frontend requests to Vite over HTTP. Both `/api/` and `/health/` use HTTPS to reach the backend. Nginx verifies the backend certificate using the mounted certificate and the expected name `backend`. The backend listens on port 8081 using HTTPS. `nginx/conf/nginx.conf` is not the configuration copied by the current Nginx Dockerfile.
 
 ## Runtime components
 
@@ -35,12 +47,14 @@ flowchart LR
 | Frontend | React and TypeScript user interface, routes, forms, and API calls | `src/`, root `package.json` |
 | Backend API | Express routes, authentication, authorization, uploads, sharing, and API-key access | `src/backend/` |
 | PostgreSQL | Users, file metadata, shares, OAuth identities, API keys, and email-verification tokens | Sequelize models and migrations under `src/backend/` |
-| File volume | Uploaded file contents, stored separately from database metadata | `/app/uploads` in the backend container; Compose volume `uploaded_files` |
-| Nginx | HTTPS entry point and reverse proxy routing | `nginx/conf/nginx.conf` |
-| Monitoring | Prometheus, Grafana, cAdvisor, and Node Exporter | `docker-compose.yml`, `monitoring/`, `docs/monitoring.md` |
-| Status service | Separate status page/API container | `status/` |
+| Upload path | Multer writes uploaded bytes here; current Compose volume is mounted elsewhere | `/app/uploads` in the backend container; controller path from `src/backend/controllers/fileController.js` |
+| Declared upload volume | Intended to persist uploaded bytes, but its current target does not cover the upload path | Compose volume `uploaded_files` is mounted at `/app/authentication/uploads` |
+| Vault | Stores backend runtime secrets and authenticates the backend through AppRole | `vault/`, `scripts/init-vault.sh`, and `docker-compose.yml` |
+| Nginx | HTTPS entry point, WAF, and reverse proxy routing | `nginx/conf/waf.conf.template`, copied by `nginx/Dockerfile` |
+| Monitoring | Prometheus scrapes cAdvisor and Node Exporter; Grafana queries Prometheus | `docker-compose.yml`, `monitoring/`, `docs/monitoring.md` |
+| Status service | Separate status page/API container exposed on host port 5402 | `status/`, `docker-compose.yml` |
 
-The frontend is built from the repository root and served through the `frontend` Compose service on port 5173. Nginx publishes container port 443 as host port 5400. The backend listens on port 8081 by default and is reachable on the Compose network. PostgreSQL is published on host port 5432 in the current Compose file.
+The frontend is built from `src/frontend/` and served by the `frontend` Compose service on port 5173. Nginx publishes container port 8443 as host port 5400 and its HTTP listener on container port 8080 as host port 5401. PostgreSQL is published on host port 5432. The status service is published on host port 5402. Prometheus and Grafana bind to host loopback ports 9090 and 3000. The backend and Vault have no published host ports; they are reached over Compose networks. Vault is on the internal `vault_network`; the backend joins both `secure_network` and `vault_network`.
 
 ## Request routing
 
@@ -64,7 +78,7 @@ The backend follows an Express layered structure:
 - `controllers/` implements endpoint behavior and response shaping.
 - `services/` contains reusable operations such as file access, OAuth verification, TOTP, and notifications.
 - `models/` defines Sequelize models; `migrations/` evolves the PostgreSQL schema.
-- `server.js` runs database migrations before starting the HTTP listener.
+- `server.js` runs database migrations before starting the HTTPS listener with the backend certificate and private key.
 
 ## Authentication and access flows
 
@@ -73,9 +87,11 @@ The backend follows an Express layered structure:
 1. The browser posts credentials to `/api/auth/login`.
 2. The backend validates the account and password and checks email verification.
 3. For an account without TOTP, the backend issues an HttpOnly JWT cookie.
-4. For a TOTP-enabled account, the backend creates a short-lived MFA challenge and sets it in an HttpOnly cookie. The TOTP endpoint accepts the challenge from that cookie, validates the one-time challenge ID, verifies the code, and then issues the JWT cookie.
+4. For a TOTP-enabled account, the backend creates an MFA challenge that expires after five minutes and returns it in the login response. The frontend submits the challenge with the six-digit code; the backend validates the challenge ID and then issues the session JWT cookie.
 
-The current frontend login handler checks for a `challenge` field in the JSON response before navigating to the TOTP page, while the password-login controller returns `TOTP_ENABLED` and sets the challenge only as a cookie. The TOTP page also expects challenge state for non-Google flows. This frontend/backend handoff is a known implementation mismatch; the flow should not be read as fully working from the backend behavior alone.
+For password login, the backend returns the short-lived challenge in JSON and the frontend passes it to the TOTP page, which submits it with the six-digit code. For Google login, the callback sets the challenge in an HttpOnly cookie and redirects to the TOTP page; the page submits the code without a body challenge, and the backend reads the cookie. The TOTP endpoint accepts either form of challenge.
+
+The challenge expires after five minutes and is separate from the authenticated session JWT. The session JWT expiration is controlled by `JWT_EXPIRATION_TIME` for password login and Google OAuth; after TOTP verification it uses that setting or defaults to two hours. The password-login and post-TOTP JWT cookies have a five-hour cookie lifetime, while the Google OAuth cookie is a session cookie. The JWT's own expiration can end authentication before its cookie lifetime.
 
 ### Google OAuth
 
@@ -94,10 +110,12 @@ File metadata and operations are owner-scoped in the file controllers. Shared-fi
 1. An authenticated user or API-key owner submits one multipart file using the `file` field.
 2. Multer writes it to the backend upload directory under a generated storage name. The original filename is retained as display metadata.
 3. The backend enforces the size and MIME-type allowlist, verifies detected file signatures for non-text content, and validates UTF-8 for plain text.
-4. The backend stores metadata and the owner in PostgreSQL; the file bytes remain on disk in the uploads volume.
+4. The backend stores metadata and the owner in PostgreSQL; the file bytes are written under `/app/uploads`. The declared `uploaded_files` volume is mounted at `/app/authentication/uploads`, so it currently does not persist these bytes.
 5. Download handlers authorize access before streaming the stored content.
 
-The backend limit is 512 MiB. The Nginx request body limit is configured as `512M` as well. Database backups alone do not contain uploaded bytes; the upload volume must also be included in backup and restore procedures. See [`DISASTER_RECOVERY.md`](DISASTER_RECOVERY.md).
+The backend limit is 512 MiB. The Nginx request body limit is configured as `512M` as well. The backend writes to `/app/uploads`, but Compose mounts `uploaded_files` at `/app/authentication/uploads`; therefore the configured volume does not currently persist the files written by the upload handler. Database backups alone do not contain uploaded bytes. Resolve the mount-path mismatch before relying on the volume for persistence or backups. See [`DISASTER_RECOVERY.md`](DISASTER_RECOVERY.md).
+
+Optional file expiration is enforced in listing, retrieval, sharing, and download access paths. At startup the backend makes an initial cleanup attempt, then runs expired-file cleanup hourly; cleanup removes expired file bytes and associated database records when it can safely resolve the stored path.
 
 ## Data model
 
@@ -105,12 +123,12 @@ The main tables are defined by Sequelize migrations. The relationships below des
 
 ```mermaid
 erDiagram
-    Users ||--o{ Files : owns
-    Users ||--o{ Shared : receives
-    Files ||--o{ Shared : shared_as
-    Users ||--|| Api_keys : owns
-    Users ||--|| Oauth_accounts : links
-    Users ||--|| Email_verification_tokens : verifies
+    Users o|--o{ Files : owns
+    Users o|--o{ Shared : receives
+    Files o|--o{ Shared : shared_as
+    Users ||--o{ Api_keys : owns
+    Users o|--o| Oauth_accounts : links
+    Users ||--o{ Email_verification_tokens : verifies
 
     Users {
         integer id PK
@@ -133,6 +151,7 @@ erDiagram
         string storage_path
         integer size_bytes
         datetime createdAt
+        datetime expires_at
     }
     Shared {
         integer id PK
@@ -145,7 +164,6 @@ erDiagram
     Api_keys {
         integer id PK
         integer user_id FK
-        string name
         string key_hash UK
         datetime last_used_at
         datetime revoked_at
@@ -168,13 +186,13 @@ erDiagram
     }
 ```
 
-`Files.owner_id` and `Shared.file_id`/`recipient_user_id` connect files and shares. A share does not change file ownership. API keys and OAuth identities belong to a local user. Email verification tokens belong to the account being verified.
+`Files.owner_id` and `Shared.file_id`/`recipient_user_id` are nullable foreign keys in the migrations; each file/share can therefore lack its related owner, file, or recipient at the database level, although normal application flows populate those values. Each API key and email-verification token must reference exactly one user, and a user may have many of either. `Oauth_accounts.user_id` is nullable and unique, so an OAuth row can be unlinked and a user can have at most one linked OAuth row. A share does not change file ownership.
 
 ## Deployment and operations
 
-Docker Compose places the application services on the `secure_network` bridge network. PostgreSQL data and uploaded files are persisted separately. The backend startup sequence applies pending migrations, then starts Express. `/health/live` reports process liveness; `/health/ready` checks database connectivity. Prometheus and Grafana configuration is described in [`monitoring.md`](monitoring.md).
+Docker Compose places application-facing services on the `secure_network` bridge network and isolates Vault on the internal `vault_network`; the backend joins both so it can serve requests and retrieve secrets. PostgreSQL, Vault, Grafana, and Prometheus data use separate named volumes. Although Compose declares an `uploaded_files` volume, its mount path currently does not match the backend upload path, so it does not persist uploaded bytes. The backend startup sequence retrieves secrets from Vault, connects to PostgreSQL, applies pending migrations, then starts Express over HTTPS. `/health/live` reports process liveness; `/health/ready` checks database connectivity. Prometheus and Grafana configuration is described in [`monitoring.md`](monitoring.md).
 
-The HTTPS certificate is generated by the Nginx image for the configured localhost deployment. The HTTP listener currently redirects to host port 5401, while Compose publishes HTTPS as host port 5400 and does not publish port 80; account for this when changing deployment ports or publishing HTTP.
+The Nginx HTTP listener on container port 8080 redirects to `https://$host:5401`, while Compose maps host port 5401 to that plain HTTP listener and maps the HTTPS listener to host port 5400. The redirect therefore sends clients to HTTPS on a port that is serving HTTP, so TLS negotiation fails. Use `https://localhost:5400` directly; correct the redirect target if HTTP access should redirect successfully.
 
 ## Configuration and secrets
 

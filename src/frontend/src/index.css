@@ -343,24 +343,6 @@ textarea:focus-visible {
    to Tailwind utilities
    ======================================== */
 
-/* Quick action hover effects */
-.quick-action-item:hover .quick-action-icon-wrap {
-  transform: scale(1.05);
-}
-
-.quick-action-item:hover .quick-action-arrow {
-  transform: translateX(3px);
-  color: var(--text);
-}
-
-[dir="rtl"] .quick-action-item:hover .quick-action-arrow {
-  transform: translateX(-3px) rotate(180deg);
-}
-
-[dir="rtl"] .quick-action-arrow {
-  transform: rotate(180deg);
-}
-
 /* Dashboard left col adjustments */
 .dashboard-left-col .file-upload-wrapper {
   display: flex;

@@ -266,7 +266,6 @@ services:
       - ./.env
     environment:
       HOME: ${HOME}
-      UID: ${UID}
     volumes:
       - /run/user/${UID}/docker.sock:/var/run/docker.sock
       - ./:/app:ro

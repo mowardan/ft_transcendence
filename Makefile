@@ -2,11 +2,10 @@ NAME = transcendence
 
 COMPOSE = docker compose
 COMPOSE_FILE = docker-compose.yml
-export UID := $(shell id -u)
 
-all: up env
+all: up
 
-up: certs_init
+up: certs_init env
 	@$(COMPOSE) -f $(COMPOSE_FILE) build
 	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --no-build vault
 	@bash ./scripts/init-vault.sh

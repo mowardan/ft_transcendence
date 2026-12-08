@@ -33,30 +33,29 @@ Complete these steps before the first full startup. The files in `certs/` and `r
    ```
 
    Fill in the configuration required by the Compose services, using `.env.example` as the variable reference. Keep credentials out of source code; use the designated file-backed secrets and Vault seed file for the values consumed through those mechanisms.
+2. **Generate TLS Certificates**
 
-2. **Prepare the TLS certificates under `./certs/`.** The running services expect these files:
+Generate the development TLS certificates under `./certs/` by running the provided script from the project root:
 
-   | File | Purpose |
-   | :--- | :--- |
-   | `server.crt`, `server.key` | Certificate and private key presented by Nginx to the browser/client. |
-   | `backend.crt`, `backend.key` | Backend HTTPS certificate and private key; Nginx verifies this certificate when proxying to `backend`. |
-   | `vault-server.crt`, `vault.key` | Vault server certificate and private key. |
-   | `vault-ca.crt` | CA certificate used by services/clients to verify the Vault server certificate. |
+```bash
+bash scripts/generate-dev-certs.sh
+```
 
-   The certificate identities must match the names used by the services: the public Nginx certificate must cover the hostname used by the browser (for local use, `localhost`); the backend certificate must include `backend` in its Subject Alternative Name (SAN); and the Vault certificate must include `vault` in its SAN. The CA certificate must be the CA that issued `vault-server.crt`.
+The script generates the following files:
 
-   The local certificate directory may also contain `vault-ca.key`, `vault-ca.srl`, `vault.csr`, and `vault.ext`. These are supporting CA/signing files used when issuing or renewing the Vault certificate; they are not the runtime certificate/key files listed above. **Protect `vault-ca.key` especially carefully:** it is the CA private key and should not be mounted into application containers or shared with the team unnecessarily.
+| Files | Purpose |
+|---|---|
+| `server.crt`, `server.key` | Nginx HTTPS certificate for `localhost`. |
+| `backend.crt`, `backend.key` | Backend HTTPS certificate with the `backend` SAN. |
+| `vault-server.crt`, `vault.key` | Vault HTTPS certificate with the `vault` SAN. |
 
-   Restrict private-key permissions and keep private keys out of Git:
-
-   ```bash
-   chmod 600 certs/server.key certs/backend.key certs/vault.key
-   # Protect the CA signing key too, when it exists locally:
-   if [ -f certs/vault-ca.key ]; then chmod 600 certs/vault-ca.key; fi
-   ```
-
-   Ensure the browser/host trusts the issuer of `server.crt`; for a locally self-signed certificate or private CA, the appropriate certificate/CA may need to be added to the local trust store. Use certificates generated for this project/environment. Do not substitute a certificate with a mismatched hostname or disable TLS verification to work around a certificate error.
-
+**Important:**
+- Certificates are self-signed and generated locally for development.
+- Private keys have restrictive permissions (`640`).
+- Do not commit private keys or the `certs/` directory to Git.
+- Trust the self-signed certificates on your host where required.
+- Each developer should generate their own certificates locally.
+- Do not disable TLS verification to work around certificate errors.
 3. **Create the runtime-secrets directory and the file-backed passwords.**
 
    ```bash
@@ -101,65 +100,79 @@ Complete these steps before the first full startup. The files in `certs/` and `r
 
    Replace every example value with the real value for the environment. The `POSTGRES_PASSWORD` value must match `runtime-secrets/db_pass` and the PostgreSQL service configuration. The Vault database entry must also provide every connection field required by the backend (`username`, `password`, `database`, `host`, `port`, and `dialect`); check that the provisioning script populates all of them. The host used by the backend in Compose is normally the PostgreSQL service name, not `localhost`.
 
-5. **Understand the Vault initialization and recovery files before starting.**
+5. **Initialize and Start Vault**
 
-   On a genuinely new Vault storage volume, the initialization step creates the Vault cluster and produces `runtime-secrets/vault-init.json`. In this project the initialization result contains the Shamir unseal shares and the initial administrative/root token. Protect this file (`chmod 600 runtime-secrets/vault-init.json`), store an offline recovery copy securely, and never commit it. The backend does **not** use the root token: it authenticates with its AppRole credentials, which the provisioning workflow creates under `runtime-secrets/` and supplies to the backend as Docker Compose secrets.
+Build and start the project from the root directory:
 
-   **Vault's persistent storage is the source of truth for whether Vault is initialized—not the presence of `vault-init.json`.** The JSON file is a record of recovery material created during initialization; it does not initialize Vault by itself. You can inspect the state from the project directory with:
+```bash
+make up
+```
 
-   ```bash
-   docker compose exec vault sh -c 'VAULT_ADDR=https://127.0.0.1:8200 VAULT_SKIP_VERIFY=true vault status'
-   ```
+Check the Vault initialization status:
 
-   This status command is an administrative check from inside the Vault container; it does not disable TLS verification for the backend application.
+```bash
+docker compose exec vault sh -c \
+  'VAULT_ADDR=https://127.0.0.1:8200 VAULT_SKIP_VERIFY=true vault status'
+```
 
-   - If `vault status` reports `Initialized: false` and there is no previous Vault data, this is a first-time initialization. The bootstrap workflow can initialize the new storage and create the recovery JSON file.
-   - If `Initialized: true`, do not run `vault operator init` again. Reuse the existing Vault data. If Vault is unsealed, provisioning requires a valid administrative token. If it is sealed, the original unseal shares are required (the configured threshold for this project is 3 of 5).
-   - If `vault-init.json` exists but `vault status` reports `Initialized: false`, **stop and investigate before running the bootstrap script**. This usually indicates that the JSON belongs to a different/older Vault storage volume, the Compose project is using a newly created volume, or the script is checking a different Vault endpoint. Confirm the Compose project, Vault service, `VAULT_ADDR`, and mounted `vault_data` volume. Do not delete the volume or initialize again just to make the status match; the existing JSON cannot make a different empty Vault storage use the old cluster's keys.
-   - If Vault reports `Initialized: true` but the JSON file is missing, that does not mean Vault is uninitialized. If the server is sealed, recover the original unseal shares from the secure backup. If the server is unsealed, use an available valid administrative token to provision it. If the root token was lost but the original unseal shares remain available, Vault's `operator generate-root` quorum procedure can be used to generate a replacement administrative token. If the Vault is sealed and the required shares are unavailable, normal unsealing is not possible.
+- On a new Vault storage volume, run the project's Vault initialization/bootstrap workflow. It creates `runtime-secrets/vault-init.json`, containing the initial root token and Shamir unseal shares.
+- On an already initialized volume, do not initialize Vault again. Reuse the existing storage and unseal it with the original shares when necessary.
+- Protect `runtime-secrets/vault-init.json` with restrictive permissions and never commit it to Git.
+- The backend authenticates using AppRole credentials, not the Vault root token.
 
-   Keep the unseal shares and administrative token separate from the backend AppRole credentials. Never place recovery shares or a root token in the frontend, backend image, Git repository, or ordinary application environment file.
+**6 - Build and Run the Application**
 
-### Build and run the full application (Docker)
+##### Build and Run the Full Application (Docker)
 
-The backend, frontend, Nginx/WAF, and Vault images are built through Docker Compose. To build the images without starting the services:
+The backend, frontend, Nginx/WAF, and Vault images are built through Docker Compose.
+
+To build the images without starting the services:
 
 ```bash
 docker compose build
 ```
 
-For the normal project startup, use the root [`Makefile`](Makefile). Its `up` target runs the Vault bootstrap/provisioning workflow and builds/starts the Compose application stack:
+For normal project startup, use the root [Makefile](Makefile). Its `up` target runs the Vault bootstrap/provisioning workflow and builds and starts the Compose application stack:
 
 ```bash
 make up      # Bootstrap/provision Vault, build images, and start the application
-make ps      # Check running container status and health
+make ps      # Check container status and health
 make logs    # Follow container logs
 make down    # Stop and remove containers while preserving named volumes
-make re      # Runs fclean then up; deletes Compose volumes and persisted project data
+make re      # Run fclean followed by up; deletes Compose volumes and persisted project data
 make fclean  # Remove project containers, local images, networks, and volumes
 ```
 
-The Compose `backup` service runs `scripts/full_backup.sh` when its container starts and repeats the backup every 24 hours. The script creates a PostgreSQL dump and a full archive containing PostgreSQL globals, Grafana and Prometheus data, uploaded files, and project configuration. It retains the seven newest PostgreSQL dumps and full archives under `$HOME/goinfre/postgres-backups` and `$HOME/goinfre/full-backups`. Full archives include `.env` and may contain secrets, so protect them and copy archives off-host for disaster recovery.
+The Compose `backup` service runs `scripts/full_backup.sh` when its container starts and repeats the backup every 24 hours. The script creates a PostgreSQL dump and a full archive containing PostgreSQL globals, Grafana and Prometheus data, uploaded files, and project configuration.
 
-After startup, check that the required services are running and healthy before testing the application. The application is served over HTTPS through the Nginx reverse proxy at:
+It retains the seven newest PostgreSQL dumps and full archives under:
+
+```text
+$HOME/goinfre/postgres-backups
+$HOME/goinfre/full-backups
+```
+
+Full archives include `.env` and may contain sensitive information. Protect these archives and keep an additional copy off-host for disaster recovery.
+
+After startup, use `make ps` to check that the required services are running and healthy. The application is served over HTTPS through the Nginx reverse proxy at:
 
 ```text
 https://localhost:5400
 ```
 
-**Important data warning:** `make down` preserves named volumes, including the Vault storage. `make fclean` removes Compose volumes, including PostgreSQL, uploaded files, and Vault data. Use `make fclean` only when you intentionally want to erase the persisted project state. Removing the Vault volume creates a new, empty Vault storage; it is not a way to recover an existing Vault whose unseal material has been lost.
+**Important data warning:** `make down` preserves named volumes, including Vault storage, provided the target does not use the `-v` option. `make fclean` removes Compose volumes, including PostgreSQL data, uploaded files, and Vault data. Use it only when you intentionally want to erase the persisted project state. Removing the Vault volume creates a new, empty Vault storage; it does not recover an existing Vault whose unseal material has been lost.
 
-### Run Frontend Locally (Standalone Development)
+#### Run the Frontend Locally (Standalone Development)
+
+To run the frontend separately using the Vite development server:
 
 ```bash
 cd src/frontend
 npm install
-npm run dev      # Start Vite dev server on port 5173
+npm run dev      # Start the Vite development server (default port: 5173)
 npm run lint     # Run ESLint checks
-npm run build    # Type-check (tsc -b) and build production bundle
+npm run build    # Type-check and build the production bundle
 ```
-
----
 
 ## Team Information
 
@@ -176,12 +189,11 @@ npm run build    # Type-check (tsc -b) and build production bundle
 
 The activity distinguishes the following role responsibilities:
 
-- **Product Owner (PO):** Defines the product vision, maintains and prioritizes the product backlog, makes feature-priority decisions, validates completed work, and communicates with stakeholders.
-- **Project Manager (PM) / Scrum Master:** Facilitates coordination, organizes planning and team meetings, tracks progress and deadlines, supports the removal of blockers, maintains communication, and helps manage risks.
-- **Technical Lead / Architect:** Oversees technical decisions and the system architecture, defines architectural direction, guides technology choices, promotes code quality and good engineering practices, and reviews critical technical changes.
-- **Developers:** Implement assigned features and modules, participate in code reviews, test their implementations, and document their work.
+- **Product Owner (PO) (mfahmi):** Defines the product vision, maintains and prioritizes the product backlog, makes feature-priority decisions, validates completed work, and communicates with stakeholders.
+- **Project Manager (PM) / Scrum Master (hounejja) :** Facilitates coordination, organizes planning and team meetings, tracks progress and deadlines, supports the removal of blockers, maintains communication, and helps manage risks.
+- **Technical Lead / Architect (mfahmi):** Oversees technical decisions and the system architecture, defines architectural direction, guides technology choices, promotes code quality and good engineering practices, and reviews critical technical changes.
+- **Developers (all):** Implement assigned features and modules, participate in code reviews, test their implementations, and document their work.
 
-The README identifies mfahmi as Product Owner, Technical Lead / Architect, and Developer, and hounejja as the project manager/Scrum master and backend developer.
 
 ## Project Management
 
@@ -438,24 +450,6 @@ This assessment uses the module definitions supplied for this project. It lists 
 | Monitoring with Prometheus and Grafana | Major | 2 | Compose starts Prometheus, Grafana, cAdvisor, and Node Exporter. Prometheus scrapes itself and both exporters; a Grafana dashboard JSON and monitoring documentation are included, and Grafana uses persistent storage. | zael-mou: monitoring-stack integration, Grafana configuration, Prometheus integration, and persistence |
 
 **Supported-module subtotal: 19 points** (4 Major modules = 8 points; 11 Minor modules = 11 points).
-
-### IV.5 Cybersecurity — implementation details and justification
-
-**Requirement:** Implement a hardened WAF/ModSecurity configuration and HashiCorp Vault for secrets management. This includes strict WAF configuration and the encrypted, isolated management of application secrets and credentials.
-
-**Why this module was selected:** Secure File Sharing handles private user files, authentication flows, and public API requests. A WAF protects the application's HTTP entry point by inspecting requests before they reach the frontend or backend. Vault addresses a different risk: sensitive service credentials and application secrets should not be embedded in source code or distributed as ordinary configuration values. Combining request filtering with centralized, access-controlled secret storage creates defense in depth across both the request boundary and the backend's credential-handling path.
-
-**How it was implemented:**
-- **WAF / ModSecurity:** Nginx acts as the HTTPS reverse proxy and routes frontend and backend traffic. ModSecurity is integrated with the OWASP Core Rule Set (CRS) to inspect incoming HTTP requests and block requests that trigger configured rules. A CRS blocking test was observed returning HTTP 403 under anomaly-scoring rule `949110`. The Nginx configuration also controls upstream routing, request-body size, and TLS verification for the backend connection.
-- **Vault secret storage:** HashiCorp Vault uses the KV v2 secrets engine for backend runtime secrets, including database credentials, Google OAuth credentials, JWT signing material, password-reset material, MFA secrets, and SMTP credentials. Vault encrypts stored secret data at rest; TLS protects communication with Vault, and the dedicated internal Docker network isolates backend-to-Vault traffic.
-- **Authentication and least privilege:** The backend authenticates to Vault through AppRole. The Role ID and Secret ID are supplied as Docker Compose secrets; the backend VaultClient obtains a Vault token and reads the required KV v2 entries over TLS. A dedicated backend policy restricts access to the backend secret paths.
-- **Provisioning:** The Vault setup script handles initialization/unseal checks and provisions the KV v2 engine, backend policy, AppRole, and application secrets. Docker Compose connects the backend and Vault through the dedicated Vault network and supplies the required CA trust material.
-
-**Contributor:** mfahmi — technical architecture and implementation of the Nginx/ModSecurity WAF configuration, Vault provisioning script, backend VaultClient/AppRole integration, and related Docker Compose/TLS configuration.
-
-**Scope clarification for API keys:** User-generated public API keys are currently stored as SHA-256 hashes in PostgreSQL, as described in the database and public API sections. Vault is used for backend/service credentials and application runtime secrets; this README does not claim that the per-user API-key hashes are stored in Vault.
-
-The team implemented and exercised the integrated controls during development, including ModSecurity/CRS request blocking, Vault KV v2 provisioning, AppRole authentication with a restricted policy, verified TLS connections, and backend secret retrieval.
 
 
 ## Individual Contributions

@@ -6,7 +6,7 @@ export UID := $(shell id -u)
 
 all: up
 
-up: vault-init
+up: vault-init env
 	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --build
 	@$(COMPOSE) -f $(COMPOSE_FILE) up -d --force-recreate backend
 	@$(MAKE) health-summary
@@ -46,6 +46,10 @@ fclean: clean
 	@docker system prune -a -f --volumes
 
 re: fclean up
+
+env:
+	@echo "" >> .env
+	@echo "UID=$$(id -u)" >> .env
 
 health-summary:
 	@printf '%s\n' \

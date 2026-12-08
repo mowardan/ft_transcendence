@@ -7,13 +7,15 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+certs/
+
 node_modules
 dist
 dist-ssr
 *.local
 **/.env
-secrets/
-/src/backend/authentication/uploads/
+runtime-secrets/
+/src/backend/uploads/
 
 # Editor directories and files
 .vscode/*
@@ -25,6 +27,6 @@ secrets/
 *.njsproj
 *.sln
 *.sw?
-
-/src/backend/authentication/.env
-/src/backend/authentication/node_modules
+.env
+/src/backend/node_modules
+Backend-Recoding-Map.md

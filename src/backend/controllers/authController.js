@@ -1,0 +1,312 @@
+const { validationResult } = require("express-validator");
+const crypto = require('crypto');
+const jwt = require("jsonwebtoken");
+const { User, Email_verification_token, File, shared, sequelize } = require('../models');
+const { Op } = require('sequelize');
+
+const bcrypt = require("bcryptjs");
+const { sendVerificationEmail } = require('../services/sendVerificationEmail');
+const sendNotification = require("../services/notificationService");
+
+require("dotenv").config({
+    quiet: true,
+});
+
+
+exports.register = async (req, res) => {
+	const errors = validationResult(req);
+
+	if (!errors.isEmpty())
+	{
+		return res.status(400).json({
+			status: 'error',
+			msg: 'validation error',
+			errors: errors.array()
+		});
+    }
+	
+	try {
+		const { fullName, email, password } = req.body;
+
+        const existingEmail = await User.findOne({
+            where: { email },
+            attributes: ['id', 'email']
+        });
+        if (existingEmail)
+        {
+			return res.status(409).json({
+                status: 'error',
+                msg: 'this email has already been used.',
+            });
+        }
+        const hashedPassword = await bcrypt.hash(password, 12);
+        
+        const { newUser, token} = await sequelize.transaction(async (transaction) => {
+            const newUser = await User.create({
+                username: fullName,
+                email,
+                password: hashedPassword,
+                email_verified: false,
+                createdAt: new Date(),
+            }, {
+                fields: ['username', 'email', 'password', 'email_verified', 'createdAt'],
+                transaction
+            }
+            );
+            const token = crypto.randomBytes(32).toString('hex');
+            
+            const hashedToken = crypto
+                    .createHash('sha256')
+                    .update(token)
+                    .digest('hex');
+            await Email_verification_token.create({
+                    user_id: newUser.id,
+                    token_hash: hashedToken,
+                    expires_at: new Date(Date.now() + 15 * 60 * 1000),
+                    createdAt: new Date()
+                }, {
+                    fields: ['user_id', 'token_hash', 'expires_at', 'createdAt'],
+                    transaction
+            });
+            return { newUser, token };
+        });
+        try {
+            await sendVerificationEmail(email, newUser.id, token, fullName);
+        } catch (err) {
+            console.error(err);
+            return res.status(201).json({
+                status: 'success',
+                msg: 'Account created, but the verification email could not be sent, Please request another verification email.'
+            });
+        }
+        return res.status(201).json({
+            status: 'success',
+            msg: 'Registration successful. Check your email to verify your account.',
+        });
+    } catch (error) {
+        if (error.name === 'SequelizeUniqueConstraintError') {
+            return res.status(409).json({
+                status: 'error',
+                msg: 'This email has already been used.'
+            });
+        }
+        console.log(error);
+        return res.status(500).json({
+            status: 'error',
+            msg: 'Internal server error.',
+        });
+    }
+}
+
+exports.login = async (req, res) => {
+    try
+    {
+        const { email, password } = req.body;
+        
+        
+        const user = await User.findOne({
+            where: { email },
+            attributes: ['id', 'username', 'email', 'password', 'email_verified', 'totp_enabled', 'mfa_challenge_jti']
+        });
+        if (!user || !user.password || !(await bcrypt.compare(password, user.password)))
+        {
+                return res.status(401).json({
+                    status: 'error',
+                    msg: 'Invalid credentials',
+                    errors: [{ msg: "Invalid credentials" }]
+                });
+        }
+        if (!user.email_verified) {
+            return res.status(403).json({
+                status: 'error',
+                code: 'EMAIL_NOT_VERIFIED',
+                msg: 'Please verify your email address before signing in.'
+            });
+        }
+        if (user.totp_enabled === true) {
+            const jti = crypto.randomUUID();
+            const challenge = jwt.sign(
+                { sub: user.id, purpose: 'mfa-challenge', jti },
+                process.env.MFA_CHALLENGE_SECRET,
+                {
+                    expiresIn: '5min'
+                }
+            );
+
+            await user.update({ mfa_challenge_jti: jti });
+            return res.status(403).json({
+                code: 'TOTP_ENABLED',
+                msg: 'Please enter your six-digit authenticator code.',
+                challenge
+            });
+        }
+        const token = jwt.sign(
+            { id: user.id },
+            process.env.JWT_SECRET_KEY,
+            {
+                expiresIn: process.env.JWT_EXPIRATION_TIME,
+            }
+        );
+        res.cookie('token', token, { httpOnly: true, secure: true, sameSite: 'strict', path: '/api/auth', maxAge: 5 * 60 * 60 * 1000 });
+        return res.status(200).json({
+            status: 'Success',
+            msg: 'Logged in successfully',
+            user: {
+                user: user.username,
+                email: user.email,
+            }
+        });
+    }
+    catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            status: 'error',
+            msg: 'Internal server error'
+        });
+    }
+}
+
+exports.profile = async (req, res) => {
+    const { id } = req.user;
+    try {
+        const findUser = await User.findByPk(id, {
+            attributes: ['id', 'email', 'username', 'email_verified', 'totp_enabled', 'picture_url', 'email_notification']
+        });
+        if (!findUser) {
+            return res.status(404).json({
+                msg: "User not found"
+            });
+        }
+        const { count } = await File.findAndCountAll({
+            where: { owner_id: findUser.id },
+            attributes: ['filename']
+        });
+        const sharedFiles = await shared.findAndCountAll({
+            where: {
+                recipient_user_id: findUser.id,
+                permission: 'read',
+                expires_at: {
+                    [Op.gt]: new Date()
+                }
+            }
+        });
+        const necessaryUserInfo = {
+            username: findUser.username,
+            email: findUser.email,
+            photo: findUser.picture_url,
+            shared_with_me: sharedFiles.count,
+            file_count: count,
+            totp_enabled: findUser.totp_enabled,
+            email_notification: findUser.email_notification,
+        };
+        return res.status(200).json({
+            msg: "this is the profile page.",
+            user: necessaryUserInfo,
+        })
+    } catch (err) {
+        console.warn(err);
+        return res.status(500).json({
+            msg: 'Internal Server Error'
+        });
+    }
+}
+
+
+exports.LogoutHandler = async (req, res) => {
+    res.clearCookie('token', {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'strict',
+        path: '/api/auth'
+    });
+    return res.status(200).json({
+        msg: 'Logged out successfully!'
+    });
+}
+
+exports.updatePassword = async (req, res, next) => {
+    const user = req.user;
+    const { currentPassword, newPassword } = req.body;
+    try {
+        const findUser = await User.findOne({
+            where: { id: user.id },
+            attributes: ['email', 'email_notification', 'password']
+        });
+        if (!findUser) {
+            return res.status(404).json({
+                msg: 'User not found.'
+            })
+        }
+        if (!findUser.password || !(await bcrypt.compare(currentPassword, findUser.password))) {
+            return res.status(400).json({
+                msg: 'The current password you entered is incorrect.'
+            });
+        }
+        const newPasswordHashed = await bcrypt.hash(newPassword, 12);
+        await user.update({ password: newPasswordHashed });
+        if (user.email_notification === true) {
+            try {
+                await sendNotification(findUser, {
+                    event: "password_changed"
+                });
+            } catch (err) {
+                console.error(err);
+                return res.status(200).json({
+                    msg: 'Password was updated successfully.'
+                });
+            }
+        }
+        return res.status(200).json({
+            msg: 'Password was updated successfully.'
+        });
+    } catch (err) {
+        return next(err);
+    }
+}
+
+
+exports.updateUserInfo = async (req, res, next) => {
+    const { fullName } = req.body;
+    const user = req.user;
+    try {
+      const findUser = await User.findOne({
+        where: { id: user.id },
+        attributes: ['id', 'username', 'email', 'email_notification']
+    });
+      if (!findUser) {
+        return res.status(404).json({
+          msg: 'User not found.'
+        });admin
+      }
+      if (findUser.username === fullName) {
+        return res.status(400).json({
+            msg: 'This username is identical to the current username.'
+        });
+      }
+	  const [consumed] = await User.update(
+		{ username: fullName },
+		{ where: { id: findUser.id } }
+	);
+      if (consumed !== 1) {
+        return res.status(401).json({ msg: 'You\'re not authorized to this action.' });
+      }
+      if (findUser.email_notification === true) {
+        try {
+            await sendNotification(findUser, {
+                event: "profile_name_updated",
+                details: { new_username: fullName }
+            });
+        } catch (err) {
+            console.error(err);
+        }
+
+      }
+      return res.status(200).json({
+        msg: 'Data updated successfully.'
+      });
+      
+    } catch (err) {
+      return next(err);
+    }
+}
+

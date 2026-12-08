@@ -1,11 +1,11 @@
-FROM node:latest
+FROM node:20
 
-WORKDIR /app/authentication
+WORKDIR /app
 
-COPY backend/authentication/package*.json ./
+COPY backend/package*.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev
 
-COPY backend/authentication/ ./
+COPY backend ./
 
 EXPOSE 8081
 

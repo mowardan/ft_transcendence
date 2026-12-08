@@ -4,7 +4,7 @@ COMPOSE = docker compose
 COMPOSE_FILE = docker-compose.yml
 export UID := $(shell id -u)
 
-all: up
+all: up env
 
 up: certs_init
 	@$(COMPOSE) -f $(COMPOSE_FILE) build
@@ -49,8 +49,7 @@ fclean: clean
 re: fclean up
 
 env:
-	@echo "" >> .env
-	@echo "UID=$$(id -u)" >> .env
+	@grep -q '^UID=' .env || printf '\nUID=%s\n' "$$(id -u)" >> .env
 
 health-summary:
 	@printf '%s\n' \

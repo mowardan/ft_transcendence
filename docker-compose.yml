@@ -34,7 +34,9 @@ services:
         max-size: 10m
         max-file: "3"
   status:
-    build: ./status
+    build:
+      context: .
+      dockerfile: status/dockerfile
     container_name: status
     ports:
       - "5402:3000"

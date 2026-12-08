@@ -38,7 +38,7 @@ fi
     chmod 640 "$key"
     chmod 644 "$cert"
 }
-generate_cert server server localhost "DNS:localhost,IP:127.0.0.1"
+generate_cert server server localhost "DNS:localhost,DNS:nginx,IP:127.0.0.1"
 generate_cert backend backend backend "DNS:backend"
 generate_cert vault vault-server vault "DNS:vault"
 echo "Development certificates generated successfully."

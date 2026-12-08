@@ -1,10 +1,17 @@
 FROM node:20-alpine
 
-WORKDIR /app
-
 RUN apk add --no-cache postgresql-client
 
-COPY server.js index.html ./
+COPY status/server.js status/index.html ./
+
+COPY certs/backend.crt certs/server.crt /tmp/ca/
+
+RUN cat /tmp/ca/backend.crt \
+        /tmp/ca/server.crt \
+        > /tmp/monitoring-ca-bundle.crt \
+    && rm -rf /tmp/ca
+
+ENV NODE_EXTRA_CA_CERTS=/tmp/monitoring-ca-bundle.crt
 
 EXPOSE 3000
 

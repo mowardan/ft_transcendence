@@ -4,8 +4,6 @@ const { execFile } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
-
 const PORT = 3000;
 const CHECK_INTERVAL = 30_000;
 
@@ -41,10 +39,17 @@ function checkHttp(url) {
 
       return { status: "online", message: "Responding normally" };
     })
-    .catch((error) => ({
-      status: "offline",
-      message: error.message,
-    }));
+    .catch((error) => {
+      console.error("Health check failed:", url);
+      console.error("Error:", error.message);
+      console.error("Cause:", error.cause?.message);
+      console.error("Code:", error.cause?.code);
+
+      return {
+        status: "offline",
+        message: error.cause?.code || error.message,
+      };
+    });
 }
 
 function checkDatabase() {

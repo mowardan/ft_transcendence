@@ -2,6 +2,10 @@ require('dotenv').config({
 	quiet: true
 });
 
+const telemetrySdk = process.env.OTEL_ENABLED === 'true'
+	? require('./instrumentation')
+	: null;
+
 
 const https = require('https');
 const fs = require('node:fs');
@@ -71,6 +75,44 @@ async function startServer() {
 		// Allow the process to exit even if the interval is still pending.
 		if (typeof cleanupInterval.unref === 'function') {
 			cleanupInterval.unref();
+		}
+
+		// Flush pending spans when the container or process is stopped.
+		if (telemetrySdk) {
+			let isShuttingDown = false;
+
+			const shutdown = (signal) => {
+				if (isShuttingDown) {
+					return;
+				}
+				isShuttingDown = true;
+				console.log(`${signal} received; shutting down gracefully.`);
+				clearInterval(cleanupInterval);
+
+				const forceCloseTimer = setTimeout(() => {
+					console.error('Graceful shutdown timed out; closing active connections.');
+					if (typeof server.closeAllConnections === 'function') {
+						server.closeAllConnections();
+					}
+				}, 25000);
+				forceCloseTimer.unref();
+
+				server.close(async (serverError) => {
+					clearTimeout(forceCloseTimer);
+					if (serverError) {
+						console.error('HTTP server shutdown failed:', serverError);
+					}
+					try {
+						await telemetrySdk.shutdown();
+					} catch (shutdownError) {
+						console.error('OpenTelemetry shutdown failed:', shutdownError);
+					}
+					process.exit(serverError ? 1 : 0);
+				});
+			};
+
+			process.once('SIGTERM', () => shutdown('SIGTERM'));
+			process.once('SIGINT', () => shutdown('SIGINT'));
 		}
 	} catch (error) {
 		console.error('Backend startup failed:', error);

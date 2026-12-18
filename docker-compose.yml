@@ -83,11 +83,36 @@ services:
         max-size: 10m
         max-file: "3"
     stop_grace_period: 30s
+  jaeger:
+    image: cr.jaegertracing.io/jaegertracing/jaeger:2.23.0
+    ports:
+      - "127.0.0.1:16686:16686"
+    networks:
+      - secure_network
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
   backend:
     build: ./src
     container_name: backend
     image: backend
     env_file: ./.env
+    environment:
+      OTEL_ENABLED: "${OTEL_ENABLED:-true}"
+      OTEL_SERVICE_NAME: ft-transcendence-backend
+      OTEL_RESOURCE_ATTRIBUTES: service.namespace=ft-transcendence,deployment.environment=development
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
+      OTEL_TRACES_SAMPLER: always_on
+      OTEL_PROPAGATORS: tracecontext,baggage
+      OTEL_NODE_ENABLED_INSTRUMENTATIONS: http,express,pg
+      OTEL_LOG_LEVEL: info
     secrets:
     - backend-role-id
     - backend-secret-id
@@ -104,6 +129,8 @@ services:
         condition: service_healthy
       vault:
         condition: service_healthy
+      jaeger:
+        condition: service_started
     restart: unless-stopped
     logging:
       driver: json-file
